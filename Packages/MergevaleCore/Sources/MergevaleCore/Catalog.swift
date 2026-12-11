@@ -1,0 +1,72 @@
+/// The merge chains in the game. Phase 1 ships two of the five in the spec (section 3).
+public enum ChainID: String, Codable, CaseIterable, Sendable {
+    case lumber
+    case stone
+}
+
+/// What a chain's top tier becomes once it leaves the board (spec section 3).
+public enum PieceKind: String, Codable, Sendable {
+    /// Fills a slot in a building blueprint (walls, foundations, roofs).
+    case buildingPart
+    /// Sends pieces or coins back to the board on a timer.
+    case producer
+    /// Raises Town Charm.
+    case decor
+}
+
+/// One merge chain: its tiers from 1 (lowest) to the top tier.
+public struct Chain: Sendable {
+    public let id: ChainID
+    public let name: String
+    /// Index 0 is tier 1. The last name is the top tier, the piece that goes to the town.
+    public let tierNames: [String]
+    public let townPieceKind: PieceKind
+
+    /// The highest tier. Two items of this tier do not merge.
+    public var topTier: Int { tierNames.count }
+
+    /// The display name of a tier. `tier` must be in `1...topTier`.
+    public func name(ofTier tier: Int) -> String {
+        precondition((1...topTier).contains(tier), "tier out of range")
+        return tierNames[tier - 1]
+    }
+}
+
+/// What a generator of a chain drops when tapped.
+public struct GeneratorSpec: Sendable {
+    public let chain: ChainID
+    public let name: String
+    /// Relative weight per tier. Index 0 is tier 1. Never reaches the top tier.
+    public let dropWeights: [Int]
+}
+
+/// Fixed game content. Every lookup is a `switch`, so a new chain fails to compile until it is filled in here.
+public enum Catalog {
+    public static func chain(_ id: ChainID) -> Chain {
+        switch id {
+        case .lumber:
+            return Chain(
+                id: .lumber,
+                name: "Lumber",
+                tierNames: ["Twig", "Plank", "Board stack", "Beam", "Frame", "Timber wall"],
+                townPieceKind: .buildingPart
+            )
+        case .stone:
+            return Chain(
+                id: .stone,
+                name: "Stone",
+                tierNames: ["Pebble", "Stone", "Brick", "Brick stack", "Arch", "Stone foundation"],
+                townPieceKind: .buildingPart
+            )
+        }
+    }
+
+    public static func generator(_ id: ChainID) -> GeneratorSpec {
+        switch id {
+        case .lumber:
+            return GeneratorSpec(chain: .lumber, name: "Tool shed", dropWeights: [85, 15])
+        case .stone:
+            return GeneratorSpec(chain: .stone, name: "Quarry cart", dropWeights: [85, 15])
+        }
+    }
+}

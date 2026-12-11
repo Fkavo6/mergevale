@@ -1,0 +1,23 @@
+# Runs the core package tests on Linux. The GitHub Ubuntu image comes with Swift, and the core has no UI imports, so
+# no macOS runner is needed for these. The app itself is built on Flynn's Mac (README, Commands).
+name: core-tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Core tests
+        working-directory: Packages/MergevaleCore
+        run: swift test
