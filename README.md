@@ -10,6 +10,7 @@ Same setup as TileStride.
 
 - `Packages/MergevaleCore/` pure Swift package: catalog, board, generators, moves, saving. No UI imports.
 - `App/` the SwiftUI app (iOS 17+, iPhone, portrait).
+- `AppTests/` app tests (the game model and its notices), run on an iPhone simulator.
 - `project.yml` XcodeGen spec. `Mergevale.xcodeproj` and `App/Info.plist` are generated and not committed.
 - `.github/workflows/core-tests.yml` runs the core tests on Linux.
 
@@ -21,8 +22,11 @@ Requires Xcode and XcodeGen (`brew install xcodegen`).
 cd Packages/MergevaleCore && swift test
 cd ../.. && xcodegen generate
 xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath .build/dd build
+xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath .build/dd test
 open Mergevale.xcodeproj
 ```
+
+If two simulators share a name, use `id=<UDID>` from `xcrun simctl list devices` in place of `name=...`.
 
 In Xcode, pick an iPhone simulator and press Run.
 
@@ -32,4 +36,5 @@ In Xcode, pick an iPhone simulator and press Run.
 - Drag a piece onto an equal piece to merge them into the next tier. Drag onto an empty cell to move, onto anything else to swap.
 - No dragging needed: tap a piece, then tap where it should go.
 - Six tiers per chain. The top tiers (Timber wall, Stone foundation) get a gold border: they are ready for the town (phase 2).
+- A banner just above the board says when a piece is ready for the town, when a piece is new, or when the board is full. It stays for 3 seconds, even while you keep playing, and VoiceOver reads it out.
 - The game saves after every change.

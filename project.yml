@@ -45,6 +45,20 @@ targets:
       - package: MergevaleCore
         product: MergevaleCore
 
+  # App tests (same setup as TileStride): the game model and the notices above the board.
+  MergevaleTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AppTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dunewaterstudio.mergevale.tests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Mergevale
+
 schemes:
   Mergevale:
     build:
@@ -52,6 +66,10 @@ schemes:
         Mergevale: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - MergevaleTests
     profile:
       config: Release
     analyze:

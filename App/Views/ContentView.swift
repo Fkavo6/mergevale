@@ -14,7 +14,7 @@ struct ContentView: View {
                     confirmingNewGame = true
                 }
             }
-            Text(model.message ?? hint)
+            Text(hint)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)

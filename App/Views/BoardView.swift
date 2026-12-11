@@ -1,8 +1,9 @@
 import MergevaleCore
 import SwiftUI
 
-/// The 7 by 9 board. Pieces move by drag, or by tapping one cell and then another. A generator spawns on a tap, so it is
-/// picked up with a long press or the VoiceOver action "Pick up to move" instead (so no move needs dragging).
+/// The 7 by 9 board, with the notice banner just above it. Pieces move by drag, or by tapping one cell and then
+/// another. A generator spawns on a tap, so it is picked up with a long press or the VoiceOver action "Pick up to move"
+/// instead (so no move needs dragging).
 struct BoardView: View {
     let model: GameModel
 
@@ -14,19 +15,30 @@ struct BoardView: View {
     /// Resets by itself when the gesture ends or is cancelled (a call, the app leaving), so a piece never stays lifted.
     @GestureState private var drag: DragInfo?
     private let gap: CGFloat = 6
+    private let bannerGap: CGFloat = 8
 
     var body: some View {
         GeometryReader { geo in
-            let side = cellSide(for: geo.size)
-            ZStack(alignment: .topLeading) {
-                ForEach(Board.allCoords, id: \.self) { c in
-                    cell(c, side: side)
+            let side = cellSide(for: CGSize(width: geo.size.width, height: geo.size.height - NoticeBanner.height - bannerGap))
+            VStack(spacing: bannerGap) {
+                NoticeBanner(notice: model.notice) { id in
+                    model.dismissNotice(id: id)
                 }
+                .frame(height: NoticeBanner.height)
+                grid(side: side)
             }
-            .frame(width: length(Board.width, side), height: length(Board.height, side), alignment: .topLeading)
-            .coordinateSpace(name: "board")
             .frame(width: geo.size.width, height: geo.size.height)
         }
+    }
+
+    private func grid(side: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(Board.allCoords, id: \.self) { c in
+                cell(c, side: side)
+            }
+        }
+        .frame(width: length(Board.width, side), height: length(Board.height, side), alignment: .topLeading)
+        .coordinateSpace(name: "board")
     }
 
     private func cell(_ c: Coord, side: CGFloat) -> some View {

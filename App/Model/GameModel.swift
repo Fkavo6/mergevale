@@ -2,7 +2,7 @@ import Foundation
 import MergevaleCore
 import Observation
 
-/// The app's one game: the core `GameState`, the cell picked by a first tap, and the line of text above the board.
+/// The app's one game: the core `GameState`, the cell picked by a first tap, and the notice above the board.
 /// Every change is saved to a JSON file at once.
 @MainActor
 @Observable
@@ -10,8 +10,12 @@ final class GameModel {
     private(set) var state: GameState
     /// The cell picked by a first tap. The next tap on another cell moves, merges or swaps into it.
     private(set) var selected: Coord? = nil
-    /// A short note after something happened (a new piece, a full board). Nil shows the default hint.
-    private(set) var message: String? = nil
+    /// The note above the board after something happened (a top tier piece, a new piece, a full board).
+    private(set) var notice: Notice? = nil
+    /// How long a notice stays before the board view clears it.
+    static let noticeSeconds: Double = 3
+
+    @ObservationIgnored private var noticeCount = 0
 
     @ObservationIgnored private var rng: SeededRNG
     private let saveURL: URL
@@ -44,7 +48,6 @@ final class GameModel {
 
     /// A tap: with a cell already picked, moves the picked piece here. Otherwise a generator spawns and an item is picked.
     func tapCell(_ c: Coord) {
-        message = nil
         if let from = selected {
             selected = nil
             if from != c {
@@ -58,7 +61,7 @@ final class GameModel {
             let result = state.tap(c, rng: &generatorRNG)
             rng = generatorRNG
             if result == .boardFull {
-                message = "The board is full. Merge or move pieces to make room."
+                show(.boardFull, "The board is full. Merge or move pieces to make room.")
             } else {
                 save()
             }
@@ -72,13 +75,11 @@ final class GameModel {
     /// Picks up any piece, generators included, so the next tap moves it. Used by long press and VoiceOver.
     func pick(_ c: Coord) {
         guard state.board[c] != nil else { return }
-        message = nil
         selected = c
     }
 
     /// The end of a drag from `a` to `b`.
     func drop(from a: Coord, to b: Coord) {
-        message = nil
         selected = nil
         report(state.move(from: a, to: b))
     }
@@ -86,17 +87,29 @@ final class GameModel {
     func newGame() {
         state = GameState.newGame()
         selected = nil
-        message = nil
+        notice = nil
         save()
+    }
+
+    /// Clears the notice `id` when it is still the one shown. A newer notice is left alone.
+    func dismissNotice(id: Int) {
+        if notice?.id == id {
+            notice = nil
+        }
+    }
+
+    private func show(_ kind: Notice.Kind, _ text: String) {
+        noticeCount += 1
+        notice = Notice(id: noticeCount, kind: kind, text: text)
     }
 
     private func report(_ result: MoveResult) {
         switch result {
         case .merged(_, let item, let isNew):
             if item.isTopTier {
-                message = "\(item.name) is ready for the town."
+                show(.readyForTown, "\(item.name) is ready for the town.")
             } else if isNew {
-                message = "New piece: \(item.name)!"
+                show(.newPiece, "New piece: \(item.name)!")
             }
         case .nothing, .moved, .swapped:
             break
@@ -115,7 +128,7 @@ final class GameModel {
             let data = try JSONEncoder().encode(state)
             try data.write(to: saveURL, options: .atomic)
         } catch {
-            message = "Could not save the game."
+            show(.saveFailed, "Could not save the game.")
         }
     }
 }
