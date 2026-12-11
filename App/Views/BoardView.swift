@@ -16,16 +16,24 @@ struct BoardView: View {
     @GestureState private var drag: DragInfo?
     private let gap: CGFloat = 6
     private let bannerGap: CGFloat = 8
+    /// Space between the grid and the edge of the tray.
+    private let trayPadding: CGFloat = 8
 
     var body: some View {
         GeometryReader { geo in
-            let side = cellSide(for: CGSize(width: geo.size.width, height: geo.size.height - NoticeBanner.height - bannerGap))
+            let trayInset = trayPadding * 2
+            let side = cellSide(for: CGSize(
+                width: geo.size.width - trayInset,
+                height: geo.size.height - NoticeBanner.height - bannerGap - trayInset
+            ))
             VStack(spacing: bannerGap) {
                 NoticeBanner(notice: model.notice) { id in
                     model.dismissNotice(id: id)
                 }
                 .frame(height: NoticeBanner.height)
                 grid(side: side)
+                    .padding(trayPadding)
+                    .background { FrostedPanel(cornerRadius: 22) }
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }

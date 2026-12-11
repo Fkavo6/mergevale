@@ -1,51 +1,66 @@
-import MergevaleCore
 import SwiftUI
 
-/// Placeholder colors and symbols for the prototype. Real art and fonts come in a later phase.
-/// White text on the chain colors is above 4.5 to 1 contrast.
+/// Every color the board and header use, in one place. Fixed colors, since the app is always Light (the board sits on a
+/// daytime scene). Contrast of the text pairs is checked in `PaletteTests`.
 enum Palette {
-    static let paper = Color(red: 0.96, green: 0.94, blue: 0.89)
-    static let emptyCell = Color.black.opacity(0.06)
+    // MARK: Text
+
+    /// Title, banner text and tier badge numbers.
+    static let ink = Color(hex: 0x3A2414)
+    /// The hint under the title.
+    static let hint = Color(hex: 0x3F2C1D)
+    /// The "New game" button text.
+    static let newGame = Color(hex: 0x7A3D1C)
+
+    // MARK: Scene and tray
+
+    /// Shows under the scene picture, and as the whole background if the picture is missing.
+    static let paper = Color(hex: 0xF5F0E3)
+    /// Warm white that tints the frosted panels (the tray and the panel behind the hint).
+    private static let panelWarm = Color(hex: 0xFFFAEC)
+    /// The same look with nothing see-through, for Reduce Transparency.
+    private static let panelWarmOpaque = Color(hex: 0xFBF4DE)
+
+    /// The tint of a frosted panel. The frosted material goes under it, except with Reduce Transparency.
+    static func panelTint(reduceTransparency: Bool) -> Color {
+        reduceTransparency ? panelWarmOpaque : panelWarm.opacity(0.5)
+    }
+
+    // MARK: Cells
+
+    /// An empty cell, and a cell with a piece that is not yet the top tier.
+    static func cellFill(reduceTransparency: Bool) -> Color {
+        reduceTransparency ? Color(hex: 0xFEFBF2) : Color.white.opacity(0.62)
+    }
+
+    static func generatorCellFill(reduceTransparency: Bool) -> Color {
+        reduceTransparency ? Color(hex: 0xFFEBC2) : Color(hex: 0xFFEEC8).opacity(0.85)
+    }
+
+    /// The top tier cell: a gold gradient, top to bottom, and a gold border.
+    static let topFillTop = Color(hex: 0xFFF6D6)
+    static let topFillBottom = Color(hex: 0xFFE7A3)
+    static let topBorder = Color(hex: 0xF0B62A)
+    /// The border of the picked cell.
     static let selection = Color(red: 0.90, green: 0.45, blue: 0.10)
-    static let topTier = Color(red: 0.85, green: 0.65, blue: 0.10)
-    /// Dark text on the gold notice (about 6.9 to 1).
-    static let ink = Color(red: 0.20, green: 0.13, blue: 0.06)
-    /// The notice for a problem, with white text (about 13 to 1).
+
+    // MARK: Banner
+
+    /// Good news: gold, top to bottom, with ink text.
+    static let bannerTop = Color(hex: 0xF9CF55)
+    static let bannerBottom = Color(hex: 0xE7A91D)
+    /// A problem: dark, with white text.
     static let problem = Color(red: 0.22, green: 0.18, blue: 0.15)
+}
 
-    static func color(for chain: ChainID) -> Color {
-        switch chain {
-        case .lumber:
-            return Color(red: 0.55, green: 0.36, blue: 0.20)
-        case .stone:
-            return Color(red: 0.36, green: 0.42, blue: 0.50)
-        }
-    }
-
-    static func generatorColor(for chain: ChainID) -> Color {
-        switch chain {
-        case .lumber:
-            return Color(red: 0.36, green: 0.22, blue: 0.11)
-        case .stone:
-            return Color(red: 0.20, green: 0.25, blue: 0.32)
-        }
-    }
-
-    static func symbol(for chain: ChainID) -> String {
-        switch chain {
-        case .lumber:
-            return "tree.fill"
-        case .stone:
-            return "mountain.2.fill"
-        }
-    }
-
-    static func generatorSymbol(for chain: ChainID) -> String {
-        switch chain {
-        case .lumber:
-            return "hammer.fill"
-        case .stone:
-            return "cart.fill"
-        }
+extension Color {
+    /// A color from 0xRRGGBB, in sRGB.
+    init(hex: UInt32) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
     }
 }

@@ -1,0 +1,115 @@
+// Renders the art in Art/*.svg and the scene in tools/art/scene.mjs to PNG image sets in the app's asset catalog.
+//
+//   node tools/art/export.mjs [--style soft|ink] [--partial]
+//
+// Pieces and generators are drawn in a 64 by 64 point box with a transparent background, at 2x and 3x.
+// The scene is one iPhone screen (393 by 852 points), opaque, at 2x and 3x.
+// --style picks how the drawings render: soft (no outlines, shaded, the current pick) or ink (outlines).
+// --partial exports what exists and skips drawings that are not drawn yet; without it a missing drawing is an error.
+// Uses headless Google Chrome (no npm packages). Each run uses its own temporary Chrome profile.
+
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { sceneSVG } from "./scene.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const OUT = path.join(ROOT, "App/Resources/Assets.xcassets/Art");
+const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const SCALES = [2, 3];
+
+// Drawing id in Art/*.svg, then the asset name the app asks for (see App/Model/ArtNames.swift).
+const ART = [
+  ["twig", "piece-lumber-1"], ["plank", "piece-lumber-2"], ["boards", "piece-lumber-3"],
+  ["beam", "piece-lumber-4"], ["frame", "piece-lumber-5"], ["timberwall", "piece-lumber-6"],
+  ["pebble", "piece-stone-1"], ["stone", "piece-stone-2"], ["brick", "piece-stone-3"],
+  ["brickstack", "piece-stone-4"], ["arch", "piece-stone-5"], ["foundation", "piece-stone-6"],
+  ["toolshed", "generator-lumber"], ["quarrycart", "generator-stone"],
+];
+
+const args = process.argv.slice(2);
+const style = args.includes("--style") ? args[args.indexOf("--style") + 1] : "soft";
+const partial = args.includes("--partial");
+if (!["soft", "ink"].includes(style)) {
+  console.error(`Unknown style "${style}". Use soft or ink.`);
+  process.exit(2);
+}
+
+// Everything inside <defs> of each art file, joined, so one page holds every symbol and the soft filter.
+const defs = fs.readdirSync(path.join(ROOT, "Art"))
+  .filter((f) => f.endsWith(".svg"))
+  .sort()
+  .map((f) => {
+    const text = fs.readFileSync(path.join(ROOT, "Art", f), "utf8");
+    const m = text.match(/<defs>([\s\S]*)<\/defs>/);
+    return m ? m[1] : "";
+  })
+  .join("\n");
+const drawn = new Set([...defs.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]));
+
+const useStyle = style === "soft"
+  ? "stroke:none;filter:url(#soft)"
+  : "stroke:#3a2414;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round";
+const svgStyle = style === "soft" ? "" : "filter:drop-shadow(0 1.5px 0 rgba(58,36,20,.3))";
+
+const work = fs.mkdtempSync(path.join(os.tmpdir(), "mergevale-art-"));
+const profile = path.join(work, "chrome-profile");
+
+function render(html, width, height, scale, outFile, transparent) {
+  const page = path.join(work, "page.html");
+  fs.writeFileSync(page, html);
+  const flags = [
+    "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+    `--user-data-dir=${profile}`, `--window-size=${width},${height}`, `--force-device-scale-factor=${scale}`,
+    "--virtual-time-budget=3000", `--screenshot=${outFile}`,
+  ];
+  if (transparent) flags.push("--default-background-color=00000000");
+  execFileSync(CHROME, [...flags, `file://${page}`], { stdio: "ignore" });
+  const size = execFileSync("sips", ["-g", "pixelWidth", "-g", "pixelHeight", outFile], { encoding: "utf8" });
+  const w = Number(size.match(/pixelWidth: (\d+)/)[1]), h = Number(size.match(/pixelHeight: (\d+)/)[1]);
+  if (w !== width * scale || h !== height * scale) {
+    throw new Error(`${path.basename(outFile)} is ${w} by ${h}, expected ${width * scale} by ${height * scale}`);
+  }
+}
+
+function writeImageSet(name) {
+  const dir = path.join(OUT, `${name}.imageset`);
+  const images = SCALES.map((s) => ({ filename: `${name}@${s}x.png`, idiom: "universal", scale: `${s}x` }));
+  fs.writeFileSync(path.join(dir, "Contents.json"),
+    JSON.stringify({ images, info: { author: "xcode", version: 1 } }, null, 2) + "\n");
+}
+
+const page = (body, bg) =>
+  `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:${bg};overflow:hidden}svg{display:block}</style></head><body>${body}</body></html>`;
+
+const missing = [];
+for (const [id, name] of ART) {
+  if (!drawn.has(id)) {
+    missing.push(`${id} (${name})`);
+    continue;
+  }
+  const dir = path.join(OUT, `${name}.imageset`);
+  fs.mkdirSync(dir, { recursive: true });
+  const body =
+    `<svg width="0" height="0" style="position:absolute"><defs>${defs}</defs></svg>` +
+    `<svg width="64" height="64" viewBox="0 0 64 64" style="${svgStyle}"><use href="#${id}" style="${useStyle}"/></svg>`;
+  for (const s of SCALES) render(page(body, "transparent"), 64, 64, s, path.join(dir, `${name}@${s}x.png`), true);
+  writeImageSet(name);
+  console.log(`${name}  (${id})`);
+}
+
+const sceneDir = path.join(OUT, "scene-lumberyard.imageset");
+fs.mkdirSync(sceneDir, { recursive: true });
+for (const s of SCALES) {
+  render(page(sceneSVG(style), "#F4EED8"), 393, 852, s, path.join(sceneDir, `scene-lumberyard@${s}x.png`), false);
+}
+writeImageSet("scene-lumberyard");
+console.log("scene-lumberyard");
+
+fs.rmSync(work, { recursive: true, force: true });
+if (missing.length) {
+  console.error(`Not drawn yet: ${missing.join(", ")}`);
+  if (!partial) process.exit(1);
+}

@@ -9,8 +9,9 @@ Design spec: `docs/superpowers/specs/2026-12-10-mergevale-design.md`. Phase 1 pl
 Same setup as TileStride.
 
 - `Packages/MergevaleCore/` pure Swift package: catalog, board, generators, moves, saving. No UI imports.
-- `App/` the SwiftUI app (iOS 17+, iPhone, portrait).
-- `AppTests/` app tests (the game model and its notices), run on an iPhone simulator.
+- `App/` the SwiftUI app (iOS 17+, iPhone, portrait). `App/Resources/` holds the bundled fonts (SIL Open Font License texts beside them) and the asset catalog.
+- `Art/` the cartoon drawings as SVG (`pieces.svg` for Lumber, generators and the soft shading filter; `stone.svg` for Stone). `tools/art/` renders them, and the lumberyard scene, into the asset catalog.
+- `AppTests/` app tests (the game model and its notices, art names, that every picture and font is bundled, text contrast), run on an iPhone simulator.
 - `project.yml` XcodeGen spec. `Mergevale.xcodeproj` and `App/Info.plist` are generated and not committed.
 - `.github/workflows/core-tests.yml` runs the core tests on Linux.
 
@@ -24,6 +25,12 @@ cd ../.. && xcodegen generate
 xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath .build/dd build
 xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath .build/dd test
 open Mergevale.xcodeproj
+```
+
+After changing a drawing in `Art/` or the scene in `tools/art/scene.mjs`, render the pictures again (needs Node and Google Chrome; `--style ink` gives the outlined look instead of the soft one):
+
+```
+node tools/art/export.mjs
 ```
 
 If two simulators share a name, use `id=<UDID>` from `xcrun simctl list devices` in place of `name=...`.
