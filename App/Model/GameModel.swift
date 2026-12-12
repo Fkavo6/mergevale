@@ -131,7 +131,7 @@ final class GameModel {
             show(.townNews, joined("\(item.name) went to the town.", landWaitingGenerators()))
             save()
         case .storageFull:
-            show(.notAllowed, "Storage is full. Put a part in the blueprint first.")
+            show(.notAllowed, "Storage is full. Use a piece from storage first.")
         case .notTopTier:
             break
         }
@@ -169,11 +169,10 @@ final class GameModel {
         state.amountWaiting(in: id, now: clock())
     }
 
-    /// True when building `id` touches a road, so it is earning.
-    /// A finished building that touches no road earns nothing, so the town shows a "No road" badge on it. A blueprint
-    /// earns nothing yet either, but it gets no badge.
+    /// True when building `id` makes something but touches no road, so the town shows a "No road" badge on it.
+    /// A blueprint makes nothing yet and the Warehouse never does, so neither gets the badge.
     func needsRoad(_ id: Int) -> Bool {
-        guard let b = state.town.building(id: id), b.isFinished else { return false }
+        guard let b = state.town.building(id: id), b.isFinished, b.spec.makesSomething else { return false }
         return !state.town.touchesRoad(b)
     }
 
@@ -190,9 +189,14 @@ final class GameModel {
         townMode = .idle
     }
 
-    /// Picks the stored part at `index`, or drops the pick when it is already picked.
+    /// Picks the stored piece at `index`, or drops the pick when it is already picked. A producer piece (the Bakery
+    /// oven) needs no blueprint; a building part does.
     func tapStorage(_ index: Int) {
         guard state.storage.indices.contains(index) else { return }
+        if Catalog.producerBuilding(for: state.storage[index]) != nil {
+            townMode = townMode == .producer(index: index) ? .idle : .producer(index: index)
+            return
+        }
         guard state.town.blueprint != nil else {
             if case .placing(let kind) = townMode {
                 show(.notAllowed, "Tap where the \(Catalog.building(kind).name.lowercased()) goes first.")
@@ -237,6 +241,11 @@ final class GameModel {
                 return
             }
             putPart(index)
+        case .producer(let index):
+            // A tile that does not fit keeps the pick, so the next tap can try another tile.
+            if putProducer(index, at: c) != .doesNotFit {
+                townMode = .idle
+            }
         case .building(let id):
             townMode = .idle
             guard state.town.building(at: c)?.id != id else { return }
@@ -260,9 +269,13 @@ final class GameModel {
         moveBuilding(id, to: origin)
     }
 
-    /// The end of a drag of the stored part at `index` onto tile `c`.
+    /// The end of a drag of the stored piece at `index` onto tile `c`.
     func dropPart(_ index: Int, on c: Coord) {
         townMode = .idle
+        if state.storage.indices.contains(index), Catalog.producerBuilding(for: state.storage[index]) != nil {
+            putProducer(index, at: c)
+            return
+        }
         guard state.town.blueprint != nil else {
             show(.notAllowed, "Place a blueprint first. Tap Build.")
             return
@@ -312,6 +325,24 @@ final class GameModel {
         case .nothingToCollect, .noSuchBuilding:
             return false
         }
+    }
+
+    /// Puts the stored producer piece at `index` on tile `c`, saving when it goes. A tile that does not fit shows the
+    /// banner and changes nothing.
+    @discardableResult
+    private func putProducer(_ index: Int, at c: Coord) -> PlaceProducerResult {
+        let kind = state.storage.indices.contains(index) ? Catalog.producerBuilding(for: state.storage[index]) : nil
+        let result = state.placeProducer(fromStorage: index, at: c, now: clock())
+        switch result {
+        case .placed:
+            save()
+        case .doesNotFit:
+            let name = kind.map { Catalog.building($0).name } ?? "piece"
+            show(.notAllowed, "The \(name) does not fit there.")
+        case .noSuchPiece, .notAProducer:
+            break
+        }
+        return result
     }
 
     private func putPart(_ index: Int) {

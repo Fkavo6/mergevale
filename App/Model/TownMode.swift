@@ -7,6 +7,8 @@ enum TownMode: Equatable {
     case placing(BuildingKind)
     /// A stored part is picked; tapping the blueprint puts it in.
     case part(index: Int)
+    /// A stored producer piece (the Bakery oven) is picked; tapping a tile puts it there.
+    case producer(index: Int)
     /// A building or blueprint is picked; tapping a tile moves it there.
     case building(id: Int)
     /// Laying and lifting road.

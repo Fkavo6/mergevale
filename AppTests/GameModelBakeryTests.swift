@@ -128,6 +128,117 @@ final class GameModelBakeryTests: XCTestCase {
         XCTAssertEqual(model.amountWaiting(in: id), 1)
     }
 
+    // MARK: Placing the oven from storage
+
+    private let wall = Item(chain: .lumber, tier: 6)
+
+    private func gameWithStoredOven(storage: [Item]? = nil) -> GameState {
+        var g = GameState.newGame()
+        g.storage = storage ?? [ovenPiece]
+        return g
+    }
+
+    func testPickingTheOvenInStorageNeedsNoBlueprintAndShowsNoBanner() throws {
+        let model = try makeModel(gameWithStoredOven())
+        model.tapStorage(0)
+        XCTAssertEqual(model.townMode, .producer(index: 0))
+        XCTAssertNil(model.notice)
+        model.tapStorage(0)
+        XCTAssertEqual(model.townMode, .idle, "a second tap drops the pick")
+    }
+
+    func testTappingARoadTileWithTheOvenPickedSaysItDoesNotFitAndKeepsThePick() throws {
+        let model = try makeModel(gameWithStoredOven())
+        model.tapStorage(0)
+        model.tapTownTile(Coord(3, 8))
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "The Bakery oven does not fit there.")
+        XCTAssertEqual(model.townMode, .producer(index: 0))
+        XCTAssertEqual(model.state.storage, [ovenPiece])
+        XCTAssertTrue(model.state.town.buildings.isEmpty)
+    }
+
+    func testTappingAFreeTilePlacesTheOvenAndSaves() throws {
+        let model = try makeModel(gameWithStoredOven())
+        model.tapStorage(0)
+        model.tapTownTile(ovenTile)
+        XCTAssertEqual(model.townMode, .idle)
+        XCTAssertNil(model.notice)
+        XCTAssertTrue(model.state.storage.isEmpty)
+        let oven = try XCTUnwrap(model.state.town.buildings.first)
+        XCTAssertEqual(oven.kind, .oven)
+        XCTAssertEqual(oven.origin, ovenTile)
+        XCTAssertTrue(oven.isFinished)
+        XCTAssertEqual(model.amountWaiting(in: oven.id), 1, "a placed oven starts with 1 basket ready")
+        let reloaded = try saved()
+        XCTAssertEqual(reloaded.town.buildings.first?.kind, .oven, "the save file has the oven")
+        XCTAssertTrue(reloaded.storage.isEmpty)
+    }
+
+    func testPlacingTheOvenWorksWhileABlueprintIsWaiting() throws {
+        var g = gameWithStoredOven(storage: [wall, ovenPiece])
+        XCTAssertEqual(g.placeBlueprint(.cottage, at: Coord(5, 0)), .placed(id: 1))
+        let model = try makeModel(g)
+        model.tapStorage(1)
+        XCTAssertEqual(model.townMode, .producer(index: 1))
+        XCTAssertNil(model.notice)
+        model.tapTownTile(ovenTile)
+        XCTAssertEqual(model.state.storage, [wall])
+        XCTAssertEqual(model.state.town.buildings.map(\.kind), [.cottage, .oven])
+        XCTAssertFalse(try XCTUnwrap(model.state.town.blueprint).isFinished, "the blueprint is still waiting")
+    }
+
+    func testDraggingTheOvenFromStorageOntoAFreeTilePlacesIt() throws {
+        let model = try makeModel(gameWithStoredOven())
+        model.dropPart(0, on: ovenTile)
+        XCTAssertEqual(model.townMode, .idle)
+        XCTAssertNil(model.notice)
+        XCTAssertTrue(model.state.storage.isEmpty)
+        XCTAssertEqual(model.state.town.buildings.first?.kind, .oven)
+        XCTAssertEqual(try saved().town.buildings.first?.kind, .oven)
+    }
+
+    func testDraggingTheOvenOntoARoadSaysItDoesNotFitAndLeavesItInStorage() throws {
+        let model = try makeModel(gameWithStoredOven())
+        model.tapStorage(0)
+        model.dropPart(0, on: Coord(3, 8))
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "The Bakery oven does not fit there.")
+        XCTAssertEqual(model.townMode, .idle, "a drag ends the pick")
+        XCTAssertEqual(model.state.storage, [ovenPiece])
+    }
+
+    func testAPickedTimberWallWithNoBlueprintStillSaysToPlaceOne() throws {
+        let model = try makeModel(gameWithStoredOven(storage: [wall]))
+        model.tapStorage(0)
+        XCTAssertEqual(model.townMode, .idle)
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "Place a blueprint first. Tap Build.")
+    }
+
+    // MARK: No road badge
+
+    private func finished(_ kind: BuildingKind, id: Int, at origin: Coord) -> Building {
+        var b = Building(id: id, kind: kind, origin: origin)
+        b.isFinished = true
+        b.earningSince = clock.now
+        return b
+    }
+
+    func testOnlyABuildingThatMakesSomethingNeedsARoad() throws {
+        var g = GameState.newGame()
+        g.town.buildings = [
+            finished(.warehouse, id: 0, at: Coord(0, 0)),
+            finished(.oven, id: 1, at: Coord(6, 0)),
+            finished(.oven, id: 2, at: Coord(4, 7)),
+        ]
+        g.town.nextBuildingID = 3
+        let model = try makeModel(g)
+        XCTAssertFalse(model.needsRoad(0), "a Warehouse earns nothing, so it never shows the badge")
+        XCTAssertTrue(model.needsRoad(1), "an oven off the road is not baking")
+        XCTAssertFalse(model.needsRoad(2), "(4,7) touches the road at (3,7)")
+    }
+
     func testTappingAnOvenWithBasketsWaitingCollectsInsteadOfPickingIt() throws {
         let (g, id) = gameWithOven()
         let model = try makeModel(g)

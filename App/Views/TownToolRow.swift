@@ -42,6 +42,10 @@ struct TownToolRow: View {
         case .part(let index):
             let name = model.state.storage.indices.contains(index) ? model.state.storage[index].name : "part"
             return "Tap the blueprint to put the \(name) in."
+        case .producer(let index):
+            let kind = model.state.storage.indices.contains(index)
+                ? Catalog.producerBuilding(for: model.state.storage[index]) : nil
+            return "Tap where the \(kind.map { Catalog.building($0).name } ?? "piece") goes."
         case .building:
             return "Tap where it should go."
         case .road:
@@ -61,7 +65,7 @@ struct TownToolRow: View {
                 toolButton("Remove") { model.removePickedBlueprint() }
             }
             toolButton("Cancel") { model.cancelTownMode() }
-        case .placing, .part:
+        case .placing, .part, .producer:
             toolButton("Cancel") { model.cancelTownMode() }
         }
     }

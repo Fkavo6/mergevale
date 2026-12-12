@@ -77,7 +77,7 @@ final class GameModelTownTests: XCTestCase {
         model.tapCell(Coord(1, 1))
         model.sendSelectedToTown()
         XCTAssertEqual(model.notice?.kind, .notAllowed)
-        XCTAssertEqual(model.notice?.text, "Storage is full. Put a part in the blueprint first.")
+        XCTAssertEqual(model.notice?.text, "Storage is full. Use a piece from storage first.")
         XCTAssertEqual(model.state.board[Coord(1, 1)], .item(wall))
     }
 
