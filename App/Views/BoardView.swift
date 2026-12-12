@@ -2,8 +2,8 @@ import MergevaleCore
 import SwiftUI
 
 /// The 7 by 9 board, with the notice banner just above it. Pieces move by drag, or by tapping one cell and then
-/// another. A generator spawns on a tap, so it is picked up with a long press or the VoiceOver action "Pick up to move"
-/// instead (so no move needs dragging).
+/// another. A generator or a bread basket spawns on a tap, so it is picked up with a long press or the VoiceOver action
+/// "Pick up to move" instead (so no move needs dragging).
 struct BoardView: View {
     let model: GameModel
 
@@ -49,9 +49,14 @@ struct BoardView: View {
         .coordinateSpace(name: "board")
     }
 
+    /// What a bread basket would drop now: the next part's chain at tier 2. Nil with no blueprint waiting.
+    private var basketGives: Item? {
+        model.state.nextNeededPart.map { Item(chain: $0.chain, tier: 2) }
+    }
+
     private func cell(_ c: Coord, side: CGFloat) -> some View {
         let dragged = drag?.from == c
-        return CellView(occupant: model.state.board[c], isSelected: model.selected == c)
+        return CellView(occupant: model.state.board[c], isSelected: model.selected == c, basketGives: basketGives)
             .frame(width: side, height: side)
             .scaleEffect(dragged ? 1.1 : 1)
             .offset(dragged ? (drag?.offset ?? .zero) : .zero)

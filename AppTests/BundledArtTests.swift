@@ -34,6 +34,7 @@ final class BundledArtTests: XCTestCase {
             XCTAssertNotNil(UIImage(named: ArtNames.building(kind)), "Missing image: \(ArtNames.building(kind))")
         }
         XCTAssertNotNil(UIImage(named: ArtNames.coin), "Missing image: \(ArtNames.coin)")
+        XCTAssertNotNil(UIImage(named: ArtNames.basket), "Missing image: \(ArtNames.basket)")
     }
 
     func testGeneratorsAreBundled() {

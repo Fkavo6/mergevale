@@ -133,20 +133,40 @@ public struct GameState: Hashable, Codable, Sendable {
         return .swapped(a, b)
     }
 
-    /// Taps the cell `c`. A generator drops one item into the nearest empty cell.
+    /// The chains a bread basket picks from when no blueprint is waiting.
+    public static let basketChains: [ChainID] = [.lumber, .stone, .roofing]
+
+    /// Taps the cell `c`. A generator drops one item into the nearest empty cell. A bread basket drops one tier 2
+    /// piece of the next part's chain (random among the building chains with no blueprint); its last piece lands in
+    /// its own cell.
     @discardableResult
     public mutating func tap(_ c: Coord, rng: inout SeededRNG) -> TapResult {
-        guard Board.contains(c), case .generator(let generator)? = board[c] else {
+        guard Board.contains(c) else { return .notAGenerator }
+        switch board[c] {
+        case .generator(let generator)?:
+            guard let spot = board.nearestEmpty(to: c) else { return .boardFull }
+            let weights = Catalog.generator(generator.chain).dropWeights
+            let item = Item(chain: generator.chain, tier: rng.pickWeighted(weights) + 1)
+            board[spot] = .item(item)
+            discovered.insert(item)
+            return .spawned(at: spot, item: item)
+        case .basket(let basket)?:
+            let spot: Coord
+            if basket.pieces == 1 {
+                spot = c
+            } else {
+                guard let empty = board.nearestEmpty(to: c) else { return .boardFull }
+                spot = empty
+                board[c] = .basket(Basket(pieces: basket.pieces - 1))
+            }
+            let chain = nextNeededPart?.chain ?? (rng.pick(GameState.basketChains) ?? .lumber)
+            let item = Item(chain: chain, tier: 2)
+            board[spot] = .item(item)
+            discovered.insert(item)
+            return .spawned(at: spot, item: item)
+        default:
             return .notAGenerator
         }
-        guard let spot = board.nearestEmpty(to: c) else {
-            return .boardFull
-        }
-        let weights = Catalog.generator(generator.chain).dropWeights
-        let item = Item(chain: generator.chain, tier: rng.pickWeighted(weights) + 1)
-        board[spot] = .item(item)
-        discovered.insert(item)
-        return .spawned(at: spot, item: item)
     }
 
     /// Puts waiting generators, oldest first, in the empty cells nearest the Clay pit's start. Returns where each landed;

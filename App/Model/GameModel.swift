@@ -54,7 +54,8 @@ final class GameModel {
         return base.appendingPathComponent("mergevale-save.json")
     }
 
-    /// A tap: with a cell already picked, moves the picked piece here. Otherwise a generator spawns and an item is picked.
+    /// A tap: with a cell already picked, moves the picked piece here. Otherwise a generator or a bread basket drops a
+    /// piece and an item is picked.
     func tapCell(_ c: Coord) {
         if let from = selected {
             selected = nil
@@ -64,7 +65,7 @@ final class GameModel {
             return
         }
         switch state.board[c] {
-        case .some(.generator):
+        case .some(.generator), .some(.basket):
             var generatorRNG = rng
             let result = state.tap(c, rng: &generatorRNG)
             rng = generatorRNG

@@ -32,4 +32,13 @@ final class CodingTests: XCTestCase {
         let json = #"{"chain":"marble","tier":1}"#
         XCTAssertThrowsError(try JSONDecoder().decode(Item.self, from: Data(json.utf8)))
     }
+
+    func testABasketRoundTripsAndABadCountIsRefused() throws {
+        var board = Board()
+        board[Coord(1, 1)] = .basket(Basket(pieces: 3))
+        let data = try JSONEncoder().encode(board)
+        XCTAssertEqual(try JSONDecoder().decode(Board.self, from: data), board)
+        let bad = Data(#"{"pieces":9}"#.utf8)
+        XCTAssertThrowsError(try JSONDecoder().decode(Basket.self, from: bad))
+    }
 }

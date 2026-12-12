@@ -6,4 +6,8 @@ public enum Economy {
     public static let startingRoad: Set<Coord> = [Coord(3, 7), Coord(3, 8), Coord(3, 9)]
     /// Coins for one road tile.
     public static let roadPrice = 5
+    /// Where shop pieces and bread baskets land: the empty cell nearest the middle of the board.
+    public static let boardMiddle = Coord(3, 4)
+    /// Pieces in a new bread basket.
+    public static let basketPieces = 4
 }

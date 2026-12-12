@@ -178,4 +178,69 @@ final class BakeryTests: XCTestCase {
         _ = g.addPart(fromStorage: 0, now: start)          // foundation: finished
         XCTAssertNil(g.nextNeededPart)
     }
+
+    // MARK: Bread basket
+
+    func testABasketTapDropsATier2PieceOfTheNextPartNearby() {
+        var g = GameState.newGame()
+        g.storage = [wall, wall]
+        _ = g.placeBlueprint(.cottage, at: Coord(1, 6))
+        g.board[Coord(0, 0)] = .basket(Basket())
+        var rng = SeededRNG(seed: 1)
+        XCTAssertEqual(g.tap(Coord(0, 0), rng: &rng), .spawned(at: Coord(1, 0), item: Item(chain: .lumber, tier: 2)))
+        XCTAssertEqual(g.board[Coord(0, 0)], .basket(Basket(pieces: 3)))
+        _ = g.addPart(fromStorage: 0, now: start)
+        _ = g.addPart(fromStorage: 0, now: start)
+        guard case .spawned(_, let next) = g.tap(Coord(0, 0), rng: &rng) else { return XCTFail() }
+        XCTAssertEqual(next, Item(chain: .stone, tier: 2), "both walls are in, so the foundation is next")
+    }
+
+    func testTheLastBasketPieceLandsInTheBasketsOwnCell() {
+        var g = GameState(board: Board())
+        for c in Board.allCoords { g.board[c] = .item(Item(chain: .stone, tier: 1)) }
+        g.board[Coord(3, 3)] = .basket(Basket(pieces: 1))
+        var rng = SeededRNG(seed: 1)
+        guard case .spawned(let at, let item) = g.tap(Coord(3, 3), rng: &rng) else { return XCTFail() }
+        XCTAssertEqual(at, Coord(3, 3))
+        XCTAssertEqual(g.board[Coord(3, 3)], .item(item))
+        XCTAssertEqual(item.tier, 2)
+    }
+
+    func testABasketOnAFullBoardChangesNothingBeforeItsLastPiece() {
+        var g = GameState(board: Board())
+        for c in Board.allCoords { g.board[c] = .item(Item(chain: .stone, tier: 1)) }
+        g.board[Coord(3, 3)] = .basket(Basket(pieces: 2))
+        let before = g
+        var rng = SeededRNG(seed: 1)
+        XCTAssertEqual(g.tap(Coord(3, 3), rng: &rng), .boardFull)
+        XCTAssertEqual(g, before)
+    }
+
+    func testWithNoBlueprintABasketPicksAmongTheBuildingChains() {
+        var seen: Set<ChainID> = []
+        for seed in 1...40 {
+            var g = GameState(board: Board())
+            g.board[Coord(0, 0)] = .basket(Basket())
+            var rng = SeededRNG(seed: UInt64(seed))
+            guard case .spawned(_, let item) = g.tap(Coord(0, 0), rng: &rng) else { return XCTFail() }
+            XCTAssertEqual(item.tier, 2)
+            seen.insert(item.chain)
+        }
+        XCTAssertEqual(seen, [.lumber, .stone, .roofing])
+    }
+
+    func testTwoBasketsDoNotMerge() {
+        var g = GameState(board: Board())
+        g.board[Coord(0, 0)] = .basket(Basket())
+        g.board[Coord(1, 0)] = .basket(Basket(pieces: 2))
+        XCTAssertEqual(g.move(from: Coord(0, 0), to: Coord(1, 0)), .swapped(Coord(0, 0), Coord(1, 0)))
+    }
+
+    func testABasketTapCountsThePieceAsDiscovered() {
+        var g = GameState(board: Board())
+        g.board[Coord(0, 0)] = .basket(Basket())
+        var rng = SeededRNG(seed: 3)
+        guard case .spawned(_, let item) = g.tap(Coord(0, 0), rng: &rng) else { return XCTFail() }
+        XCTAssertTrue(g.discovered.contains(item))
+    }
 }

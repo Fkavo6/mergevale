@@ -2,10 +2,14 @@ import MergevaleCore
 import SwiftUI
 
 /// One board cell: a soft white tile with the piece's picture. Items also wear a tier number badge on the bottom right
-/// corner. The top tier gets a gold tile and border, and the picked cell an orange border.
+/// corner, and a bread basket the number of pieces left in it. The top tier gets a gold tile and border, and the picked
+/// cell an orange border.
 struct CellView: View {
     let occupant: Occupant?
     let isSelected: Bool
+    /// The piece a tap on a bread basket would drop now (the next part's chain at tier 2). Nil for every other
+    /// occupant, and for a basket when no blueprint is waiting.
+    let basketGives: Item?
 
     /// How big the picture is, as a share of the cell side.
     static let artShare: CGFloat = 0.96
@@ -36,12 +40,16 @@ struct CellView: View {
                 picture(ArtNames.item(item), side: side)
             case .some(.generator(let generator)):
                 picture(ArtNames.generator(generator), side: side)
+            case .some(.basket):
+                picture(ArtNames.basket, side: side)
             case .none:
                 EmptyView()
             }
             shape.strokeBorder(borderColor, lineWidth: borderWidth)
             if case .some(.item(let item)) = occupant {
-                badge(tier: item.tier, side: side)
+                badge(number: item.tier, side: side)
+            } else if case .some(.basket(let basket)) = occupant {
+                badge(number: basket.pieces, side: side)
             }
         }
     }
@@ -55,9 +63,9 @@ struct CellView: View {
             .frame(width: side, height: side)
     }
 
-    private func badge(tier: Int, side: CGFloat) -> some View {
+    private func badge(number: Int, side: CGFloat) -> some View {
         let diameter = side * Self.badgeShare
-        return Text("\(tier)")
+        return Text("\(number)")
             .font(Typeface.fixed(Typeface.bold, size: diameter * 0.66))
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
@@ -85,8 +93,11 @@ struct CellView: View {
                 endPoint: .bottom
             ))
         }
-        if case .some(.generator) = occupant {
+        switch occupant {
+        case .some(.generator), .some(.basket):
             return AnyShapeStyle(Palette.generatorCellFill(reduceTransparency: reduceTransparency))
+        case .some(.item), .none:
+            break
         }
         return AnyShapeStyle(Palette.cellFill(reduceTransparency: reduceTransparency))
     }
@@ -110,6 +121,9 @@ struct CellView: View {
             return "\(item.name), tier \(item.tier) of \(top)\(ready)"
         case .some(.generator(let generator)):
             return "\(generator.name). Tap for \(Catalog.chain(generator.chain).name) pieces."
+        case .some(.basket(let basket)):
+            let left = basket.pieces == 1 ? "1 piece left" : "\(basket.pieces) pieces left"
+            return "Bread basket, \(left). Double tap for a \(basketGives?.name ?? "building piece")."
         case .none:
             return "Empty"
         }
