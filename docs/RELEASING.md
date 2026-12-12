@@ -2,7 +2,7 @@
 
 Drafted 2026-12-12, adapted from TileStride's `docs/RELEASING.md` (repo `Fkavo6/wendway`), which uploads to the same Apple team.
 
-Status: NOT UPLOADED YET. Version 0.1.0, build 1, from branch `phase-2a-town`. The first build is for 5 testers to try the board and the town together.
+Status: NOT UPLOADED YET. The next build is 0.2.0 (1), from branch `phase-2b`. The first build is for 5 testers to try the board, the town and the bakery together. The earlier 0.1.0 (1) archive from `phase-2a-town` was never uploaded (see the run log).
 
 Rule for Claude: do not run any upload or submit step without Flynn's explicit yes in chat for that step. Registering the App ID, creating the App Store Connect record, adding testers and submitting for Beta App Review each need their own yes.
 
@@ -70,6 +70,15 @@ From Apple's App Store Connect help, read 2026-12-12 (pages "Provide test inform
 - Merge up to a top tier piece and send it to the town.
 - Build a cottage, fill it, collect its coins, buy and lay road.
 - Close the app and come back later: coins have waited in the bubble (10 an hour, up to 30). The Phase 2 check ("place 5 pieces and come back to collect without being told to") is run at the end of 2B, not on this build.
+
+On the 0.2.0 build (phase 2B), also try:
+
+- Finish the first cottage: the Flour sack arrives on the board. Merge Bakery pieces (Wheat, Flour, Dough, Loaf, Pastry tray) up to a Bakery oven and send it to the town.
+- Tap the oven in storage, then a tile that touches a road, to place it. It starts with 1 bread basket and bakes 1 more every 4 hours while it touches a road, up to 2. Tap its bubble to send the baskets to the board.
+- Tap a bread basket on the board 4 times: it drops 4 tier 2 pieces of the chain the blueprint needs next (walls, then foundation, then roof).
+- Watch the background behind the board and the town: the quarry shows while the blueprint needs a foundation or a roof, the lumberyard otherwise.
+- Get the Warehouse blueprint (free after 3 finished cottages, or buy it for 120 coins sooner), fill it with 4 Timber walls, 2 Stone foundations and 1 Roof, and see storage go from 6 to 16. Storage shows one slot per kind of piece with a count.
+- Open the Shop and buy a tier 3 or tier 4 piece: it lands on the board, and that piece costs more each time you buy it (a tier 3 piece goes 15, 25, 40). Prices start over the next calendar day.
 
 ## Run log
 

@@ -2,8 +2,9 @@
 //
 //   node tools/art/export.mjs [--style soft|ink] [--partial] [--icon vale|coins|tile] [--icon-only]
 //
-// Pieces, generators and the coin are drawn in a 64 by 64 point box; the cottage in 128 by 144. All have a
-// transparent background and are exported at 2x and 3x.
+// Pieces, generators and the coin are drawn in a 64 by 64 point box; the cottage in 128 by 144 and the Warehouse in
+// 192 by 144 (each picture's size is set in the ART list below). All have a transparent background and are exported
+// at 2x and 3x.
 // The scenes (lumberyard and quarry) are one iPhone screen each (393 by 852 points), opaque, at 2x and 3x.
 // --style picks how the drawings render: soft (no outlines, shaded, the current pick) or ink (outlines).
 // --partial exports what exists and skips drawings that are not drawn yet; without it a missing drawing is an error.
