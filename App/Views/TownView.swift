@@ -6,7 +6,7 @@ import SwiftUI
 struct TownView: View {
     let model: GameModel
     @State private var showingShop = false
-    /// The grid's frame in the "town" space, so a part dragged from storage knows which tile it was dropped on.
+    /// The grid's frame in the "town" space, so a piece dragged from storage knows which tile it was dropped on.
     @State private var gridFrame: CGRect = .zero
     @State private var tileSide: CGFloat = 44
 
@@ -57,15 +57,23 @@ struct TownView: View {
         }
     }
 
-    /// A part dragged out of storage and let go at `point` (in the "town" space).
-    /// The grid is centered in its frame, so the tiles start inset by half the spare room.
+    /// A stored piece (a building part or the Bakery oven) dragged out of storage and let go at `point` (in the "town"
+    /// space). A point outside the grid view does nothing; one inside it but outside the tiles asks for a tile off the
+    /// grid, which the core refuses.
     private func dropPart(_ index: Int, at point: CGPoint) {
-        guard tileSide > 0 else { return }
+        guard let c = Self.tile(at: point, gridFrame: gridFrame, tileSide: tileSide) else { return }
+        model.dropPart(index, on: c)
+    }
+
+    /// The tile under `point` in the "town" space, nil when the point is not inside the grid view's frame. The grid is
+    /// centered in its frame, so the tiles start inset by half the spare room; a point in that spare room gives a
+    /// coordinate off the grid, such as -1.
+    static func tile(at point: CGPoint, gridFrame: CGRect, tileSide: CGFloat) -> Coord? {
+        guard tileSide > 0, gridFrame.contains(point) else { return nil }
         let left = gridFrame.minX + (gridFrame.width - tileSide * CGFloat(Town.width)) / 2
         let top = gridFrame.minY + (gridFrame.height - tileSide * CGFloat(Town.height)) / 2
-        guard point.x >= left, point.y >= top else { return }
-        let c = Coord(Int((point.x - left) / tileSide), Int((point.y - top) / tileSide))
-        guard Town.contains(c) else { return }
-        model.dropPart(index, on: c)
+        // `floor`, not a plain `Int(...)`, which rounds toward zero and would call the spare room just left of or above the
+        // first tile column 0 or row 0.
+        return Coord(Int(floor((point.x - left) / tileSide)), Int(floor((point.y - top) / tileSide)))
     }
 }

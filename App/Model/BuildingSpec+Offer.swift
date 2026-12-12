@@ -15,6 +15,18 @@ extension BuildingSpec {
         "\(name), \(width) by \(height)"
     }
 
+    /// The Build menu button for a blueprint that is not owned yet, for example "Buy Warehouse blueprint, 120 coins".
+    func buyTitle(price: Int) -> String {
+        "Buy \(name) blueprint, \(price) coins"
+    }
+
+    /// The name inside a sentence. The cottage reads in lowercase ("Tap where the cottage goes."); the other buildings
+    /// keep their capital, as in the banners ("The Warehouse blueprint costs 120 coins.", "The Bakery oven does not fit
+    /// there.").
+    var nameInSentence: String {
+        kind == .cottage ? name.lowercased() : name
+    }
+
     /// The Build menu message line for a blueprint that is not owned yet, for example "Warehouse: free once 3 cottages
     /// are finished (1 of 3 so far), or buy it now for 120 coins."
     func unlockText(price: Int, cottagesNeeded: Int, cottagesFinished: Int) -> String {

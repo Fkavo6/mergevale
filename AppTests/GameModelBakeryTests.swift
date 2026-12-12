@@ -28,10 +28,11 @@ final class GameModelBakeryTests: XCTestCase {
         return GameModel(saveURL: saveURL, clock: { clock.now }, calendar: calendar)
     }
 
-    /// Days start at midnight GMT, whatever time zone the test machine is in.
+    /// Days start at midnight in GMT+14, a zone no test machine sits in, so a model that ignored this calendar for the
+    /// phone's own would fail. `TimeZone(secondsFromGMT:)` keeps it the same on Linux CI.
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        calendar.timeZone = TimeZone(secondsFromGMT: 14 * 3600) ?? .gmt
         return calendar
     }
 
@@ -215,6 +216,64 @@ final class GameModelBakeryTests: XCTestCase {
         XCTAssertEqual(model.state.storage, [ovenPiece])
     }
 
+    func testDraggingTheOvenOffTheGridSaysItDoesNotFitAndChangesNothing() throws {
+        let model = try makeModel(gameWithStoredOven())
+        let before = model.state
+        for c in [Coord(-1, 0), Coord(0, -1), Coord(Town.width, 0), Coord(0, Town.height), Coord(-1, Town.height)] {
+            model.dropPart(0, on: c)
+            XCTAssertEqual(model.notice?.kind, .notAllowed, "\(c)")
+            XCTAssertEqual(model.notice?.text, "The Bakery oven does not fit there.", "\(c)")
+            XCTAssertEqual(model.townMode, .idle, "\(c)")
+            XCTAssertEqual(model.state, before, "\(c)")
+        }
+    }
+
+    func testDraggingAPartOffTheGridChangesNothing() throws {
+        var g = gameWithStoredOven(storage: [wall])
+        XCTAssertEqual(g.placeBlueprint(.cottage, at: Coord(5, 0)), .placed(id: 1))
+        let model = try makeModel(g)
+        let before = model.state
+        model.dropPart(0, on: Coord(-1, 0))
+        model.dropPart(0, on: Coord(Town.width, Town.height))
+        XCTAssertEqual(model.notice?.text, "Tap the blueprint to put the part in.")
+        XCTAssertEqual(model.state, before)
+    }
+
+    /// A cottage blueprint at (5,0) holding 1 Timber wall, with a second wall and the oven waiting in storage.
+    private func gameWithABlueprintAndTheOvenWaiting() -> GameState {
+        var g = gameWithStoredOven(storage: [wall, wall, ovenPiece])
+        XCTAssertEqual(g.placeBlueprint(.cottage, at: Coord(5, 0)), .placed(id: 1))
+        XCTAssertEqual(g.addPart(fromStorage: 0, now: clock.now), .added(wall))
+        XCTAssertEqual(g.storage, [wall, ovenPiece])
+        return g
+    }
+
+    func testTheOvenPickedFromStorageNeverGoesIntoTheBlueprintOnATap() throws {
+        let model = try makeModel(gameWithABlueprintAndTheOvenWaiting())
+        let before = model.state
+        model.tapStorage(1)
+        XCTAssertEqual(model.townMode, .producer(index: 1))
+        model.tapTownTile(Coord(5, 0))
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "The Bakery oven does not fit there.")
+        XCTAssertEqual(model.state, before, "the blueprint's parts and storage are as they were")
+        XCTAssertEqual(try XCTUnwrap(model.state.town.blueprint).parts, [wall])
+        XCTAssertEqual(model.state.storage, [wall, ovenPiece])
+        XCTAssertEqual(model.townMode, .producer(index: 1), "the pick stays, so another tile can be tried")
+    }
+
+    func testTheOvenDraggedOntoTheBlueprintNeverGoesIntoIt() throws {
+        let model = try makeModel(gameWithABlueprintAndTheOvenWaiting())
+        let before = model.state
+        model.dropPart(1, on: Coord(6, 1))
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "The Bakery oven does not fit there.")
+        XCTAssertEqual(model.state, before, "the blueprint's parts and storage are as they were")
+        XCTAssertEqual(try XCTUnwrap(model.state.town.blueprint).parts, [wall])
+        XCTAssertEqual(model.state.storage, [wall, ovenPiece])
+        XCTAssertEqual(model.townMode, .idle, "a drag ends the pick")
+    }
+
     func testAPickedTimberWallWithNoBlueprintStillSaysToPlaceOne() throws {
         let model = try makeModel(gameWithStoredOven(storage: [wall]))
         model.tapStorage(0)
@@ -386,6 +445,39 @@ final class GameModelBakeryTests: XCTestCase {
         XCTAssertEqual(try saved().storageCapacity, 16)
     }
 
+    // MARK: Building names in banners
+
+    /// A game that owns the Warehouse blueprint, with `storage` waiting.
+    private func gameOwningTheWarehouse(storage: [Item] = []) -> GameState {
+        var g = GameState.newGame()
+        g.ownedBlueprints = [.warehouse]
+        g.storage = storage
+        return g
+    }
+
+    func testTheWarehouseKeepsItsCapitalInTheBannersTheCottageWritesLowercase() throws {
+        let model = try makeModel(gameOwningTheWarehouse(storage: [wall]))
+        model.startPlacing(.warehouse)
+        model.tapStorage(0)
+        XCTAssertEqual(model.notice?.text, "Tap where the Warehouse goes first.")
+        XCTAssertEqual(model.townMode, .placing(.warehouse))
+        model.tapTownTile(Coord(6, 0))
+        XCTAssertEqual(model.notice?.text, "The Warehouse does not fit there.", "3 tiles wide from column 6 runs off the grid")
+        XCTAssertEqual(model.townMode, .placing(.warehouse))
+    }
+
+    func testAWarehouseThatHasAllItsWallsSaysSoWithACapital() throws {
+        let model = try makeModel(gameOwningTheWarehouse(storage: Array(repeating: wall, count: 5)))
+        model.startPlacing(.warehouse)
+        model.tapTownTile(Coord(0, 2))
+        for _ in 0..<5 {
+            model.tapStorage(0)
+            model.tapTownTile(Coord(0, 2))
+        }
+        XCTAssertEqual(model.notice?.text, "The Warehouse has all its Timber walls.")
+        XCTAssertEqual(model.state.storage, [wall], "the fifth wall stays in storage")
+    }
+
     // MARK: Shop pieces
 
     private let brick = Item(chain: .stone, tier: 3)
@@ -445,13 +537,17 @@ final class GameModelBakeryTests: XCTestCase {
         var g = GameState.newGame()
         g.coins = 100
         let model = try makeModel(g)
+        // The clock starts at 17:20 GMT on 4 Feb 1970, which is 07:20 on 5 Feb in GMT+14. The next midnight there is
+        // 10:00 GMT on 5 Feb (3_060_000 seconds in). A model on a GMT calendar would see the new day at 00:00 GMT,
+        // 10 hours earlier.
         model.buyPiece(brick)
         XCTAssertEqual(model.price(of: brick), 25)
         let midnight = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: clock.now)))
+        XCTAssertEqual(midnight, Date(timeIntervalSince1970: 3_060_000), "local midnight in GMT+14")
         clock.now = midnight.addingTimeInterval(-60)
-        XCTAssertEqual(model.price(of: brick), 25, "a minute before midnight is still today")
+        XCTAssertEqual(model.price(of: brick), 25, "a minute before local midnight is still today")
         clock.now = midnight.addingTimeInterval(60)
-        XCTAssertEqual(model.price(of: brick), 15, "a minute after midnight is a new day")
+        XCTAssertEqual(model.price(of: brick), 15, "a minute after local midnight is a new day")
     }
 
     // MARK: Scene

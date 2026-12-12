@@ -15,7 +15,7 @@ struct StorageRow: View {
     var body: some View {
         let groups = StorageGroups.make(model.state.storage)
         VStack(alignment: .leading, spacing: 4) {
-            Text("Storage \(model.state.storage.count) of \(model.state.storageCapacity)")
+            Text(Self.header(count: model.state.storage.count, capacity: model.state.storageCapacity))
                 .font(Typeface.scaled(Typeface.bold, size: 13, relativeTo: .caption))
                 .foregroundStyle(Palette.ink)
             HStack(spacing: 6) {
@@ -32,6 +32,16 @@ struct StorageRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { FrostedPanel(cornerRadius: 16, shadowRadius: 6, shadowY: 3) }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    /// The line above the slots, for example "Storage 9 of 16".
+    static func header(count: Int, capacity: Int) -> String {
+        "Storage \(count) of \(capacity)"
+    }
+
+    /// What VoiceOver reads for a slot, for example "Timber wall, 3 in storage".
+    static func slotLabel(_ group: StorageGroup) -> String {
+        "\(group.item.name), \(group.count) in storage"
     }
 
     private var shape: RoundedRectangle {
@@ -70,7 +80,7 @@ struct StorageRow: View {
                     .onEnded { value in onDrop(index, value.location) }
             )
             .accessibilityElement()
-            .accessibilityLabel("\(group.item.name), \(group.count) in storage")
+            .accessibilityLabel(Self.slotLabel(group))
             .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { model.tapStorage(index) }
     }

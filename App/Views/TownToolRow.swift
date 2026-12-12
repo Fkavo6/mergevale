@@ -28,7 +28,7 @@ struct TownToolRow: View {
                 case .ready:
                     Button(Catalog.building(kind).offerTitle) { model.startPlacing(kind) }
                 case .toGet(let price, _, _):
-                    Button("Buy \(Catalog.building(kind).name) blueprint, \(price) coins") { model.buyBlueprint(kind) }
+                    Button(Catalog.building(kind).buyTitle(price: price)) { model.buyBlueprint(kind) }
                 case .alreadyInTown, .notABlueprint:
                     EmptyView()
                 }
@@ -55,24 +55,29 @@ struct TownToolRow: View {
     }
 
     private var instruction: String {
-        switch model.townMode {
+        Self.instruction(for: model.townMode, in: model.state)
+    }
+
+    /// What the next tap does, for the line beside the buttons.
+    static func instruction(for mode: TownMode, in state: GameState) -> String {
+        switch mode {
         case .idle:
-            return model.state.town.blueprint == nil
+            return state.town.blueprint == nil
                 ? "Build a cottage, then fill it with parts from storage."
                 : "One blueprint at a time. Tap a part in storage, then the blueprint."
         case .placing(let kind):
-            return "Tap where the \(Catalog.building(kind).name.lowercased()) goes."
+            return "Tap where the \(Catalog.building(kind).nameInSentence) goes."
         case .part(let index):
-            let name = model.state.storage.indices.contains(index) ? model.state.storage[index].name : "part"
+            let name = state.storage.indices.contains(index) ? state.storage[index].name : "part"
             return "Tap the blueprint to put the \(name) in."
         case .producer(let index):
-            let kind = model.state.storage.indices.contains(index)
-                ? Catalog.producerBuilding(for: model.state.storage[index]) : nil
+            let kind = state.storage.indices.contains(index)
+                ? Catalog.producerBuilding(for: state.storage[index]) : nil
             return "Tap where the \(kind.map { Catalog.building($0).name } ?? "piece") goes."
         case .building:
             return "Tap where it should go."
         case .road:
-            return "Tap grass to lay road, a road to lift it. Road left: \(model.state.town.roadStock)."
+            return "Tap grass to lay road, a road to lift it. Road left: \(state.town.roadStock)."
         }
     }
 

@@ -226,7 +226,7 @@ final class GameModel {
         }
         guard state.town.blueprint != nil else {
             if case .placing(let kind) = townMode {
-                show(.notAllowed, "Tap where the \(Catalog.building(kind).name.lowercased()) goes first.")
+                show(.notAllowed, "Tap where the \(Catalog.building(kind).nameInSentence) goes first.")
             } else {
                 show(.notAllowed, "Place a blueprint first. Tap Build.")
             }
@@ -255,7 +255,7 @@ final class GameModel {
                 townMode = .idle
                 save()
             case .doesNotFit:
-                show(.notAllowed, "The \(Catalog.building(kind).name.lowercased()) does not fit there.")
+                show(.notAllowed, "The \(Catalog.building(kind).nameInSentence) does not fit there.")
             case .blueprintExists:
                 townMode = .idle
             case .notOwned, .alreadyInTown:
@@ -408,7 +408,7 @@ final class GameModel {
         case .added:
             save()
         case .notNeeded(let item):
-            let name = state.town.blueprint?.spec.name.lowercased() ?? "blueprint"
+            let name = state.town.blueprint?.spec.nameInSentence ?? "blueprint"
             show(.notAllowed, "The \(name) has all its \(item.name)s.")
         case .noBlueprint:
             show(.notAllowed, "Place a blueprint first. Tap Build.")

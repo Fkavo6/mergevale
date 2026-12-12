@@ -6,6 +6,8 @@ import SwiftUI
 struct ShopSheet: View {
     let model: GameModel
     @Environment(\.dismiss) private var dismiss
+    /// Counts up when the calendar day changes, so a sheet left open past midnight works out today's prices again.
+    @State private var dayTick = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -30,6 +32,9 @@ struct ShopSheet: View {
         }
         .background(Palette.paper)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+            dayTick += 1
+        }
     }
 
     private var header: some View {
@@ -62,17 +67,32 @@ struct ShopSheet: View {
                     .foregroundStyle(Palette.hint)
             }
             Spacer(minLength: 8)
-            buyButton("Buy, \(Economy.roadPrice) coins", enabled: model.state.coins >= Economy.roadPrice) {
+            buyButton(
+                "Buy, \(Economy.roadPrice) coins",
+                enabled: model.state.coins >= Economy.roadPrice,
+                label: Self.roadBuyLabel
+            ) {
                 model.buyRoad()
             }
         }
+    }
+
+    /// What VoiceOver reads on the road button, with too few coins as well (the button is dimmed then, like a piece's).
+    static var roadBuyLabel: String {
+        "Buy road tile, \(Economy.roadPrice) coins"
+    }
+
+    /// Today's price of `item`. Reading `dayTick` here makes the rows work their prices out again after midnight.
+    private func todaysPrice(of item: Item) -> Int {
+        _ = dayTick
+        return model.price(of: item) ?? 0
     }
 
     /// A piece the shop sells: its picture on the cell fill, its name, where it lands and the buy button with today's
     /// price. The button is off with too few coins, and says "Board full" when no cell is free. At the largest text
     /// sizes the button drops under the name, so neither is cut off.
     private func pieceRow(_ item: Item) -> some View {
-        let price = model.price(of: item) ?? 0
+        let price = todaysPrice(of: item)
         let boardFull = model.state.board.emptyCount == 0
         let button = buyButton(
             boardFull ? "Board full" : "Buy, \(price) coins",

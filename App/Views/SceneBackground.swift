@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The scene picture behind a whole screen, the lumberyard or the quarry. It sits in the background, so its size never
-/// changes the layout, and the paper color shows if the picture is missing. A new scene fades in over the old one,
-/// except under Reduce Motion, where it changes at once.
+/// changes the layout, and the paper color shows if the picture is missing. The lumberyard always stays underneath at
+/// full opacity and only the quarry fades in over it, so the screen never dips halfway through the change. Under Reduce
+/// Motion the quarry comes and goes at once.
 struct SceneBackground: View {
     let scene: SceneKind
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -10,14 +11,20 @@ struct SceneBackground: View {
     var body: some View {
         Palette.paper
             .overlay {
-                Image(decorative: ArtNames.scene(scene))
-                    .resizable()
-                    .scaledToFill()
-                    .id(scene)
-                    .transition(.opacity)
+                ZStack {
+                    picture(.lumberyard)
+                    picture(.quarry)
+                        .opacity(scene == .quarry ? 1 : 0)
+                }
             }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: scene)
             .clipped()
             .ignoresSafeArea()
+    }
+
+    private func picture(_ kind: SceneKind) -> some View {
+        Image(decorative: ArtNames.scene(kind))
+            .resizable()
+            .scaledToFill()
     }
 }
