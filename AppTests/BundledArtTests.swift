@@ -25,6 +25,10 @@ final class BundledArtTests: XCTestCase {
         assertPieces(of: .roofing)
     }
 
+    func testBakeryPiecesAreBundled() {
+        assertPieces(of: .bakery)
+    }
+
     func testBuildingsAndCoinAreBundled() {
         for kind in BuildingKind.allCases {
             XCTAssertNotNil(UIImage(named: ArtNames.building(kind)), "Missing image: \(ArtNames.building(kind))")

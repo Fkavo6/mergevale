@@ -1,8 +1,9 @@
-/// The merge chains in the game. Phase 2A ships three of the five in the spec (section 3).
+/// The merge chains in the game. Phase 2B ships four of the five in the spec (section 3).
 public enum ChainID: String, Codable, CaseIterable, Sendable {
     case lumber
     case stone
     case roofing
+    case bakery
 }
 
 /// What a chain's top tier becomes once it leaves the board (spec section 3).
@@ -66,6 +67,13 @@ public enum Catalog {
                 tierNames: ["Clay", "Tile", "Tile stack", "Gutter", "Roof frame", "Roof"],
                 townPieceKind: .buildingPart
             )
+        case .bakery:
+            return Chain(
+                id: .bakery,
+                name: "Bakery",
+                tierNames: ["Wheat", "Flour", "Dough", "Loaf", "Pastry tray", "Bakery oven"],
+                townPieceKind: .producer
+            )
         }
     }
 
@@ -77,6 +85,8 @@ public enum Catalog {
             return GeneratorSpec(chain: .stone, name: "Quarry cart", dropWeights: [85, 15])
         case .roofing:
             return GeneratorSpec(chain: .roofing, name: "Clay pit", dropWeights: [85, 15])
+        case .bakery:
+            return GeneratorSpec(chain: .bakery, name: "Flour sack", dropWeights: [85, 15])
         }
     }
 }

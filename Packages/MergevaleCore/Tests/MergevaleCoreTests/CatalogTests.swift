@@ -51,6 +51,20 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(Catalog.generator(.roofing).dropWeights, [85, 15])
     }
 
+    func testBakeryChainMatchesTheSpec() {
+        let bakery = Catalog.chain(.bakery)
+        XCTAssertEqual(bakery.name, "Bakery")
+        XCTAssertEqual(bakery.tierNames, ["Wheat", "Flour", "Dough", "Loaf", "Pastry tray", "Bakery oven"])
+        XCTAssertEqual(bakery.townPieceKind, .producer)
+        XCTAssertEqual(Catalog.generator(.bakery).name, "Flour sack")
+        XCTAssertEqual(Catalog.generator(.bakery).dropWeights, [85, 15])
+    }
+
+    func testANewGameHasNoFlourSack() {
+        let game = GameState.newGame()
+        XCTAssertFalse(game.board.cells.contains(.generator(Generator(chain: .bakery))))
+    }
+
     func testCottageSpec() {
         let cottage = Catalog.building(.cottage)
         XCTAssertEqual(cottage.name, "Cottage")
