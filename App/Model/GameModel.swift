@@ -149,6 +149,13 @@ final class GameModel {
         return landings.map { "The \(Catalog.generator($0.chain).name) has arrived." }.joined(separator: " ")
     }
 
+    /// What to tell the player about milestones just reached, nil when nothing happened. A generator that waits for a
+    /// cell is announced when it lands.
+    private func milestoneText(_ news: MilestoneNews) -> String? {
+        let arrived = news.landed.map { "The \(Catalog.generator($0.chain).name) has arrived." }
+        return arrived.isEmpty ? nil : arrived.joined(separator: " ")
+    }
+
     /// Two sentences in one notice.
     private func joined(_ first: String, _ second: String?) -> String {
         second.map { "\(first) \($0)" } ?? first
@@ -295,7 +302,7 @@ final class GameModel {
         switch state.addPart(fromStorage: index, now: clock()) {
         case .finished(let id):
             let name = state.town.building(id: id)?.spec.name ?? "Building"
-            show(.townNews, "\(name) finished!")
+            show(.townNews, joined("\(name) finished!", milestoneText(state.reachMilestones())))
             save()
         case .added:
             save()

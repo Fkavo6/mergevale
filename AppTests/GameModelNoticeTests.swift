@@ -88,6 +88,21 @@ final class GameModelNoticeTests: XCTestCase {
         XCTAssertEqual(model.notice?.text, "The board is full. Merge or move pieces to make room.")
     }
 
+    func testTheFirstCottageBannerAlsoAnnouncesTheFlourSack() throws {
+        // A cottage blueprint at (1,6) with 3 parts in and the 4th part (a Roof) waiting in storage.
+        var g = state([:])
+        g.storage = [Item(chain: .lumber, tier: 6), Item(chain: .lumber, tier: 6), Item(chain: .stone, tier: 6), Item(chain: .roofing, tier: 6)]
+        _ = g.placeBlueprint(.cottage, at: Coord(1, 6))
+        for _ in 0..<3 {
+            _ = g.addPart(fromStorage: 0, now: Date(timeIntervalSince1970: 2_000_000))
+        }
+        let model = try makeModel(g)
+        model.tapStorage(0)
+        model.tapTownTile(Coord(1, 6))
+        XCTAssertEqual(model.notice?.text, "Cottage finished! The Flour sack has arrived.")
+        XCTAssertTrue(model.state.hasGenerator(.bakery))
+    }
+
     func testFailedSaveShowsSaveFailedNotice() throws {
         // The save folder is a file, so the game cannot be written.
         let blocker = folder.appendingPathComponent("blocker")
