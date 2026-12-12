@@ -135,7 +135,7 @@ extension GameState {
     }
 
     /// Moves the stored part at `index` into the blueprint. The last part finishes the building at `now`, with its
-    /// starting coins already in the bubble.
+    /// starting amount already in the bubble.
     public mutating func addPart(fromStorage index: Int, now: Date) -> AddPartResult {
         guard storage.indices.contains(index) else { return .noSuchPart }
         guard let blueprint = town.blueprint, let i = town.index(of: blueprint.id) else { return .noBlueprint }

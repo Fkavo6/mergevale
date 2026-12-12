@@ -11,7 +11,7 @@ public enum MoveResult: Equatable, Sendable {
 /// What a tap on a cell did.
 public enum TapResult: Equatable, Sendable {
     case notAGenerator
-    /// The generator had no empty cell to drop into. Nothing changed.
+    /// The generator or bread basket had no empty cell to drop into. Nothing changed.
     case boardFull
     case spawned(at: Coord, item: Item)
 }
@@ -45,7 +45,7 @@ public struct GameState: Hashable, Codable, Sendable {
     public var pendingGenerators: [ChainID]
     /// Blueprints earned or bought. The cottage is always available and never listed.
     public var ownedBlueprints: Set<BuildingKind>
-    /// What the shop sold today, for the rising prices.
+    /// The shop's buy counts for the date they were made on, for the rising prices.
     public var shop: ShopLedger
 
     public init(

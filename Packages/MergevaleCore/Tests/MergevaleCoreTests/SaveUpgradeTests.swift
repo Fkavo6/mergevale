@@ -142,6 +142,24 @@ final class SaveUpgradeTests: XCTestCase {
         XCTAssertEqual(game.town.building(id: 1)?.bubble, 12)
         XCTAssertEqual(game.town.building(id: 2)?.parts, [Item(chain: .lumber, tier: 6)])
         XCTAssertEqual(game.town.nextBuildingID, 3)
+        let cottage = game.town.building(id: 1)
+        XCTAssertEqual(cottage?.isFinished, true)
+        XCTAssertEqual(cottage?.origin, Coord(1, 6))
+        XCTAssertEqual(cottage?.parts, [
+            Item(chain: .lumber, tier: 6), Item(chain: .lumber, tier: 6),
+            Item(chain: .stone, tier: 6), Item(chain: .roofing, tier: 6),
+        ])
+        XCTAssertEqual(cottage?.earningSince, Date(timeIntervalSinceReferenceDate: 750_000_000), "the fixture's value")
+        XCTAssertEqual(game.town.building(id: 2)?.isFinished, false)
+        XCTAssertEqual(game.town.building(id: 2)?.origin, Coord(4, 6))
+        XCTAssertEqual(game.board[Coord(2, 8)], .generator(Generator(chain: .lumber)))
+        XCTAssertEqual(game.board[Coord(3, 8)], .generator(Generator(chain: .roofing)))
+        XCTAssertEqual(game.board[Coord(4, 8)], .generator(Generator(chain: .stone)))
+        XCTAssertEqual(game.discovered, [
+            Item(chain: .lumber, tier: 1), Item(chain: .lumber, tier: 6),
+            Item(chain: .stone, tier: 6), Item(chain: .roofing, tier: 6),
+        ], "the fixture's four pieces, none added by the upgrade")
+        XCTAssertTrue(game.pendingGenerators.isEmpty)
         XCTAssertEqual(game.board[Coord(2, 4)], .item(Item(chain: .lumber, tier: 1)))
         XCTAssertEqual(game.board[Coord(2, 7)], .generator(Generator(chain: .bakery)), "the Flour sack, nearest (3,8)")
         XCTAssertEqual(game.board.emptyCount, 63 - 5)

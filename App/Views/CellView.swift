@@ -7,8 +7,8 @@ import SwiftUI
 struct CellView: View {
     let occupant: Occupant?
     let isSelected: Bool
-    /// The piece a tap on a bread basket would drop now (the next part's chain at tier 2). Nil for every other
-    /// occupant, and for a basket when no blueprint is waiting.
+    /// What a basket tap would give; only a basket's label reads it. It is the next part's chain at tier 2, and nil
+    /// when no blueprint is waiting.
     let basketGives: Item?
 
     /// How big the picture is, as a share of the cell side.

@@ -1,6 +1,6 @@
 /// Town and shop numbers (spec section 3). Starting values to tune after testers play.
 public enum Economy {
-    /// How many town pieces storage holds.
+    /// Storage without a Warehouse. `GameState.storageCapacity` is the limit.
     public static let storageSize = 6
     /// Storage spaces a finished Warehouse adds.
     public static let warehouseStorage = 10

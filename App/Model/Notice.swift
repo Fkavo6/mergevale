@@ -8,7 +8,7 @@ struct Notice: Equatable, Identifiable {
         case readyForTown
         /// A piece was made for the first time.
         case newPiece
-        /// A generator was tapped with no empty cell.
+        /// A generator or bread basket was tapped, or an oven collected, with no empty cell.
         case boardFull
         /// The game could not be written to disk.
         case saveFailed
