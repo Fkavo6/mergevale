@@ -80,6 +80,12 @@ final class BakeryTests: XCTestCase {
         XCTAssertNil(Catalog.producerBuilding(for: Item(chain: .bakery, tier: 5)))
     }
 
+    func testEveryProducerChainsTopPieceBecomesABuilding() {
+        for id in ChainID.allCases where Catalog.chain(id).townPieceKind == .producer {
+            XCTAssertNotNil(Catalog.producerBuilding(for: Item(chain: id, tier: Catalog.chain(id).topTier)), "\(id)")
+        }
+    }
+
     func testTheOvenIsNotABlueprint() {
         XCTAssertFalse(Catalog.blueprintKinds.contains(.oven))
     }
@@ -161,6 +167,33 @@ final class BakeryTests: XCTestCase {
         XCTAssertEqual(g.amountWaiting(in: id, now: at(9 * 3600)), 1, "only its starting basket")
     }
 
+    func testPartialBakingTimeSurvivesACollect() {
+        let (fresh, id) = gameWithOven()
+        var g = fresh
+        XCTAssertEqual(g.collect(from: id, now: at(2 * 3600)), .baskets(placed: [Coord(3, 4)], left: 0))
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(4 * 3600 - 1)), 0)
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(4 * 3600)), 1, "the 2 hours before the collect still count")
+    }
+
+    func testSettingTheClockBackBakesNothingExtra() {
+        let (fresh, id) = gameWithOven()
+        var g = fresh
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(-3600)), 1)
+        XCTAssertEqual(g.collect(from: id, now: at(-3600)), .baskets(placed: [Coord(3, 4)], left: 0))
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(4 * 3600)), 1, "one basket, not two")
+    }
+
+    func testAnOvenThatGetsARoadBakesFromThenOn() {
+        var g = GameState.newGame()
+        g.storage = [ovenPiece]
+        guard case .placed(let id) = g.placeProducer(fromStorage: 0, at: Coord(0, 0), now: start) else { return XCTFail() }
+        XCTAssertEqual(g.collect(from: id, now: at(9 * 3600)), .baskets(placed: [Coord(3, 4)], left: 0), "the starting basket")
+        g.town.roadStock = 1
+        XCTAssertEqual(g.layRoad(at: Coord(1, 0), now: at(9 * 3600)), .laid)
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(13 * 3600 - 1)), 0)
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(13 * 3600)), 1, "4 hours after the road, not from the start")
+    }
+
     // MARK: Next part
 
     func testTheNextPartFollowsWallsThenFoundationThenRoof() {
@@ -204,6 +237,16 @@ final class BakeryTests: XCTestCase {
         XCTAssertEqual(at, Coord(3, 3))
         XCTAssertEqual(g.board[Coord(3, 3)], .item(item))
         XCTAssertEqual(item.tier, 2)
+    }
+
+    func testTheLastBasketPieceOnAnOtherwiseEmptyBoardAlsoLandsInItsOwnCell() {
+        var g = GameState(board: Board())
+        g.board[Coord(3, 3)] = .basket(Basket(pieces: 1))
+        var rng = SeededRNG(seed: 1)
+        guard case .spawned(let at, let item) = g.tap(Coord(3, 3), rng: &rng) else { return XCTFail() }
+        XCTAssertEqual(at, Coord(3, 3))
+        XCTAssertEqual(g.board[Coord(3, 3)], .item(item))
+        XCTAssertEqual(g.board.emptyCount, 62, "the basket is gone and nothing else was placed")
     }
 
     func testABasketOnAFullBoardChangesNothingBeforeItsLastPiece() {

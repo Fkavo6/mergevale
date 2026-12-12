@@ -71,6 +71,13 @@ final class BlueprintTests: XCTestCase {
         XCTAssertEqual(Catalog.unlock(.warehouse), BlueprintUnlock(cottagesNeeded: Economy.warehouseCottageGoal, price: Economy.warehouseBlueprintPrice))
     }
 
+    func testTheOvenIsNotOwnedLikeABlueprint() {
+        var g = GameState.newGame()
+        XCTAssertFalse(g.owns(.oven))
+        g.ownedBlueprints = [.oven]
+        XCTAssertFalse(g.owns(.oven), "even a stray entry does not make it a blueprint")
+    }
+
     func testBlueprintStatus() {
         var g = GameState.newGame()
         XCTAssertEqual(g.blueprintStatus(.cottage), .ready)
@@ -79,6 +86,14 @@ final class BlueprintTests: XCTestCase {
         XCTAssertEqual(g.blueprintStatus(.warehouse), .ready)
         _ = g.placeBlueprint(.warehouse, at: Coord(0, 0))
         XCTAssertEqual(g.blueprintStatus(.warehouse), .alreadyInTown)
+    }
+
+    func testTheOvenHasNoBlueprintStatus() {
+        var g = GameState.newGame()
+        XCTAssertEqual(g.blueprintStatus(.oven), .notABlueprint)
+        g.coins = 1_000
+        XCTAssertEqual(g.buyBlueprint(.oven), .alreadyOwned, "nothing to buy")
+        XCTAssertEqual(g.coins, 1_000)
     }
 
     func testBuyingTheWarehouseBlueprint() {
