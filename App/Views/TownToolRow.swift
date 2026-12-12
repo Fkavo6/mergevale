@@ -23,9 +23,11 @@ struct TownToolRow: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .confirmationDialog("Build", isPresented: $choosingBuilding, titleVisibility: .visible) {
             ForEach(BuildingKind.allCases, id: \.self) { kind in
-                Button(Catalog.building(kind).offerText) { model.startPlacing(kind) }
+                Button(Catalog.building(kind).offerTitle) { model.startPlacing(kind) }
             }
             Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(BuildingKind.allCases.map { Catalog.building($0).offerText }.joined(separator: "\n"))
         }
     }
 

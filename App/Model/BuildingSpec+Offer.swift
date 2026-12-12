@@ -6,6 +6,12 @@ extension BuildingSpec {
         let needs = parts.map { need in
             "\(need.count) \(need.item.name)\(need.count > 1 ? "s" : "")"
         }
-        return "\(name), \(width) by \(height): needs \(needs.joined(separator: ", "))"
+        return "\(offerTitle): needs \(needs.joined(separator: ", "))"
+    }
+
+    /// The Build menu button, for example "Cottage, 2 by 2". Short, so the menu never cuts it off; the menu's message
+    /// carries the full `offerText`.
+    var offerTitle: String {
+        "\(name), \(width) by \(height)"
     }
 }

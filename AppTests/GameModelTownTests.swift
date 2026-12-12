@@ -408,5 +408,7 @@ final class GameModelTownTests: XCTestCase {
             Catalog.building(.cottage).offerText,
             "Cottage, 2 by 2: needs 2 Timber walls, 1 Stone foundation, 1 Roof"
         )
+        // The button is short so the menu never cuts it off; the full offer is the menu's message.
+        XCTAssertEqual(Catalog.building(.cottage).offerTitle, "Cottage, 2 by 2")
     }
 }
