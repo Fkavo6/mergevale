@@ -165,6 +165,6 @@ App:
 
 - 2B: the Bakery chain (Flour sack generator, ending in the Bakery oven, a producer); the oven in the town at 1 by 1; the shop selling tier 3 and 4 board pieces; the quarry scene and the exact next-part rule; the Phase 2 tester check.
   - Changed in 2B (`2026-12-12-phase-2b-bakery-design.md`): the Warehouse and blueprints that are earned or bought moved from Phase 3 into 2B.
-- Phase 3: more buildings in more sizes; coins buying some buildings and upgrades; builder timers; Town Charm and town levels; the Warehouse adding storage.
+- Phase 3: more buildings in more sizes; coins buying some buildings and upgrades; builder timers; Town Charm and town levels.
 - Phase 4: timers on server time.
 - Phase 5: Gems for speedups and production boosts, and able to buy almost anything at a high price.

@@ -68,4 +68,4 @@ In Xcode, pick an iPhone simulator and press Run.
 - Build offers the Warehouse once it is owned: free after 3 finished cottages, or buy it from the Build menu for 120 coins. When its 7 parts are in, storage holds 16.
 - The Shop also sells tier 3 and 4 Lumber, Stone and Roofing pieces. Each buy raises that piece's price for the day; prices start over the next day.
 - The scene behind the board and the town shows the quarry while the blueprint needs a foundation or a roof, and the lumberyard otherwise.
-- A 2A save loads unchanged, plus the Flour sack if a cottage is already finished.
+- A 2A save loads unchanged, plus the Flour sack if a cottage is already finished and the Warehouse blueprint if 3 cottages are.

@@ -1864,3 +1864,12 @@ Done by the controller, not a subagent.
 - Restore the 17e (real build installed, text size large, shut down).
 - Archive `build/Mergevale.xcarchive` (Release, no `-allowProvisioningUpdates`), record it in `docs/RELEASING.md`. No upload without the owner's yes in chat.
 - Update this plan's status section and commit.
+
+## Status (2026-12-12)
+
+Built on branch `phase-2b`, not pushed. Core 157 tests, app 129 tests, 0 failures. Every group was reviewed by a separate reviewer and the findings fixed; a final whole-branch review found nothing critical or important. H2 is done: the UI loop, the three text sizes, the owner's iPhone 17 save and the 0.2.0 (1) archive are recorded in `docs/RELEASING.md`.
+
+Changed from the plan while building: the shop counts are keyed by calendar date (not a saved moment) so moving west keeps them; saved counts are checked and capped; the tuning numbers live in `Economy.swift`; the small No road badge is 18 points in the tile's bottom right corner; building names in sentences keep their capital except the cottage; the lumberyard stays under the quarry during the crossfade; an open shop follows midnight; a piece dropped beside the grid gets the does-not-fit banner.
+
+Left for later (minor, no tester on a fresh install meets them): milestones reached while reading an older save show no banner (the Flour sack or Warehouse just appears); a hand-edited save with extreme numbers in a building can still crash the Town tab (true since 2A); the 0.4 second crossfade and Reduce Motion were not watched; VoiceOver was not run end to end; nothing was tried on a real phone.
+

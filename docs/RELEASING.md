@@ -82,6 +82,14 @@ On the 0.2.0 build (phase 2B), also try:
 
 ## Run log
 
+2026-12-12 (branch `phase-2b`, 0.2.0 (1), not uploaded):
+
+- Core 157 tests and app 129 tests, 0 failures, on the iPhone 17e simulator.
+- A throwaway UI test (not committed) played the 2B loop on the iPhone 17e from a seeded save and passed: the first cottage brings the Flour sack, the oven goes from storage next to the road, its basket goes to the board and gives 4 pieces, a Brick goes from 15 to 25 coins, the Warehouse is bought, placed and built and storage reads 16, and the scene goes quarry, lumberyard, quarry, lumberyard. Board, Town and Shop screens were checked at the large, xxxLarge and largest accessibility text sizes: town tiles stay 44 points, storage stays one row, shop buttons drop under the name at the large sizes.
+- The owner's iPhone 17 simulator save (phase 1 format, backed up first) loaded with its board unchanged and the Clay pit added; the file was not rewritten.
+- Archive without `-allowProvisioningUpdates`: `** ARCHIVE SUCCEEDED **`, `build/Mergevale.xcarchive` from commit `773202d`, 0.2.0 (1), team 7HGA3RHYGL, signed "Apple Development" with "iOS Team Provisioning Profile: *", holds `PrivacyInfo.xcprivacy` and `Assets.car`. The old 0.1.0 (1) archive was moved to `build/Mergevale-0.1.0.xcarchive`. If code changes before the upload, archive again.
+- Compliance scan (rule pack v2.5.1): 0 critical in the code scan. The dated legal deadlines it lists apply to all apps; this one has no AI features, no accounts, no network and collects no data.
+
 2026-12-12 (branch `phase-2a-town`, before any archive):
 
 - Core 84 tests and app 70 tests, 0 failures, on the iPhone 17e simulator.
