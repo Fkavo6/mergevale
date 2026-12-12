@@ -118,7 +118,7 @@ Smaller choices taken the same way:
 - Each buy raises that piece's price for the rest of the day (section 3). Each piece has its own count. At midnight on the phone's calendar every piece is back to its start price.
 - The button is off, and says why, with too few coins ("Buy, 40 coins" dimmed) or a full board ("Board full").
 - The sheet scrolls and opens at medium height, with a large height available.
-- The counts go back to 0 only on a later day than the one they were made on. Until Phase 4 moves to server time, moving the phone's date forward resets prices; that is accepted for now, like the coin clock in 2A. Moving it back keeps today's counts, so it never makes pieces cheaper.
+- The counts go back to 0 only on a later calendar date than the one they were made on, read in the phone's time zone (so moving west across time zones on the same date keeps them). Until Phase 4 moves to server time, moving the phone's date forward resets prices; that is accepted for now, like the coin clock in 2A. Moving it back keeps today's counts, so it never makes pieces cheaper.
 
 ### 4.8 New game
 
@@ -152,7 +152,8 @@ Smaller choices taken the same way:
 - `Shop.swift` (new): the shop's piece list, the price rule and the day ledger, as pure functions of `now` and a `Calendar`.
 - `GameState.swift`: version 3, new keys, milestones after reading, the basket tap.
 - `GameState+Town.swift`: storage size, placing an oven, collecting baskets, the next part.
-- `GameState+Blueprints.swift` (new): owned blueprints, the unlock goal, buying a blueprint, milestones after a finish (Flour sack, Warehouse).
+- `GameState+Blueprints.swift` (new): owned blueprints, the unlock goal, buying a blueprint.
+- `GameState+Milestones.swift` (new): milestones after a finish and after reading a save (Flour sack, Warehouse).
 - `GameState+Shop.swift` (new): buying a piece.
 
 App:

@@ -1794,7 +1794,7 @@ Commit message: `App: the Build menu offers and sells blueprints`.
 - Modify: `App/Model/GameModel.swift`, `App/Views/ShopSheet.swift`
 - Test: `AppTests/GameModelBakeryTests.swift`
 
-- `GameModel.init` gains `calendar: Calendar = .current`, stored and passed to the core shop calls. Tests pass a calendar fixed to `TimeZone(secondsFromGMT: 0)`.
+- `GameModel.init` gains `calendar: Calendar = .autoupdatingCurrent` (so a time zone change while the app runs is followed), stored and passed to the core shop calls. Tests pass a calendar fixed to `TimeZone(secondsFromGMT: 0)`.
 - `GameModel.price(of: Item) -> Int?` and `GameModel.buyPiece(_ item: Item)`: `.bought` shows `.townNews` "\(item.name) went to the board." and saves; `.notEnoughCoins(let price)` shows `.notAllowed` "\(item.name) costs \(price) coins."; `.boardFull` shows `.boardFull` "The board is full. Make room first."; `.notSold` does nothing.
 - `ShopSheet`: wrap the content in a `ScrollView`; keep the road row; add a "Pieces" heading (bold, like the road title) and one row per `Shop.pieces` with the piece picture (44 points, on the cell fill), its name, the line "Lands on the board", and the buy button. The button reads "Buy, \(price) coins"; it is off and dimmed with too few coins; with a full board (`model.state.board.emptyCount == 0`) it reads "Board full" and is off. The sheet's detents become `[.medium, .large]` in `TownView`. Text sizes cap at xxxLarge as today.
 
