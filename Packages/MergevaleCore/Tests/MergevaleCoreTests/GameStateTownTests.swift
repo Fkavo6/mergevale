@@ -182,7 +182,7 @@ final class GameStateTownTests: XCTestCase {
         var (g, id) = gameWithFinishedCottage()
         XCTAssertEqual(g.moveBuilding(id, to: Coord(5, 0), now: at(3600)), .moved)
         XCTAssertEqual(g.town.building(id: id)?.bubble, 30, "20 to start plus 10 for the hour on the road")
-        XCTAssertEqual(g.coinsWaiting(in: id, now: at(10 * 3600)), 30)
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(10 * 3600)), 30)
     }
 
     // MARK: Roads
@@ -215,7 +215,7 @@ final class GameStateTownTests: XCTestCase {
         XCTAssertEqual(g.liftRoad(at: Coord(3, 9), now: start), .lifted, "still touching the road at (3,8)")
         XCTAssertEqual(g.liftRoad(at: Coord(3, 8), now: at(3600)), .lifted)
         XCTAssertEqual(g.town.building(id: id)?.bubble, 10, "the hour on the road was paid before the road went")
-        XCTAssertEqual(g.coinsWaiting(in: id, now: at(5 * 3600)), 10, "no road now, so no more coins")
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(5 * 3600)), 10, "no road now, so no more coins")
     }
 
     func testBuyingRoad() {
@@ -236,7 +236,7 @@ final class GameStateTownTests: XCTestCase {
         XCTAssertEqual(g.collect(from: id, now: start), .collected(20))
         XCTAssertEqual(g.coins, 20)
         XCTAssertEqual(g.collect(from: id, now: start), .nothingToCollect)
-        XCTAssertEqual(g.coinsWaiting(in: id, now: at(3600)), 10)
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(3600)), 10)
         XCTAssertEqual(g.collect(from: id, now: at(3600)), .collected(10))
         XCTAssertEqual(g.coins, 30)
     }
@@ -246,7 +246,7 @@ final class GameStateTownTests: XCTestCase {
         guard case .placed(let id) = g.placeBlueprint(.cottage, at: Coord(0, 0)) else { return XCTFail() }
         XCTAssertEqual(g.collect(from: id, now: start), .noSuchBuilding)
         XCTAssertEqual(g.collect(from: 77, now: start), .noSuchBuilding)
-        XCTAssertEqual(g.coinsWaiting(in: 77, now: start), 0)
+        XCTAssertEqual(g.amountWaiting(in: 77, now: start), 0)
     }
 
     func testFirstPurchaseIsReachableFromTheStartingCoins() {
@@ -266,14 +266,14 @@ final class GameStateTownTests: XCTestCase {
         _ = g.collect(from: id, now: start)
         g.town.roadStock = 1
         XCTAssertEqual(g.layRoad(at: Coord(5, 2), now: at(7200)), .laid, "touches the cottage from below")
-        XCTAssertEqual(g.coinsWaiting(in: id, now: at(7200 + 3600)), 10, "only the hour after the road, not the 3 hours")
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(7200 + 3600)), 10, "only the hour after the road, not the 3 hours")
     }
 
     func testMovingOntoARoadPaysNothingForTheTimeBefore() {
         var (g, id) = gameWithFinishedCottage(at: Coord(5, 0))
         _ = g.collect(from: id, now: start)
         XCTAssertEqual(g.moveBuilding(id, to: Coord(1, 8), now: at(7200)), .moved)
-        XCTAssertEqual(g.coinsWaiting(in: id, now: at(7200 + 3600)), 10, "only the hour after the move, not the 3 hours")
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(7200 + 3600)), 10, "only the hour after the move, not the 3 hours")
     }
 
     func testPartCoinTimeIsKeptOnTheRoadAndDroppedWhenTheRoadIsLost() {
@@ -283,7 +283,7 @@ final class GameStateTownTests: XCTestCase {
         XCTAssertEqual(g.liftRoad(at: Coord(3, 8), now: at(300)), .lifted, "the 300 seconds so far are not a whole coin yet")
         XCTAssertEqual(g.town.roadStock, 2)
         XCTAssertEqual(g.layRoad(at: Coord(3, 8), now: at(1000)), .laid)
-        XCTAssertEqual(g.coinsWaiting(in: id, now: at(1060)), 0, "the 300 part seconds were dropped, so only 60 count")
-        XCTAssertEqual(g.coinsWaiting(in: id, now: at(1360)), 1, "360 seconds after the road came back")
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(1060)), 0, "the 300 part seconds were dropped, so only 60 count")
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(1360)), 1, "360 seconds after the road came back")
     }
 }

@@ -73,7 +73,7 @@ struct TownGridView: View {
         let h = side * CGFloat(b.spec.height)
         let picked = model.townMode == .building(id: b.id)
         let dragging = buildingDrag?.id == b.id
-        let waiting = b.isFinished ? model.coinsWaiting(in: b.id) : 0
+        let waiting = b.isFinished ? model.amountWaiting(in: b.id) : 0
         return ZStack(alignment: .bottom) {
             if b.isFinished {
                 // The cottage picture is 128 by 144: as wide as its footprint, its roof rising above it.
@@ -199,7 +199,7 @@ struct TownGridView: View {
         if !b.isFinished {
             return "\(b.spec.name) blueprint, \(b.parts.count) of \(b.spec.partCount) parts, \(place)"
         }
-        let coins = model.coinsWaiting(in: b.id)
+        let coins = model.amountWaiting(in: b.id)
         let road = model.needsRoad(b.id) ? ", no road, not earning" : ""
         return "\(b.spec.name), \(coins) coins to collect\(road), \(place)"
     }

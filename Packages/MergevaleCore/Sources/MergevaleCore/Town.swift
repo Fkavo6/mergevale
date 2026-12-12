@@ -8,7 +8,7 @@ public struct Building: Hashable, Codable, Sendable, Identifiable {
     /// The parts put in so far. It stays a blueprint until every part is in.
     public var parts: [Item]
     public var isFinished: Bool
-    /// Coins waiting to be collected.
+    /// Coins or baskets waiting to be collected.
     public var bubble: Int
     /// The moment earning counts from. Nil while it is a blueprint.
     public var earningSince: Date?

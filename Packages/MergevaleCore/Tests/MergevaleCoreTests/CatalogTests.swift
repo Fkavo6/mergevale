@@ -78,10 +78,10 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(cottage.partCount, 4)
         XCTAssertEqual(cottage.needed(Item(chain: .lumber, tier: 6)), 2)
         XCTAssertEqual(cottage.needed(Item(chain: .lumber, tier: 5)), 0)
-        XCTAssertEqual(cottage.coinsPerHour, 10)
+        XCTAssertEqual(cottage.output, .coins(perHour: 10, cap: 30, starting: 20))
         XCTAssertEqual(cottage.bubbleCap, 30)
-        XCTAssertEqual(cottage.startingCoins, 20)
-        XCTAssertEqual(cottage.secondsPerCoin, 360)
+        XCTAssertEqual(cottage.startingAmount, 20)
+        XCTAssertEqual(cottage.secondsPerUnit, 360)
     }
 
     func testEconomyNumbers() {

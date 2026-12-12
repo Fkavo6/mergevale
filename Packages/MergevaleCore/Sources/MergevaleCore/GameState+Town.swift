@@ -99,7 +99,7 @@ extension GameState {
         town.buildings[i].parts.append(item)
         guard town.buildings[i].parts.count == blueprint.spec.partCount else { return .added(item) }
         town.buildings[i].isFinished = true
-        town.buildings[i].bubble = blueprint.spec.startingCoins
+        town.buildings[i].bubble = blueprint.spec.startingAmount
         town.buildings[i].earningSince = now
         return .finished(id: blueprint.id)
     }
@@ -113,10 +113,10 @@ extension GameState {
         }
     }
 
-    /// The coins building `id` would hand over at `now`, 0 for a blueprint or an unknown id.
-    public func coinsWaiting(in id: Int, now: Date) -> Int {
+    /// The coins or baskets building `id` would hand over at `now`, 0 for a blueprint or an unknown id.
+    public func amountWaiting(in id: Int, now: Date) -> Int {
         guard let b = town.building(id: id) else { return 0 }
-        return b.coinsWaiting(at: now, onRoad: town.touchesRoad(b))
+        return b.amountWaiting(at: now, onRoad: town.touchesRoad(b))
     }
 
     /// Moves building `id` so its top left corner sits on `origin`. It keeps its bubble.

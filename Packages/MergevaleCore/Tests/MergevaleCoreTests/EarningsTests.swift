@@ -73,8 +73,8 @@ final class EarningsTests: XCTestCase {
 
     func testCoinsWaitingLooksWithoutChanging() {
         let b = cottage(bubble: 2)
-        XCTAssertEqual(b.coinsWaiting(at: at(3600), onRoad: true), 12)
-        XCTAssertEqual(b.coinsWaiting(at: at(3600), onRoad: false), 2)
+        XCTAssertEqual(b.amountWaiting(at: at(3600), onRoad: true), 12)
+        XCTAssertEqual(b.amountWaiting(at: at(3600), onRoad: false), 2)
         XCTAssertEqual(b.bubble, 2)
         XCTAssertEqual(b.earningSince, start)
     }

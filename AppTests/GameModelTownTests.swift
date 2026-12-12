@@ -110,7 +110,7 @@ final class GameModelTownTests: XCTestCase {
         }
         XCTAssertEqual(model.notice?.text, "Cottage finished! The Flour sack has arrived.")
         let id = try XCTUnwrap(model.state.town.buildings.first?.id)
-        XCTAssertEqual(model.coinsWaiting(in: id), 20)
+        XCTAssertEqual(model.amountWaiting(in: id), 20)
 
         model.tapTownTile(Coord(2, 9))
         XCTAssertEqual(model.state.coins, 20)
@@ -129,7 +129,7 @@ final class GameModelTownTests: XCTestCase {
         XCTAssertEqual(model.townMode, .idle)
 
         clock.now = clock.now.addingTimeInterval(3600)
-        XCTAssertEqual(model.coinsWaiting(in: id), 10)
+        XCTAssertEqual(model.amountWaiting(in: id), 10)
         XCTAssertEqual(try saved().coins, 15)
     }
 
@@ -368,18 +368,18 @@ final class GameModelTownTests: XCTestCase {
 
     func testPickingACottageWithCoinsWaitingPicksItInsteadOfCollecting() throws {
         let (model, id) = try modelWithFinishedCottage()
-        XCTAssertEqual(model.coinsWaiting(in: id), 20)
+        XCTAssertEqual(model.amountWaiting(in: id), 20)
         model.pickBuilding(id)
         XCTAssertEqual(model.townMode, .building(id: id))
         XCTAssertEqual(model.state.coins, 0)
-        XCTAssertEqual(model.coinsWaiting(in: id), 20)
+        XCTAssertEqual(model.amountWaiting(in: id), 20)
     }
 
     func testTappingAFinishedCottageWithNothingWaitingPicksIt() throws {
         let (model, id) = try modelWithFinishedCottage()
         model.tapTownTile(Coord(1, 8))
         XCTAssertEqual(model.state.coins, 20)
-        XCTAssertEqual(model.coinsWaiting(in: id), 0)
+        XCTAssertEqual(model.amountWaiting(in: id), 0)
         model.tapTownTile(Coord(1, 8))
         XCTAssertEqual(model.townMode, .building(id: id))
         XCTAssertEqual(model.state.coins, 20)

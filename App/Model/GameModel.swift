@@ -163,9 +163,9 @@ final class GameModel {
 
     // MARK: Town
 
-    /// Coins waiting in building `id` right now.
-    func coinsWaiting(in id: Int) -> Int {
-        state.coinsWaiting(in: id, now: clock())
+    /// Coins or baskets waiting in building `id` right now.
+    func amountWaiting(in id: Int) -> Int {
+        state.amountWaiting(in: id, now: clock())
     }
 
     /// True when building `id` touches a road, so it is earning.

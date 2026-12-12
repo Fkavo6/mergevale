@@ -14,7 +14,18 @@ public struct PartNeed: Hashable, Sendable {
     }
 }
 
-/// Fixed facts about a kind of building (spec sections 3 and 4.5). The numbers are starting values to tune.
+/// What a finished building makes over time into its bubble (spec 2B section 7).
+public enum BuildingOutput: Hashable, Sendable {
+    /// Coins: `perHour` while it touches a road, up to `cap`, with `starting` in the bubble when it is finished.
+    case coins(perHour: Int, cap: Int, starting: Int)
+    /// Bread baskets: one every `secondsEach` while it touches a road, up to `cap`, with `starting` ready when placed.
+    case breadBaskets(secondsEach: Double, cap: Int, starting: Int)
+    /// Nothing over time (the Warehouse gives storage instead).
+    case nothing
+}
+
+/// Fixed facts about a kind of building (spec 2A sections 3 and 4.5, 2B section 7). The numbers are starting values to
+/// tune.
 public struct BuildingSpec: Sendable {
     public let kind: BuildingKind
     public let name: String
@@ -23,11 +34,7 @@ public struct BuildingSpec: Sendable {
     public let height: Int
     /// The parts the blueprint needs, in the order they are shown.
     public let parts: [PartNeed]
-    public let coinsPerHour: Int
-    /// The most coins the bubble holds.
-    public let bubbleCap: Int
-    /// Coins already in the bubble the moment the building is finished.
-    public let startingCoins: Int
+    public let output: BuildingOutput
 
     /// Every part the blueprint takes, counted.
     public var partCount: Int { parts.reduce(0) { $0 + $1.count } }
@@ -37,8 +44,33 @@ public struct BuildingSpec: Sendable {
         parts.first { $0.item == item }?.count ?? 0
     }
 
-    /// Seconds of earning for one coin.
-    public var secondsPerCoin: Double { 3600 / Double(coinsPerHour) }
+    /// The most the bubble holds (coins or baskets), 0 for a building that makes nothing.
+    public var bubbleCap: Int {
+        switch output {
+        case .coins(_, let cap, _), .breadBaskets(_, let cap, _): return cap
+        case .nothing: return 0
+        }
+    }
+
+    /// What is already in the bubble the moment the building is finished.
+    public var startingAmount: Int {
+        switch output {
+        case .coins(_, _, let starting), .breadBaskets(_, _, let starting): return starting
+        case .nothing: return 0
+        }
+    }
+
+    /// Seconds of earning for one coin or one basket. Nil for a building that makes nothing.
+    public var secondsPerUnit: Double? {
+        switch output {
+        case .coins(let perHour, _, _): return 3600 / Double(perHour)
+        case .breadBaskets(let seconds, _, _): return seconds
+        case .nothing: return nil
+        }
+    }
+
+    /// True when the building makes coins or baskets, so it needs a road to work.
+    public var makesSomething: Bool { output != .nothing }
 }
 
 extension Catalog {
@@ -55,9 +87,7 @@ extension Catalog {
                     PartNeed(item: Item(chain: .stone, tier: 6), count: 1),
                     PartNeed(item: Item(chain: .roofing, tier: 6), count: 1),
                 ],
-                coinsPerHour: 10,
-                bubbleCap: 30,
-                startingCoins: 20
+                output: .coins(perHour: 10, cap: 30, starting: 20)
             )
         }
     }
