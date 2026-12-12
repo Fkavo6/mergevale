@@ -69,11 +69,11 @@ Smaller choices taken the same way:
 
 ### 4.2 The Bakery oven in the town
 
-- Tapping the oven in storage picks it. The tool row says "Tap where the Bakery oven goes." Tapping an empty, non-road tile places it there. Dragging it from storage onto a tile does the same. A tile that is road, under a building or off the grid refuses it with "The Bakery oven does not fit there."
+- Tapping the oven in storage picks it. The tool row says "Tap where the Bakery oven goes." Tapping an empty, non-road tile places it there. Dragging it from storage onto a tile does the same. A tile that is road, under a building or off the grid (the spare room around the tiles counts as off the grid) refuses it with "The Bakery oven does not fit there."
 - Placing needs no blueprint, and works while a blueprint is waiting.
 - A placed oven is finished at once with 1 basket ready. It bakes 1 more every 4 hours while it touches a road, up to 2. Time already spent toward the next basket is kept while it stays on a road; off the road it bakes nothing and that time is never paid later; time spent full bakes nothing. These are the cottage's coin rules with baskets for coins (2A section 4.7), including the clock rules.
 - The bubble over the oven shows a small bread basket and the number waiting. Tapping the bubble or the oven sends the waiting baskets to the board, one per empty cell, nearest (3,4). A banner says "2 bread baskets went to the board." (or "Bread basket went to the board."). Baskets that find no cell stay in the oven, and the banner adds "The board is full." With no empty cell at all, nothing moves and the problem banner says "The board is full. Make room for the bread basket."
-- A finished oven that touches no road shows the "No road" badge. On a 1 tile building the badge is the signpost alone in a small dark circle, so it stays inside its tile; VoiceOver still reads "no road, not baking".
+- A finished oven that touches no road shows the "No road" badge. On a 1 tile building the badge is the signpost alone in an 18 point dark circle in the tile's bottom right corner, so it stays inside its tile and leaves the oven in view; VoiceOver still reads "no road, not baking".
 - Ovens move like buildings (2A section 4.8). They cannot go back to storage in 2B.
 
 ### 4.3 Bread basket on the board
@@ -97,11 +97,13 @@ Smaller choices taken the same way:
 - A Warehouse blueprint fills, moves and is removed exactly like a cottage blueprint (2A section 4.5). Removing an empty Warehouse blueprint keeps it owned, so it is back in the menu.
 - When the 7th part goes in, the Warehouse is finished at once (builder timers come in Phase 3). Banner: "Warehouse finished! Storage holds 16."
 - The Warehouse earns no coins and has no bubble.
+- Building names in the tool row and the banners: the cottage is written in lowercase as in 2A ("Tap where the cottage goes.", "Tap where the cottage goes first.", "The cottage does not fit there.", "The cottage has all its Timber walls."). The Warehouse and the Bakery oven keep their capitals ("Tap where the Warehouse goes.", "Tap where the Warehouse goes first.", "The Warehouse does not fit there.", "The Warehouse has all its Timber walls.", "The Bakery oven does not fit there.").
 
 ### 4.5 Storage
 
 - Storage holds 6 pieces, or 16 with a finished Warehouse.
 - The storage row shows one slot per kind of piece, in the order each kind first arrived, with a count badge when there are 2 or more. Empty slots fill the row up to 6 slots, as today. The label says "Storage 9 of 16".
+- When storage is full, sending a top tier piece from the board moves nothing, and the problem banner says "Storage is full. Use a piece from storage first." (2A said "Put a part in the blueprint first."; storage can now hold an oven too.)
 - Tapping or dragging a slot takes one piece of that kind (the oldest). A building part goes into the blueprint as in 2A; a Bakery oven goes onto a tile (section 4.2).
 - VoiceOver: "Timber wall, 3 in storage".
 
@@ -109,13 +111,13 @@ Smaller choices taken the same way:
 
 - The next part is the first part, in the blueprint's own order (walls, then foundation, then roof), that the blueprint is still missing. Storage is not counted. There is none with no blueprint.
 - Walls, or no next part: the lumberyard scene. A Stone foundation or a Roof: the quarry scene (look A).
-- Both screens show the same scene. A change crossfades over 0.4 seconds, with no fade under Reduce Motion.
+- Both screens show the same scene. A change crossfades over 0.4 seconds, with no fade under Reduce Motion. The lumberyard stays at full opacity underneath and only the quarry fades in and out over it, so the screen never dips halfway.
 
 ### 4.7 Shop
 
 - The shop sheet keeps the road tile at the top and adds "Pieces": Board stack, Beam, Brick, Brick stack, Tile stack and Gutter, each with its picture, its name and a buy button with today's price.
 - Buying spends the price and puts the piece on the board in the empty cell nearest (3,4). The banner says "Brick went to the board." The piece counts as discovered.
-- Each buy raises that piece's price for the rest of the day (section 3). Each piece has its own count. At midnight on the phone's calendar every piece is back to its start price.
+- Each buy raises that piece's price for the rest of the day (section 3). Each piece has its own count. At midnight on the phone's calendar every piece is back to its start price, and a shop sheet left open across midnight shows the new prices.
 - The button is off, and says why, with too few coins ("Buy, 40 coins" dimmed) or a full board ("Board full").
 - The sheet scrolls and opens at medium height, with a large height available.
 - The counts go back to 0 only on a later calendar date than the one they were made on, read in the phone's time zone (so moving west across time zones on the same date keeps them). Until Phase 4 moves to server time, moving the phone's date forward resets prices; that is accepted for now, like the coin clock in 2A. Moving it back keeps today's counts, so it never makes pieces cheaper.
