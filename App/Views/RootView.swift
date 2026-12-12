@@ -12,5 +12,11 @@ struct RootView: View {
                 .tabItem { Label("Town", systemImage: "house.fill") }
         }
         .tint(Palette.newGame)
+        // One announcement per notice, whichever screen is showing it.
+        .onChange(of: model.notice?.id) {
+            if let notice = model.notice {
+                AccessibilityNotification.Announcement(notice.text).post()
+            }
+        }
     }
 }

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The notice just above the board: a gold gradient for good news, dark for a problem. The board view keeps its space, so the
-/// board does not jump. It clears itself after `GameModel.noticeSeconds`, and VoiceOver reads it out when it appears.
+/// board does not jump. It clears itself after `GameModel.noticeSeconds`. Both screens hold one, so `RootView` posts the
+/// VoiceOver announcement once for a new notice instead of each banner doing it.
 struct NoticeBanner: View {
     let notice: Notice?
     /// Called with the notice's id once its time is up.
@@ -29,11 +30,6 @@ struct NoticeBanner: View {
             try? await Task.sleep(for: .seconds(GameModel.noticeSeconds))
             guard !Task.isCancelled else { return }
             onExpire(id)
-        }
-        .onChange(of: notice?.id) {
-            if let notice {
-                AccessibilityNotification.Announcement(notice.text).post()
-            }
         }
     }
 

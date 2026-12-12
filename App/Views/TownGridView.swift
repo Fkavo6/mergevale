@@ -100,6 +100,8 @@ struct TownGridView: View {
                 bubble(waiting)
                     .offset(y: -side * 0.55)
                     .onTapGesture { model.collect(b.id) }
+                    // Only a tap in the idle mode collects; otherwise the tap goes to the tile under the bubble.
+                    .allowsHitTesting(model.townMode == .idle)
             }
             if let flash = model.collectFlash, flash.buildingID == b.id {
                 RisingCoins(flash: flash, reduceMotion: reduceMotion)
@@ -109,7 +111,8 @@ struct TownGridView: View {
         }
         .offset(dragging ? (buildingDrag?.offset ?? .zero) : .zero)
         .position(x: CGFloat(b.origin.x) * side + w / 2, y: CGFloat(b.origin.y) * side + h / 2)
-        .zIndex(dragging ? 2 : 1)
+        // Lower rows are in front, so a tall cottage is drawn over the row behind it; a dragged one is above all.
+        .zIndex(dragging ? 100 : 1 + Double(b.origin.y))
         .onTapGesture { model.tapTownTile(b.origin) }
         .onLongPressGesture(minimumDuration: 0.4) { model.pickBuilding(b.id) }
         .gesture(
@@ -233,7 +236,6 @@ private struct RisingCoins: View {
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             .onAppear {
-                gone = false
                 withAnimation(.easeOut(duration: 1.2)) { gone = true }
             }
     }

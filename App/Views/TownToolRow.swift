@@ -5,13 +5,14 @@ import SwiftUI
 /// Done otherwise).
 struct TownToolRow: View {
     let model: GameModel
+    @State private var choosingBuilding = false
 
     var body: some View {
         HStack(spacing: 10) {
             Text(instruction)
                 .font(Typeface.scaled(Typeface.text, size: 14, relativeTo: .footnote))
                 .foregroundStyle(Palette.hint)
-                .lineLimit(2)
+                .lineLimit(3)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, alignment: .leading)
             buttons
@@ -20,6 +21,12 @@ struct TownToolRow: View {
         .frame(minHeight: 52)
         .background { FrostedPanel(cornerRadius: 14, shadowRadius: 6, shadowY: 3) }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .confirmationDialog("Build", isPresented: $choosingBuilding, titleVisibility: .visible) {
+            ForEach(BuildingKind.allCases, id: \.self) { kind in
+                Button(Catalog.building(kind).offerText) { model.startPlacing(kind) }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
     }
 
     private var instruction: String {
@@ -27,7 +34,7 @@ struct TownToolRow: View {
         case .idle:
             return model.state.town.blueprint == nil
                 ? "Build a cottage, then fill it with parts from storage."
-                : "Tap a part in storage, then the blueprint."
+                : "One blueprint at a time. Tap a part in storage, then the blueprint."
         case .placing(let kind):
             return "Tap where the \(Catalog.building(kind).name.lowercased()) goes."
         case .part(let index):
@@ -43,7 +50,7 @@ struct TownToolRow: View {
     @ViewBuilder private var buttons: some View {
         switch model.townMode {
         case .idle:
-            toolButton("Build", enabled: model.state.town.blueprint == nil) { model.startPlacing(.cottage) }
+            toolButton("Build", enabled: model.state.town.blueprint == nil) { choosingBuilding = true }
             toolButton("Road \(model.state.town.roadStock)") { model.toggleRoadMode() }
         case .road:
             toolButton("Done") { model.toggleRoadMode() }
