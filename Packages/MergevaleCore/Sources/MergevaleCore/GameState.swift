@@ -16,15 +16,48 @@ public enum TapResult: Equatable, Sendable {
     case spawned(at: Coord, item: Item)
 }
 
-/// Everything the game saves. Phase 1: the board and the items ever made.
+/// A waiting generator that found a cell.
+public struct GeneratorLanding: Equatable, Sendable {
+    public let chain: ChainID
+    public let at: Coord
+
+    public init(chain: ChainID, at: Coord) {
+        self.chain = chain
+        self.at = at
+    }
+}
+
+/// Everything the game saves (spec section 5).
 public struct GameState: Hashable, Codable, Sendable {
+    /// The save format: 1 was phase 1 (written without this key), 2 is phase 2A (the town).
+    public static let currentVersion = 2
+
+    public private(set) var version: Int
     public var board: Board
     /// Every item that has ever been on this board, for "new piece" moments.
     public var discovered: Set<Item>
+    public var town: Town
+    /// Town pieces sent from the board, oldest first. At most `Economy.storageSize`.
+    public var storage: [Item]
+    public var coins: Int
+    /// Generators that could not land because the board was full. They land in the next freed cell.
+    public var pendingGenerators: [ChainID]
 
-    public init(board: Board = Board(), discovered: Set<Item> = []) {
+    public init(
+        board: Board = Board(),
+        discovered: Set<Item> = [],
+        town: Town = Town(),
+        storage: [Item] = [],
+        coins: Int = 0,
+        pendingGenerators: [ChainID] = []
+    ) {
+        version = GameState.currentVersion
         self.board = board
         self.discovered = discovered
+        self.town = town
+        self.storage = storage
+        self.coins = coins
+        self.pendingGenerators = pendingGenerators
     }
 
     /// Where the starting generators sit: the bottom row, either side of the middle.
@@ -81,5 +114,18 @@ public struct GameState: Hashable, Codable, Sendable {
         board[spot] = .item(item)
         discovered.insert(item)
         return .spawned(at: spot, item: item)
+    }
+
+    /// Puts waiting generators, oldest first, in the empty cells nearest the Clay pit's start. Returns where each landed;
+    /// empty when nothing was waiting or the board is full.
+    @discardableResult
+    public mutating func landPendingGenerators() -> [GeneratorLanding] {
+        var landed: [GeneratorLanding] = []
+        while let chain = pendingGenerators.first, let spot = board.nearestEmpty(to: GameState.clayPitStart) {
+            board[spot] = .generator(Generator(chain: chain))
+            pendingGenerators.removeFirst()
+            landed.append(GeneratorLanding(chain: chain, at: spot))
+        }
+        return landed
     }
 }
