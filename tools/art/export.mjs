@@ -1,10 +1,10 @@
-// Renders the art in Art/*.svg and the scene in tools/art/scene.mjs to PNG image sets in the app's asset catalog.
+// Renders the art in Art/*.svg and the scenes in tools/art/scene.mjs to PNG image sets in the app's asset catalog.
 //
 //   node tools/art/export.mjs [--style soft|ink] [--partial] [--icon vale|coins|tile] [--icon-only]
 //
 // Pieces, generators and the coin are drawn in a 64 by 64 point box; the cottage in 128 by 144. All have a
 // transparent background and are exported at 2x and 3x.
-// The scene is one iPhone screen (393 by 852 points), opaque, at 2x and 3x.
+// The scenes (lumberyard and quarry) are one iPhone screen each (393 by 852 points), opaque, at 2x and 3x.
 // --style picks how the drawings render: soft (no outlines, shaded, the current pick) or ink (outlines).
 // --partial exports what exists and skips drawings that are not drawn yet; without it a missing drawing is an error.
 // The app icon (tools/art/icon.mjs) is one opaque 1024 by 1024 PNG. --icon picks the variant (vale when left out);
@@ -17,7 +17,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ICON_VARIANTS, iconSVG } from "./icon.mjs";
-import { sceneSVG } from "./scene.mjs";
+import { quarrySceneSVG, sceneSVG } from "./scene.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "App/Resources/Assets.xcassets/Art");
@@ -147,6 +147,14 @@ for (const s of SCALES) {
 }
 writeImageSet("scene-lumberyard");
 console.log("scene-lumberyard");
+
+const quarryDir = path.join(OUT, "scene-quarry.imageset");
+fs.mkdirSync(quarryDir, { recursive: true });
+for (const s of SCALES) {
+  render(page(quarrySceneSVG(style), "#F4EED8"), 393, 852, s, path.join(quarryDir, `scene-quarry@${s}x.png`), false);
+}
+writeImageSet("scene-quarry");
+console.log("scene-quarry");
 
 fs.rmSync(work, { recursive: true, force: true });
 if (missing.length) {
