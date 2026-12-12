@@ -2665,3 +2665,34 @@ struct ShopSheet: View {
 | 6 Screens | 11, 12 |
 | 7 Code layout | all |
 | 8 Tests | 1 to 13 |
+
+## Status (2026-12-11)
+
+Built: groups A (core), B (art) and C (app) are committed on `phase-2a-town`. Not pushed or merged.
+
+Tests:
+
+- Core: 84 tests, 0 failures (34 before 2A).
+- App: 65 tests, 0 failures, on the iPhone 17e simulator (35 before 2A).
+- A throwaway UI test (kept out of the repo) played the loop on the iPhone 17e: send two Timber walls from the board edges, build, fill the cottage, collect 20 coins, buy two road tiles, lay road, drag a part onto a new blueprint, drag the cottage next to the road. It passed, with a screenshot after each step.
+
+Changed from the plan after review and the UI test (the spec says the same now):
+
+- Up to four cottages can touch the starting road, not two.
+- Part-coin time is kept while a building stays on a road and dropped when it loses its road (under 6 minutes).
+- Send to town sits in the hint panel above the board. Over the piece it ran 13 points off screen in the edge columns and covered the cell above.
+- Build opens a menu: the button says "Cottage, 2 by 2" and the menu message gives the full offer, because the menu cut a long button text off.
+- One VoiceOver announcement per notice, lower rows drawn in front, a joined notice when the Clay pit lands during a send, and a "Place a blueprint first" message.
+
+Checked by eye on the iPhone 17e: Board and Town screens at the default size, the largest standard size and the largest accessibility size (text stops growing at the largest standard size; the town tile stays 44 points).
+
+The owner's iPhone 17 save: backed up first, then 2A installed and launched. The board is unchanged and the Clay pit landed at (3,8). The file upgrades to version 2 at the first change.
+
+Not checked: real finger drags on a device, VoiceOver end to end, the iPhone 17 at the accessibility sizes.
+
+Found, not built (for the owner):
+
+- A cottage off the road shows no sign that it is not earning (VoiceOver says it; the screen does not).
+- At the largest accessibility text size the board hint panel keeps room for 3 full-size lines it never uses. That was already true in phase 1; with the bottom bar it now shrinks board cells to about 38 points.
+- The Gutter piece reads more like a scoop than a gutter at board size.
+- A building cannot be moved one tile right or down by taps (drag works).
