@@ -43,7 +43,7 @@ All of these are starting values to tune after testers play.
 | Road tile price | 5 coins |
 | Unfinished blueprints at once | 1 |
 
-With the starting road, at most two cottages can touch a road before the player buys more.
+With the starting road, up to four cottages can touch a road before the player buys more (top left corners at (1,6), (1,8), (4,6) and (4,8)).
 
 ## 4. Rules
 
@@ -95,7 +95,7 @@ With the starting road, at most two cottages can touch a road before the player 
 ### 4.7 Earning and collecting
 
 - A finished cottage earns 10 coins an hour while it touches a road, into its bubble, up to 30 coins.
-- Coins are whole numbers. Time already spent toward the next coin is kept.
+- Coins are whole numbers. Time already spent toward the next coin is kept while the building stays on a road. If it loses its road, that part coin (under 6 minutes) is dropped.
 - Time spent at the cap earns nothing. When a full bubble is collected, earning starts again from that moment.
 - A cottage that does not touch a road earns nothing, and its bubble keeps what it holds. Moving a cottage keeps its bubble; earning follows the new spot.
 - The bubble shows over the cottage once it holds 1 coin or more. Tapping the bubble or the cottage collects it: the coins go to the total and the bubble empties. A "+24" style number rises from the bubble, except under Reduce Motion.
