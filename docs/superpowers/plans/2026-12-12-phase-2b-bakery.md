@@ -1300,7 +1300,8 @@ final class BlueprintTests: XCTestCase {
     func build(_ kind: BuildingKind, at origin: Coord, in g: inout GameState) {
         let spec = Catalog.building(kind)
         g.storage = spec.parts.flatMap { Array(repeating: $0.item, count: $0.count) }
-        XCTAssertEqual(g.placeBlueprint(kind, at: origin), .placed(id: g.town.nextBuildingID))
+        let id = g.town.nextBuildingID
+        XCTAssertEqual(g.placeBlueprint(kind, at: origin), .placed(id: id))
         for _ in 0..<spec.partCount { _ = g.addPart(fromStorage: 0, now: start) }
     }
 
@@ -1365,7 +1366,7 @@ final class BlueprintTests: XCTestCase {
             )
 ```
 
-Leave `Catalog.blueprintKinds` as `[.cottage]` in this task (E2 adds the Warehouse with its ownership rules). Also add a temporary `public var ownedBlueprints: Set<BuildingKind> = []` stored property on `GameState`? No: add it properly now, because the tests set it. In `GameState.swift`: `public var ownedBlueprints: Set<BuildingKind>` (doc: "Blueprints earned or bought. The cottage is always available and never listed."), init parameter `ownedBlueprints: Set<BuildingKind> = []`, coding key `ownedBlueprints`, `decodeIfPresent(...) ?? []`, encoded. `placeBlueprint` does not check ownership yet (E2 does).
+Leave `Catalog.blueprintKinds` as `[.cottage]` in this task (E2 adds the Warehouse with its ownership rules). The tests set `ownedBlueprints`, so add it now. In `GameState.swift`: `public var ownedBlueprints: Set<BuildingKind>` (doc: "Blueprints earned or bought. The cottage is always available and never listed."), init parameter `ownedBlueprints: Set<BuildingKind> = []`, coding key `ownedBlueprints`, `decodeIfPresent(...) ?? []`, encoded. `placeBlueprint` does not check ownership yet (E2 does).
 
 `Economy.swift`: `public static let warehouseStorage = 10` ("Storage spaces a finished Warehouse adds.").
 
