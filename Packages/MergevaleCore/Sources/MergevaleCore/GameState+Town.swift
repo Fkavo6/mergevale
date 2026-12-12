@@ -16,6 +16,10 @@ public enum PlaceResult: Equatable, Sendable {
     case blueprintExists
     /// Off the grid, on a road or over a building. Nothing changed.
     case doesNotFit
+    /// The blueprint is not owned yet, or the kind is not a blueprint at all (the oven). Nothing changed.
+    case notOwned
+    /// The town already has its one building of this kind, as a blueprint or finished. Nothing changed.
+    case alreadyInTown
 }
 
 /// What putting a producer piece (the Bakery oven) on the town did (spec 2B section 4.2).
@@ -100,6 +104,10 @@ extension GameState {
 
     /// Puts a new blueprint with its top left corner on `origin`.
     public mutating func placeBlueprint(_ kind: BuildingKind, at origin: Coord) -> PlaceResult {
+        guard Catalog.blueprintKinds.contains(kind), owns(kind) else { return .notOwned }
+        guard !Catalog.isOnePerTown(kind) || !town.buildings.contains(where: { $0.kind == kind }) else {
+            return .alreadyInTown
+        }
         guard town.blueprint == nil else { return .blueprintExists }
         guard town.fits(kind, at: origin) else { return .doesNotFit }
         let id = town.nextBuildingID

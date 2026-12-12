@@ -16,6 +16,18 @@ public struct PartNeed: Hashable, Sendable {
     }
 }
 
+/// How a blueprint that is not there from the start is earned (spec 2B section 4.4): free once `cottagesNeeded`
+/// cottages are finished, or bought sooner for `price` coins.
+public struct BlueprintUnlock: Hashable, Sendable {
+    public let cottagesNeeded: Int
+    public let price: Int
+
+    public init(cottagesNeeded: Int, price: Int) {
+        self.cottagesNeeded = cottagesNeeded
+        self.price = price
+    }
+}
+
 /// What a finished building makes over time into its bubble (spec 2B section 7).
 public enum BuildingOutput: Hashable, Sendable {
     /// Coins: `perHour` while it touches a road, up to `cap`, with `starting` in the bubble when it is finished.
@@ -118,7 +130,17 @@ extension Catalog {
 
     /// The blueprints the Build menu can offer, in menu order. The oven is never a blueprint: its piece goes straight
     /// onto the town.
-    public static let blueprintKinds: [BuildingKind] = [.cottage]
+    public static let blueprintKinds: [BuildingKind] = [.cottage, .warehouse]
+
+    /// The goal and price of a blueprint that must be earned, nil for one there from the start (the cottage).
+    public static func unlock(_ kind: BuildingKind) -> BlueprintUnlock? {
+        kind == .warehouse ? BlueprintUnlock(cottagesNeeded: 3, price: 120) : nil
+    }
+
+    /// True for a building the town may have only one of, blueprint or finished.
+    public static func isOnePerTown(_ kind: BuildingKind) -> Bool {
+        kind == .warehouse
+    }
 
     /// The building a producer piece becomes when it is put on the town, nil for a building part.
     public static func producerBuilding(for item: Item) -> BuildingKind? {

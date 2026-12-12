@@ -227,6 +227,8 @@ final class GameModel {
                 show(.notAllowed, "The \(Catalog.building(kind).name.lowercased()) does not fit there.")
             case .blueprintExists:
                 townMode = .idle
+            case .notOwned, .alreadyInTown:
+                townMode = .idle
             }
         case .part(let index):
             townMode = .idle

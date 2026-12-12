@@ -81,7 +81,7 @@ final class BakeryTests: XCTestCase {
     }
 
     func testTheOvenIsNotABlueprint() {
-        XCTAssertEqual(Catalog.blueprintKinds, [.cottage])
+        XCTAssertFalse(Catalog.blueprintKinds.contains(.oven))
     }
 
     // MARK: Placing an oven

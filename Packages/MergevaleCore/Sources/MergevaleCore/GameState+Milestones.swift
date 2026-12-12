@@ -23,8 +23,9 @@ extension GameState {
         pendingGenerators.contains(chain) || board.cells.contains(.generator(Generator(chain: chain)))
     }
 
-    /// Hands out what the town has earned so far: the Flour sack once a cottage is finished. Safe to call any time; a
-    /// milestone already reached does nothing. Called after a building is finished and after a save is read.
+    /// Hands out what the town has earned so far: the Flour sack once a cottage is finished, and each blueprint whose
+    /// cottage goal is reached. Safe to call any time; a milestone already reached does nothing. Called after a building
+    /// is finished and after a save is read.
     @discardableResult
     public mutating func reachMilestones() -> MilestoneNews {
         var news = MilestoneNews()
@@ -34,6 +35,12 @@ extension GameState {
             if !news.landed.contains(where: { $0.chain == .bakery }) {
                 news.waiting.append(.bakery)
             }
+        }
+        for kind in Catalog.blueprintKinds {
+            guard let unlock = Catalog.unlock(kind), !ownedBlueprints.contains(kind),
+                  finishedCottages >= unlock.cottagesNeeded else { continue }
+            ownedBlueprints.insert(kind)
+            news.unlocked.append(kind)
         }
         return news
     }
