@@ -64,4 +64,36 @@ final class ShopTests: XCTestCase {
         let data = try JSONEncoder().encode(ledger)
         XCTAssertEqual(try JSONDecoder().decode(ShopLedger.self, from: data), ledger)
     }
+
+    func testBuyingAPiecePutsItNearTheMiddleAndRaisesItsPrice() {
+        var g = GameState.newGame()
+        g.coins = 100
+        XCTAssertEqual(g.price(of: brick, now: noon, calendar: calendar), 15)
+        XCTAssertEqual(g.buyPiece(brick, now: noon, calendar: calendar), .bought(at: Coord(3, 4)))
+        XCTAssertEqual(g.board[Coord(3, 4)], .item(brick))
+        XCTAssertEqual(g.coins, 85)
+        XCTAssertTrue(g.discovered.contains(brick))
+        XCTAssertEqual(g.price(of: brick, now: noon, calendar: calendar), 25)
+        XCTAssertEqual(g.price(of: gutter, now: noon, calendar: calendar), 30)
+    }
+
+    func testTooFewCoinsOrAFullBoardBuysNothing() {
+        var g = GameState.newGame()
+        g.coins = 14
+        let poor = g
+        XCTAssertEqual(g.buyPiece(brick, now: noon, calendar: calendar), .notEnoughCoins(price: 15))
+        XCTAssertEqual(g, poor)
+        g.coins = 100
+        for c in Board.allCoords where g.board[c] == nil { g.board[c] = .item(Item(chain: .stone, tier: 1)) }
+        let full = g
+        XCTAssertEqual(g.buyPiece(brick, now: noon, calendar: calendar), .boardFull)
+        XCTAssertEqual(g, full)
+    }
+
+    func testAPieceTheShopDoesNotSellIsRefused() {
+        var g = GameState.newGame()
+        g.coins = 100
+        XCTAssertEqual(g.buyPiece(Item(chain: .lumber, tier: 6), now: noon, calendar: calendar), .notSold)
+        XCTAssertNil(g.price(of: Item(chain: .lumber, tier: 6), now: noon, calendar: calendar))
+    }
 }

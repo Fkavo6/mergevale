@@ -42,6 +42,8 @@ public struct GameState: Hashable, Codable, Sendable {
     public var coins: Int
     /// Generators that could not land because the board was full. They land in the next freed cell.
     public var pendingGenerators: [ChainID]
+    /// What the shop sold today, for the rising prices.
+    public var shop: ShopLedger
 
     public init(
         board: Board = Board(),
@@ -49,7 +51,8 @@ public struct GameState: Hashable, Codable, Sendable {
         town: Town = Town(),
         storage: [Item] = [],
         coins: Int = 0,
-        pendingGenerators: [ChainID] = []
+        pendingGenerators: [ChainID] = [],
+        shop: ShopLedger = ShopLedger()
     ) {
         version = GameState.currentVersion
         self.board = board
@@ -58,10 +61,11 @@ public struct GameState: Hashable, Codable, Sendable {
         self.storage = storage
         self.coins = coins
         self.pendingGenerators = pendingGenerators
+        self.shop = shop
     }
 
     private enum CodingKeys: String, CodingKey {
-        case version, board, discovered, town, storage, coins, pendingGenerators
+        case version, board, discovered, town, storage, coins, pendingGenerators, shop
     }
 
     /// Reads saves from every phase (spec section 5). A phase 1 save has no version, town, storage or coins. It loads
@@ -75,6 +79,7 @@ public struct GameState: Hashable, Codable, Sendable {
         storage = try container.decodeIfPresent([Item].self, forKey: .storage) ?? []
         coins = try container.decodeIfPresent(Int.self, forKey: .coins) ?? 0
         pendingGenerators = try container.decodeIfPresent([ChainID].self, forKey: .pendingGenerators) ?? []
+        shop = try container.decodeIfPresent(ShopLedger.self, forKey: .shop) ?? ShopLedger()
         version = GameState.currentVersion
         if savedVersion < 2 {
             pendingGenerators.append(.roofing)
@@ -91,6 +96,7 @@ public struct GameState: Hashable, Codable, Sendable {
         try container.encode(storage, forKey: .storage)
         try container.encode(coins, forKey: .coins)
         try container.encode(pendingGenerators, forKey: .pendingGenerators)
+        try container.encode(shop, forKey: .shop)
     }
 
     /// Where the starting generators sit: the bottom row, either side of the middle.
