@@ -1,12 +1,14 @@
 // Renders the art in Art/*.svg and the scene in tools/art/scene.mjs to PNG image sets in the app's asset catalog.
 //
-//   node tools/art/export.mjs [--style soft|ink] [--partial]
+//   node tools/art/export.mjs [--style soft|ink] [--partial] [--icon vale|coins|tile] [--icon-only]
 //
 // Pieces, generators and the coin are drawn in a 64 by 64 point box; the cottage in 128 by 144. All have a
 // transparent background and are exported at 2x and 3x.
 // The scene is one iPhone screen (393 by 852 points), opaque, at 2x and 3x.
 // --style picks how the drawings render: soft (no outlines, shaded, the current pick) or ink (outlines).
 // --partial exports what exists and skips drawings that are not drawn yet; without it a missing drawing is an error.
+// The app icon (tools/art/icon.mjs) is one opaque 1024 by 1024 PNG. --icon picks the variant (vale when left out);
+// --icon-only renders just the icon and leaves the other pictures as they are.
 // Uses headless Google Chrome (no npm packages). Each run uses its own temporary Chrome profile.
 
 import { execFileSync } from "node:child_process";
@@ -14,6 +16,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ICON_VARIANTS, iconSVG } from "./icon.mjs";
 import { sceneSVG } from "./scene.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -37,6 +40,12 @@ const ART = [
 const args = process.argv.slice(2);
 const style = args.includes("--style") ? args[args.indexOf("--style") + 1] : "soft";
 const partial = args.includes("--partial");
+const iconVariant = args.includes("--icon") ? args[args.indexOf("--icon") + 1] : "vale";
+const iconOnly = args.includes("--icon-only");
+if (!ICON_VARIANTS.includes(iconVariant)) {
+  console.error(`Unknown icon "${iconVariant}". Use ${ICON_VARIANTS.join(", ")}.`);
+  process.exit(2);
+}
 if (!["soft", "ink"].includes(style)) {
   console.error(`Unknown style "${style}". Use soft or ink.`);
   process.exit(2);
@@ -88,6 +97,26 @@ function writeImageSet(name) {
 
 const page = (body, bg) =>
   `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:${bg};overflow:hidden}svg{display:block}</style></head><body>${body}</body></html>`;
+
+// The icon page loads the bundled Grandstander for the coin bubble's number.
+const fontFace = `@font-face{font-family:Grandstander;src:url("file://${path.join(ROOT, "App/Resources/Fonts/Grandstander-Variable.ttf")}")}`;
+const iconDir = path.join(ROOT, "App/Resources/Assets.xcassets/AppIcon.appiconset");
+fs.mkdirSync(iconDir, { recursive: true });
+const iconPage = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${fontFace}html,body{margin:0;padding:0;background:#86B95A;overflow:hidden}svg{display:block}</style></head><body>${iconSVG(iconVariant, defs, useStyle)}</body></html>`;
+const iconFile = path.join(iconDir, "AppIcon.png");
+render(iconPage, 1024, 1024, 1, iconFile, false);
+// Chrome's screenshot has an alpha channel even when every pixel is opaque; the App Store wants none, so flatten it.
+execFileSync("sips", ["-s", "format", "jpeg", iconFile, "--out", path.join(work, "icon.jpg")], { stdio: "ignore" });
+execFileSync("sips", ["-s", "format", "png", path.join(work, "icon.jpg"), "--out", iconFile], { stdio: "ignore" });
+fs.writeFileSync(path.join(iconDir, "Contents.json"), JSON.stringify({
+  images: [{ filename: "AppIcon.png", idiom: "universal", platform: "ios", size: "1024x1024" }],
+  info: { author: "xcode", version: 1 },
+}, null, 2) + "\n");
+console.log(`AppIcon  (${iconVariant})`);
+if (iconOnly) {
+  fs.rmSync(work, { recursive: true, force: true });
+  process.exit(0);
+}
 
 const missing = [];
 for (const [id, name, width = 64, height = 64] of ART) {
