@@ -30,6 +30,27 @@ final class ArtNamesTests: XCTestCase {
         XCTAssertEqual(ArtNames.basket, "basket-bread")
     }
 
+    func testEveryBuildingPictureKnowsItsSizeAndFrontEdge() {
+        XCTAssertEqual(
+            ArtNames.buildingPicture(.cottage),
+            ArtNames.BuildingPicture(width: 128, height: 144, frontEdge: 134),
+            "the cottage picture is unchanged"
+        )
+        XCTAssertEqual(ArtNames.buildingPicture(.warehouse).width, 192, "the Warehouse is 3 tiles wide")
+        XCTAssertEqual(
+            ArtNames.buildingPicture(.warehouse),
+            ArtNames.BuildingPicture(width: 192, height: 144, frontEdge: 134)
+        )
+        XCTAssertEqual(
+            ArtNames.buildingPicture(.oven),
+            ArtNames.BuildingPicture(width: 64, height: 64, frontEdge: 57)
+        )
+        for kind in BuildingKind.allCases {
+            let picture = ArtNames.buildingPicture(kind)
+            XCTAssertLessThanOrEqual(picture.frontEdge, picture.height, "\(kind) front edge is inside its picture")
+        }
+    }
+
     func testSceneName() {
         XCTAssertEqual(ArtNames.scene, "scene-lumberyard")
     }

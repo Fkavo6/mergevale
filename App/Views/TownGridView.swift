@@ -74,18 +74,19 @@ struct TownGridView: View {
         let picked = model.townMode == .building(id: b.id)
         let dragging = buildingDrag?.id == b.id
         let waiting = b.isFinished ? model.amountWaiting(in: b.id) : 0
+        let picture = ArtNames.buildingPicture(b.kind)
         return ZStack(alignment: .bottom) {
             if b.isFinished {
-                // The cottage picture is 128 by 144: as wide as its footprint, its roof rising above it.
+                // The picture is as wide as the footprint and as tall as its own shape, so a roof rises above the
+                // footprint. Its front edge is at y `frontEdge` of `height`, so drop the picture by the rest to put
+                // that edge on the bottom of the footprint.
                 Image(decorative: ArtNames.building(b.kind))
                     .resizable()
                     .scaledToFit()
-                    .frame(width: w, height: w * 144 / 128)
-                    // The foundation's front edge is at y 134 of 144, so drop the picture by 10 of 128 widths to put
-                    // that edge on the bottom of the footprint.
-                    .offset(y: w * 10 / 128)
+                    .frame(width: w, height: w * picture.height / picture.width)
+                    .offset(y: w * (picture.height - picture.frontEdge) / picture.width)
             } else {
-                BlueprintView(building: b, side: side)
+                BlueprintView(building: b, side: side, footprintWidth: w)
                     .frame(width: w, height: h)
             }
             if picked {
@@ -97,15 +98,16 @@ struct TownGridView: View {
         .frame(width: w, height: h, alignment: .bottom)
         .overlay(alignment: .bottom) {
             if model.needsRoad(b.id) {
-                // On the foundation's front edge, clear of the bubble above. Taps go through to the building.
-                noRoadBadge
-                    .offset(y: -side * 0.08)
+                // On the front edge, clear of the bubble above. The small circle on a 1 tile building rests low on
+                // the edge, so the oven's arch above it stays in view. Taps go through to the building.
+                noRoadBadge(compact: b.spec.width == 1)
+                    .offset(y: b.spec.width == 1 ? 0 : -side * 0.08)
                     .allowsHitTesting(false)
             }
         }
         .overlay(alignment: .top) {
             if waiting > 0 {
-                bubble(waiting)
+                bubble(waiting, icon: bubbleIcon(b))
                     .offset(y: -side * 0.55)
                     .onTapGesture { model.collect(b.id) }
                     // Only a tap in the idle mode collects; otherwise the tap goes to the tile under the bubble.
@@ -135,24 +137,41 @@ struct TownGridView: View {
         .accessibilityHidden(true)
     }
 
-    /// A word and a signpost, not color alone, so it reads in any color vision. Dark like the problem banner.
-    private var noRoadBadge: some View {
-        HStack(spacing: 3) {
-            Image(systemName: "signpost.right.fill")
-                .font(.system(size: 10, weight: .bold))
-            Text("No road")
-                .font(Typeface.fixed(Typeface.bold, size: 12))
-        }
-        .foregroundStyle(.white)
-        .padding(.vertical, 3)
-        .padding(.horizontal, 7)
-        .background(Capsule().fill(Palette.problem).shadow(color: .black.opacity(0.22), radius: 2, y: 1))
+    /// What the bubble shows beside its number: a bread basket for an oven, a coin for anything else.
+    private func bubbleIcon(_ b: Building) -> String {
+        if case .breadBaskets = b.spec.output { return ArtNames.basket }
+        return ArtNames.coin
     }
 
-    private func bubble(_ coins: Int) -> some View {
+    /// A word and a signpost, not color alone, so it reads in any color vision. Dark like the problem banner. On a
+    /// 1 tile building (`compact`) the word would not fit inside the tile, so the signpost stands alone in a small
+    /// circle; VoiceOver still reads "no road".
+    @ViewBuilder private func noRoadBadge(compact: Bool) -> some View {
+        if compact {
+            Image(systemName: "signpost.right.fill")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(Palette.problem).shadow(color: .black.opacity(0.22), radius: 2, y: 1))
+        } else {
+            HStack(spacing: 3) {
+                Image(systemName: "signpost.right.fill")
+                    .font(.system(size: 10, weight: .bold))
+                Text("No road")
+                    .font(Typeface.fixed(Typeface.bold, size: 12))
+            }
+            .foregroundStyle(.white)
+            .padding(.vertical, 3)
+            .padding(.horizontal, 7)
+            .background(Capsule().fill(Palette.problem).shadow(color: .black.opacity(0.22), radius: 2, y: 1))
+        }
+    }
+
+    /// The collect bubble: `amount` next to a coin (a cottage) or a bread basket (an oven).
+    private func bubble(_ amount: Int, icon: String) -> some View {
         HStack(spacing: 3) {
-            Image(decorative: ArtNames.coin).resizable().scaledToFit().frame(width: 18, height: 18)
-            Text("\(coins)")
+            Image(decorative: icon).resizable().scaledToFit().frame(width: 18, height: 18)
+            Text("\(amount)")
                 .font(Typeface.fixed(Typeface.bold, size: 14))
                 .foregroundStyle(Palette.ink)
                 .monospacedDigit()
@@ -199,16 +218,34 @@ struct TownGridView: View {
         if !b.isFinished {
             return "\(b.spec.name) blueprint, \(b.parts.count) of \(b.spec.partCount) parts, \(place)"
         }
-        let coins = model.amountWaiting(in: b.id)
-        let road = model.needsRoad(b.id) ? ", no road, not earning" : ""
-        return "\(b.spec.name), \(coins) coins to collect\(road), \(place)"
+        return Self.finishedLabel(
+            b, waiting: model.amountWaiting(in: b.id), needsRoad: model.needsRoad(b.id), place: place
+        )
+    }
+
+    /// What VoiceOver reads for a finished building: the cottage's coins, the oven's bread baskets, or the Warehouse's
+    /// storage.
+    static func finishedLabel(_ b: Building, waiting: Int, needsRoad: Bool, place: String) -> String {
+        switch b.kind {
+        case .cottage:
+            let road = needsRoad ? ", no road, not earning" : ""
+            return "\(b.spec.name), \(waiting) coins to collect\(road), \(place)"
+        case .oven:
+            let baskets = waiting == 1 ? "1 bread basket" : "\(waiting) bread baskets"
+            let road = needsRoad ? ", no road, not baking" : ""
+            return "\(b.spec.name), \(baskets) to collect\(road), \(place)"
+        case .warehouse:
+            return "\(b.spec.name), storage for \(Economy.warehouseStorage) more, \(place)"
+        }
     }
 }
 
-/// A blueprint: a dashed outline with a slot for each part, filled slots showing the part and empty ones faded.
+/// A blueprint: a dashed outline with a slot for each part, filled slots showing the part and empty ones faded. The
+/// slots are 2 to a row, or 4 to a row in a footprint 3 tiles wide, and shrink to fit inside `footprintWidth`.
 private struct BlueprintView: View {
     let building: Building
     let side: CGFloat
+    let footprintWidth: CGFloat
 
     var body: some View {
         let slots = building.spec.parts.flatMap { need in Array(repeating: need.item, count: need.count) }
@@ -220,18 +257,25 @@ private struct BlueprintView: View {
             }
             return false
         }
+        let columns = building.spec.width == 3 ? 4 : 2
+        let gap: CGFloat = 4
+        // 6 points of padding on each side of the grid.
+        let slotSide = min(side * 0.8, (footprintWidth - 12 - gap * CGFloat(columns - 1)) / CGFloat(columns))
         return ZStack {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(.white.opacity(0.25))
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(.white, style: StrokeStyle(lineWidth: 2.5, dash: [7, 5]))
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 4), GridItem(.flexible(), spacing: 4)], spacing: 4) {
+            LazyVGrid(
+                columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: columns),
+                spacing: gap
+            ) {
                 ForEach(Array(slots.enumerated()), id: \.offset) { i, item in
                     Image(decorative: ArtNames.item(item))
                         .resizable()
                         .scaledToFit()
                         .padding(3)
-                        .frame(width: side * 0.8, height: side * 0.8)
+                        .frame(width: slotSide, height: slotSide)
                         .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.62)))
                         .opacity(filled[i] ? 1 : 0.4)
                         .saturation(filled[i] ? 1 : 0)
