@@ -60,6 +60,39 @@ public struct GameState: Hashable, Codable, Sendable {
         self.pendingGenerators = pendingGenerators
     }
 
+    private enum CodingKeys: String, CodingKey {
+        case version, board, discovered, town, storage, coins, pendingGenerators
+    }
+
+    /// Reads saves from every phase (spec section 5). A phase 1 save has no version, town, storage or coins. It loads
+    /// with its board and discovered pieces unchanged, a new town, and the Clay pit added to the board.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let savedVersion = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        board = try container.decode(Board.self, forKey: .board)
+        discovered = try container.decode(Set<Item>.self, forKey: .discovered)
+        town = try container.decodeIfPresent(Town.self, forKey: .town) ?? Town()
+        storage = try container.decodeIfPresent([Item].self, forKey: .storage) ?? []
+        coins = try container.decodeIfPresent(Int.self, forKey: .coins) ?? 0
+        pendingGenerators = try container.decodeIfPresent([ChainID].self, forKey: .pendingGenerators) ?? []
+        version = GameState.currentVersion
+        if savedVersion < 2 {
+            pendingGenerators.append(.roofing)
+            landPendingGenerators()
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(version, forKey: .version)
+        try container.encode(board, forKey: .board)
+        try container.encode(discovered, forKey: .discovered)
+        try container.encode(town, forKey: .town)
+        try container.encode(storage, forKey: .storage)
+        try container.encode(coins, forKey: .coins)
+        try container.encode(pendingGenerators, forKey: .pendingGenerators)
+    }
+
     /// Where the starting generators sit: the bottom row, either side of the middle.
     public static let toolShedStart = Coord(2, 8)
     public static let quarryCartStart = Coord(4, 8)
