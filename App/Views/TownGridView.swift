@@ -75,6 +75,7 @@ struct TownGridView: View {
         let dragging = buildingDrag?.id == b.id
         let waiting = b.isFinished ? model.amountWaiting(in: b.id) : 0
         let picture = ArtNames.buildingPicture(b.kind)
+        let compact = b.spec.width == 1
         return ZStack(alignment: .bottom) {
             if b.isFinished {
                 // The picture is as wide as the footprint and as tall as its own shape, so a roof rises above the
@@ -96,12 +97,14 @@ struct TownGridView: View {
             }
         }
         .frame(width: w, height: h, alignment: .bottom)
-        .overlay(alignment: .bottom) {
+        .overlay(alignment: compact ? .bottomTrailing : .bottom) {
             if model.needsRoad(b.id) {
-                // On the front edge, clear of the bubble above. The small circle on a 1 tile building rests low on
-                // the edge, so the oven's arch above it stays in view. Taps go through to the building.
-                noRoadBadge(compact: b.spec.width == 1)
-                    .offset(y: b.spec.width == 1 ? 0 : -side * 0.08)
+                // The capsule sits on the front edge, clear of the bubble above. On a 1 tile building the small circle
+                // goes in the tile's bottom right corner, so the oven's mouth stays in view. Taps go through to the
+                // building.
+                noRoadBadge(compact: compact)
+                    .offset(y: compact ? 0 : -side * 0.08)
+                    .padding(compact ? 2 : 0)
                     .allowsHitTesting(false)
             }
         }
@@ -145,13 +148,13 @@ struct TownGridView: View {
 
     /// A word and a signpost, not color alone, so it reads in any color vision. Dark like the problem banner. On a
     /// 1 tile building (`compact`) the word would not fit inside the tile, so the signpost stands alone in a small
-    /// circle; VoiceOver still reads "no road".
+    /// circle (18 points) that goes in the tile's corner; VoiceOver still reads "no road".
     @ViewBuilder private func noRoadBadge(compact: Bool) -> some View {
         if compact {
             Image(systemName: "signpost.right.fill")
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: 9, weight: .bold))
                 .foregroundStyle(.white)
-                .frame(width: 22, height: 22)
+                .frame(width: 18, height: 18)
                 .background(Circle().fill(Palette.problem).shadow(color: .black.opacity(0.22), radius: 2, y: 1))
         } else {
             HStack(spacing: 3) {
