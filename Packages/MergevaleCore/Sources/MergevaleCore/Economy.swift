@@ -1,0 +1,9 @@
+/// Town and shop numbers (spec section 3). Starting values to tune after testers play.
+public enum Economy {
+    /// How many town pieces storage holds.
+    public static let storageSize = 6
+    /// The road a new town starts with: three tiles coming up from the bottom edge.
+    public static let startingRoad: Set<Coord> = [Coord(3, 7), Coord(3, 8), Coord(3, 9)]
+    /// Coins for one road tile.
+    public static let roadPrice = 5
+}

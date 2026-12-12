@@ -50,4 +50,29 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(Catalog.generator(.roofing).name, "Clay pit")
         XCTAssertEqual(Catalog.generator(.roofing).dropWeights, [85, 15])
     }
+
+    func testCottageSpec() {
+        let cottage = Catalog.building(.cottage)
+        XCTAssertEqual(cottage.name, "Cottage")
+        XCTAssertEqual(cottage.width, 2)
+        XCTAssertEqual(cottage.height, 2)
+        XCTAssertEqual(cottage.parts, [
+            PartNeed(item: Item(chain: .lumber, tier: 6), count: 2),
+            PartNeed(item: Item(chain: .stone, tier: 6), count: 1),
+            PartNeed(item: Item(chain: .roofing, tier: 6), count: 1),
+        ])
+        XCTAssertEqual(cottage.partCount, 4)
+        XCTAssertEqual(cottage.needed(Item(chain: .lumber, tier: 6)), 2)
+        XCTAssertEqual(cottage.needed(Item(chain: .lumber, tier: 5)), 0)
+        XCTAssertEqual(cottage.coinsPerHour, 10)
+        XCTAssertEqual(cottage.bubbleCap, 30)
+        XCTAssertEqual(cottage.startingCoins, 20)
+        XCTAssertEqual(cottage.secondsPerCoin, 360)
+    }
+
+    func testEconomyNumbers() {
+        XCTAssertEqual(Economy.storageSize, 6)
+        XCTAssertEqual(Economy.roadPrice, 5)
+        XCTAssertEqual(Economy.startingRoad, [Coord(3, 7), Coord(3, 8), Coord(3, 9)])
+    }
 }
