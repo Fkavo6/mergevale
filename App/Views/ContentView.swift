@@ -16,6 +16,7 @@ struct ContentView: View {
                     .minimumScaleFactor(0.6)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 Spacer(minLength: 0)
+                CoinCount(coins: model.state.coins)
                 Button {
                     confirmingNewGame = true
                 } label: {
@@ -34,7 +35,8 @@ struct ContentView: View {
             // height and the board does not move when a piece is picked.
             ZStack(alignment: .topLeading) {
                 hintText(Self.restHint, showing: model.selected == nil)
-                hintText(Self.pickedHint, showing: model.selected != nil)
+                hintText(Self.pickedHint, showing: model.selected != nil && !model.canSendSelected)
+                hintText(Self.sendHint, showing: model.canSendSelected)
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
             // A frosted panel behind the hint keeps it readable where it runs over the dark pines.
@@ -44,31 +46,20 @@ struct ContentView: View {
             BoardView(model: model)
         }
         .padding()
-        .background { scene }
-        .confirmationDialog("Start a new game?", isPresented: $confirmingNewGame, titleVisibility: .visible) {
-            Button("New game", role: .destructive) {
+        .background { SceneBackground() }
+        .confirmationDialog("Start over?", isPresented: $confirmingNewGame, titleVisibility: .visible) {
+            Button("Start over", role: .destructive) {
                 model.newGame()
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This clears your board.")
+            Text("This clears the board, the town, storage and coins.")
         }
     }
 
-    /// The lumberyard picture fills the whole screen. It sits in the background, so its size never changes the layout,
-    /// and the paper color shows if the picture is missing.
-    private var scene: some View {
-        Palette.paper
-            .overlay {
-                Image(decorative: ArtNames.scene)
-                    .resizable()
-                    .scaledToFill()
-            }
-            .clipped()
-            .ignoresSafeArea()
-    }
-
-    private static let restHint = "Tap the Tool shed or Quarry cart for pieces. Drag two matching pieces together to merge them."
+    private static let restHint = "Tap the Tool shed, Clay pit or Quarry cart for pieces. Drag two matching pieces together to merge them."
     private static let pickedHint = "Tap another cell to move, merge or swap."
+    private static let sendHint = "Tap Send to town, or another cell to move it."
 
     /// At the accessibility sizes the text shrinks until it fits 3 lines, so there it can end up near the normal size.
     private func hintText(_ text: String, showing: Bool) -> some View {

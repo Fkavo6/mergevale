@@ -1,0 +1,240 @@
+import MergevaleCore
+import SwiftUI
+
+/// The 8 by 10 town grid. Tile side = the smaller of width / 8 and height / 10, rounded down (spec section 4.4).
+struct TownGridView: View {
+    let model: GameModel
+    @Binding var tileSide: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @GestureState private var buildingDrag: (id: Int, offset: CGSize)? = nil
+
+    var body: some View {
+        GeometryReader { geo in
+            let side = floor(min(geo.size.width / CGFloat(Town.width), geo.size.height / CGFloat(Town.height)))
+            let width = side * CGFloat(Town.width)
+            let height = side * CGFloat(Town.height)
+            TimelineView(.periodic(from: .now, by: 30)) { _ in
+                ZStack(alignment: .topLeading) {
+                    ground(side: side)
+                        .frame(width: width, height: height)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .contentShape(Rectangle())
+                        .onTapGesture(coordinateSpace: .local) { point in
+                            model.tapTownTile(Coord(Int(point.x / side), Int(point.y / side)))
+                        }
+                    ForEach(model.state.town.buildings) { b in
+                        building(b, side: side)
+                    }
+                    accessibilityTiles(side: side)
+                }
+                .frame(width: width, height: height, alignment: .topLeading)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .onAppear { tileSide = side }
+            .onChange(of: side) { _, new in tileSide = new }
+        }
+    }
+
+    // MARK: Ground and roads
+
+    private func ground(side: CGFloat) -> some View {
+        let roads = model.state.town.roads
+        let roadMode = model.townMode == .road
+        return Canvas { context, _ in
+            for c in Town.allCoords {
+                let rect = CGRect(x: CGFloat(c.x) * side, y: CGFloat(c.y) * side, width: side, height: side)
+                let grass = (c.x + c.y).isMultiple(of: 2) ? Color(hex: 0xA2CE77) : Color(hex: 0xA9D47E)
+                context.fill(Path(rect), with: .color(grass))
+                if roadMode, !roads.contains(c) {
+                    context.stroke(Path(rect.insetBy(dx: 0.5, dy: 0.5)), with: .color(.white.opacity(0.35)), lineWidth: 1)
+                }
+            }
+            // A road is a sandy band in the middle of its tile that reaches out to each road neighbor, so roads join up.
+            let band = side * 0.62
+            let inset = (side - band) / 2
+            for c in roads {
+                let x = CGFloat(c.x) * side, y = CGFloat(c.y) * side
+                var shape = Path(roundedRect: CGRect(x: x + inset, y: y + inset, width: band, height: band), cornerRadius: band * 0.3)
+                if roads.contains(Coord(c.x - 1, c.y)) || c.x == 0 { shape.addRect(CGRect(x: x, y: y + inset, width: side / 2, height: band)) }
+                if roads.contains(Coord(c.x + 1, c.y)) || c.x == Town.width - 1 { shape.addRect(CGRect(x: x + side / 2, y: y + inset, width: side / 2, height: band)) }
+                if roads.contains(Coord(c.x, c.y - 1)) || c.y == 0 { shape.addRect(CGRect(x: x + inset, y: y, width: band, height: side / 2)) }
+                if roads.contains(Coord(c.x, c.y + 1)) || c.y == Town.height - 1 { shape.addRect(CGRect(x: x + inset, y: y + side / 2, width: band, height: side / 2)) }
+                context.fill(shape, with: .color(Color(hex: 0xD9C29A)))
+                context.fill(Path(ellipseIn: CGRect(x: x + side * 0.3, y: y + side * 0.36, width: 3, height: 3)), with: .color(Color(hex: 0xC4AA7C)))
+                context.fill(Path(ellipseIn: CGRect(x: x + side * 0.62, y: y + side * 0.6, width: 3.5, height: 3.5)), with: .color(Color(hex: 0xC4AA7C)))
+            }
+        }
+    }
+
+    // MARK: Buildings
+
+    private func building(_ b: Building, side: CGFloat) -> some View {
+        let w = side * CGFloat(b.spec.width)
+        let h = side * CGFloat(b.spec.height)
+        let picked = model.townMode == .building(id: b.id)
+        let dragging = buildingDrag?.id == b.id
+        let waiting = b.isFinished ? model.coinsWaiting(in: b.id) : 0
+        return ZStack(alignment: .bottom) {
+            if b.isFinished {
+                // The cottage picture is 128 by 144: as wide as its footprint, its roof rising above it.
+                Image(decorative: ArtNames.building(b.kind))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: w, height: w * 144 / 128)
+                    // The foundation's front edge is at y 134 of 144, so drop the picture by 10 of 128 widths to put
+                    // that edge on the bottom of the footprint.
+                    .offset(y: w * 10 / 128)
+            } else {
+                BlueprintView(building: b, side: side)
+                    .frame(width: w, height: h)
+            }
+            if picked {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Palette.selection, lineWidth: 3)
+                    .frame(width: w, height: h)
+            }
+        }
+        .frame(width: w, height: h, alignment: .bottom)
+        .overlay(alignment: .top) {
+            if waiting > 0 {
+                bubble(waiting)
+                    .offset(y: -side * 0.55)
+                    .onTapGesture { model.collect(b.id) }
+            }
+            if let flash = model.collectFlash, flash.buildingID == b.id {
+                RisingCoins(flash: flash, reduceMotion: reduceMotion)
+                    .id(flash.id)
+                    .offset(y: -side * 0.6)
+            }
+        }
+        .offset(dragging ? (buildingDrag?.offset ?? .zero) : .zero)
+        .position(x: CGFloat(b.origin.x) * side + w / 2, y: CGFloat(b.origin.y) * side + h / 2)
+        .zIndex(dragging ? 2 : 1)
+        .onTapGesture { model.tapTownTile(b.origin) }
+        .onLongPressGesture(minimumDuration: 0.4) { model.pickBuilding(b.id) }
+        .gesture(
+            DragGesture(minimumDistance: 8)
+                .updating($buildingDrag) { value, state, _ in state = (b.id, value.translation) }
+                .onEnded { value in
+                    let dx = Int((value.translation.width / side).rounded())
+                    let dy = Int((value.translation.height / side).rounded())
+                    model.dragBuilding(b.id, to: Coord(b.origin.x + dx, b.origin.y + dy))
+                }
+        )
+        .accessibilityHidden(true)
+    }
+
+    private func bubble(_ coins: Int) -> some View {
+        HStack(spacing: 3) {
+            Image(decorative: ArtNames.coin).resizable().scaledToFit().frame(width: 18, height: 18)
+            Text("\(coins)")
+                .font(Typeface.fixed(Typeface.bold, size: 14))
+                .foregroundStyle(Palette.ink)
+                .monospacedDigit()
+        }
+        .padding(.vertical, 3)
+        .padding(.leading, 3)
+        .padding(.trailing, 8)
+        .background(Capsule().fill(.white).shadow(color: .black.opacity(0.22), radius: 3, y: 2))
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
+    // MARK: VoiceOver
+
+    /// One invisible element per tile, row by row, doing what a tap does. A building speaks from its top left tile and
+    /// its other tiles stay quiet.
+    private func accessibilityTiles(side: CGFloat) -> some View {
+        ForEach(Town.allCoords, id: \.self) { c in
+            let b = model.state.town.building(at: c)
+            if b == nil || b?.origin == c {
+                Color.clear
+                    .frame(width: side, height: side)
+                    .contentShape(Rectangle())
+                    .allowsHitTesting(false)
+                    .accessibilityElement()
+                    .accessibilityLabel(tileLabel(c, building: b))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { model.tapTownTile(c) }
+                    .accessibilityActions {
+                        if let b {
+                            Button("Pick up to move") { model.pickBuilding(b.id) }
+                        }
+                    }
+                    .position(x: (CGFloat(c.x) + 0.5) * side, y: (CGFloat(c.y) + 0.5) * side)
+            }
+        }
+    }
+
+    private func tileLabel(_ c: Coord, building b: Building?) -> String {
+        let place = "column \(c.x + 1), row \(c.y + 1)"
+        guard let b else {
+            return model.state.town.roads.contains(c) ? "Road, \(place)" : "Grass, \(place)"
+        }
+        if !b.isFinished {
+            return "\(b.spec.name) blueprint, \(b.parts.count) of \(b.spec.partCount) parts, \(place)"
+        }
+        let coins = model.coinsWaiting(in: b.id)
+        let road = model.isEarning(b.id) ? "" : ", not touching a road"
+        return "\(b.spec.name), \(coins) coins to collect\(road), \(place)"
+    }
+}
+
+/// A blueprint: a dashed outline with a slot for each part, filled slots showing the part and empty ones faded.
+private struct BlueprintView: View {
+    let building: Building
+    let side: CGFloat
+
+    var body: some View {
+        let slots = building.spec.parts.flatMap { need in Array(repeating: need.item, count: need.count) }
+        var placed = building.parts
+        let filled: [Bool] = slots.map { item in
+            if let i = placed.firstIndex(of: item) {
+                placed.remove(at: i)
+                return true
+            }
+            return false
+        }
+        return ZStack {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(.white.opacity(0.25))
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(.white, style: StrokeStyle(lineWidth: 2.5, dash: [7, 5]))
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 4), GridItem(.flexible(), spacing: 4)], spacing: 4) {
+                ForEach(Array(slots.enumerated()), id: \.offset) { i, item in
+                    Image(decorative: ArtNames.item(item))
+                        .resizable()
+                        .scaledToFit()
+                        .padding(3)
+                        .frame(width: side * 0.8, height: side * 0.8)
+                        .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.62)))
+                        .opacity(filled[i] ? 1 : 0.4)
+                        .saturation(filled[i] ? 1 : 0)
+                }
+            }
+            .padding(6)
+        }
+    }
+}
+
+/// "+20" rising from the bubble and fading. Under Reduce Motion it fades in place.
+private struct RisingCoins: View {
+    let flash: CollectFlash
+    let reduceMotion: Bool
+    @State private var gone = false
+
+    var body: some View {
+        Text("+\(flash.amount)")
+            .font(Typeface.fixed(Typeface.extraBold, size: 20))
+            .foregroundStyle(Palette.ink)
+            .shadow(color: .white, radius: 2)
+            .offset(y: gone && !reduceMotion ? -30 : 0)
+            .opacity(gone ? 0 : 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onAppear {
+                gone = false
+                withAnimation(.easeOut(duration: 1.2)) { gone = true }
+            }
+    }
+}

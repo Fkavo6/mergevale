@@ -1,0 +1,72 @@
+import MergevaleCore
+import SwiftUI
+
+/// Under the grid: what the next tap does, and the buttons for the mode (Build and Road when idle; Cancel, Remove or
+/// Done otherwise).
+struct TownToolRow: View {
+    let model: GameModel
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(instruction)
+                .font(Typeface.scaled(Typeface.text, size: 14, relativeTo: .footnote))
+                .foregroundStyle(Palette.hint)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            buttons
+        }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 52)
+        .background { FrostedPanel(cornerRadius: 14, shadowRadius: 6, shadowY: 3) }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private var instruction: String {
+        switch model.townMode {
+        case .idle:
+            return model.state.town.blueprint == nil
+                ? "Build a cottage, then fill it with parts from storage."
+                : "Tap a part in storage, then the blueprint."
+        case .placing(let kind):
+            return "Tap where the \(Catalog.building(kind).name.lowercased()) goes."
+        case .part(let index):
+            let name = model.state.storage.indices.contains(index) ? model.state.storage[index].name : "part"
+            return "Tap the blueprint to put the \(name) in."
+        case .building:
+            return "Tap where it should go."
+        case .road:
+            return "Tap grass to lay road, a road to lift it. Road left: \(model.state.town.roadStock)."
+        }
+    }
+
+    @ViewBuilder private var buttons: some View {
+        switch model.townMode {
+        case .idle:
+            toolButton("Build", enabled: model.state.town.blueprint == nil) { model.startPlacing(.cottage) }
+            toolButton("Road \(model.state.town.roadStock)") { model.toggleRoadMode() }
+        case .road:
+            toolButton("Done") { model.toggleRoadMode() }
+        case .building(let id):
+            if let b = model.state.town.building(id: id), !b.isFinished, b.parts.isEmpty {
+                toolButton("Remove") { model.removePickedBlueprint() }
+            }
+            toolButton("Cancel") { model.cancelTownMode() }
+        case .placing, .part:
+            toolButton("Cancel") { model.cancelTownMode() }
+        }
+    }
+
+    private func toolButton(_ title: String, enabled: Bool = true, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(Typeface.scaled(Typeface.bold, size: 15, relativeTo: .subheadline))
+                .foregroundStyle(enabled ? Palette.newGame : Palette.hint.opacity(0.5))
+                .lineLimit(1)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+    }
+}

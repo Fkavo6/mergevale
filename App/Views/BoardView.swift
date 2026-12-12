@@ -44,6 +44,12 @@ struct BoardView: View {
             ForEach(Board.allCoords, id: \.self) { c in
                 cell(c, side: side)
             }
+            if model.canSendSelected, let c = model.selected {
+                sendButton
+                    // Above the piece; below it when the piece is on the top row, so it never covers the banner.
+                    .position(x: center(c.x, side), y: center(c.y, side) + (c.y == 0 ? 1 : -1) * (side / 2 + 24))
+                    .zIndex(2)
+            }
         }
         .frame(width: length(Board.width, side), height: length(Board.height, side), alignment: .topLeading)
         .coordinateSpace(name: "board")
@@ -75,8 +81,33 @@ struct BoardView: View {
             .accessibilityAction(named: "Pick up to move") {
                 model.pick(c)
             }
+            .accessibilityActions {
+                if case .item(let item)? = model.state.board[c], item.isTopTier {
+                    Button("Send to town") { model.sendToTown(from: c) }
+                }
+            }
             .position(x: center(c.x, side), y: center(c.y, side))
             .zIndex(dragged ? 1 : 0)
+    }
+
+    private var sendButton: some View {
+        Button {
+            model.sendSelectedToTown()
+        } label: {
+            Text("Send to town")
+                .font(Typeface.scaled(Typeface.bold, size: 15, relativeTo: .subheadline))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(LinearGradient(colors: [Palette.bannerTop, Palette.bannerBottom], startPoint: .top, endPoint: .bottom))
+                        .shadow(color: .black.opacity(0.2), radius: 4, y: 3)
+                )
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     /// The largest square cell that fits both the width and the height.
