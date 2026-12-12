@@ -37,7 +37,9 @@ const ART = [
   ["loaf", "piece-bakery-4"], ["pastrytray", "piece-bakery-5"], ["oven", "piece-bakery-6"],
   ["toolshed", "generator-lumber"], ["quarrycart", "generator-stone"], ["claypit", "generator-roofing"],
   ["floursack", "generator-bakery"], ["breadbasket", "basket-bread"],
-  ["cottage", "building-cottage", 128, 144], ["coin", "coin"],
+  ["cottage", "building-cottage", 128, 144],
+  ["warehouse", "building-warehouse", 192, 144],
+  ["coin", "coin"],
 ];
 
 const args = process.argv.slice(2);
