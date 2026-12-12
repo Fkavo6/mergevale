@@ -41,4 +41,13 @@ final class CatalogTests: XCTestCase {
         XCTAssertFalse(frame.isTopTier)
         XCTAssertEqual(frame.mergedUp, wall)
     }
+
+    func testRoofingChainAndClayPit() {
+        let roofing = Catalog.chain(.roofing)
+        XCTAssertEqual(roofing.name, "Roofing")
+        XCTAssertEqual(roofing.tierNames, ["Clay", "Tile", "Tile stack", "Gutter", "Roof frame", "Roof"])
+        XCTAssertEqual(roofing.townPieceKind, .buildingPart)
+        XCTAssertEqual(Catalog.generator(.roofing).name, "Clay pit")
+        XCTAssertEqual(Catalog.generator(.roofing).dropWeights, [85, 15])
+    }
 }

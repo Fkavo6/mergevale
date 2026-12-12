@@ -30,12 +30,15 @@ public struct GameState: Hashable, Codable, Sendable {
     /// Where the starting generators sit: the bottom row, either side of the middle.
     public static let toolShedStart = Coord(2, 8)
     public static let quarryCartStart = Coord(4, 8)
+    /// The Clay pit sits between the other two. Old saves get it in the empty cell nearest this spot.
+    public static let clayPitStart = Coord(3, 8)
 
-    /// A new game: both generators on the bottom row and two Twigs to show the first merge.
+    /// A new game: all three generators on the bottom row and two Twigs to show the first merge.
     public static func newGame() -> GameState {
         var board = Board()
         board[toolShedStart] = .generator(Generator(chain: .lumber))
         board[quarryCartStart] = .generator(Generator(chain: .stone))
+        board[clayPitStart] = .generator(Generator(chain: .roofing))
         let twig = Item(chain: .lumber, tier: 1)
         board[Coord(2, 4)] = .item(twig)
         board[Coord(4, 4)] = .item(twig)
