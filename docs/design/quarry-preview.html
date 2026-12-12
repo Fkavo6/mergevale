@@ -76,7 +76,7 @@
 <body>
 <div class="page">
   <h1>Mergevale phase 2B preview: the quarry scene</h1>
-  <p class="lede">The board scene follows the next part the cottage blueprint needs. Timber walls keep today's lumberyard; a Stone foundation or a Roof switches to the quarry, with a short crossfade (no motion under Reduce Motion). Two looks for the quarry, shown on an iPhone 17 at real size with the real pieces and fonts. Only the scene changes: the header, the hint panel, the board and the bar stay put.</p>
+  <p class="lede">The board scene follows the next part the cottage blueprint needs (which part counts as next is still open). Proposed, not decided: a Timber wall, or no blueprint, keeps today's lumberyard; a Stone foundation or a Roof switches to the quarry with a short crossfade (no motion under Reduce Motion). Two looks for the quarry, shown on an iPhone 17 at real size with the real pieces and fonts. Only the scene changes: the header, the hint panel, the board and the bar stay put.</p>
   <div class="phones" id="phones"></div>
   <div class="pick">
     <p><b>Pick one:</b> A (grey stone quarry, cool, the strongest change from the forest) or B (warm sandstone with a clay band, closer to the lumberyard's warmth). Both have a wooden hoist, cut stone blocks where the log pile is, and a clay pit for the Roof chain.</p>
@@ -191,7 +191,7 @@ function phone(scene, hint) {
 const wrap = (p, title, sub) => `<div class="phone-wrap">${p}<div class="phone-caption">${title}<span>${sub}</span></div></div>`;
 const hint = "Tap the Tool shed, Clay pit or Quarry cart for pieces. Drag two matching pieces together to merge them.";
 document.getElementById("phones").innerHTML =
-  wrap(phone(`<img class="scene" src="${img("scene-lumberyard")}" alt="">`, hint), "Today: lumberyard", "Shown while the blueprint needs a Timber wall, or with no blueprint.") +
+  wrap(phone(`<img class="scene" src="${img("scene-lumberyard")}" alt="">`, hint), "Today: lumberyard", "Proposed: shown while the blueprint needs a Timber wall, or with no blueprint.") +
   wrap(phone(quarrySVG("A"), hint), "A. Grey stone quarry", "Cool grey cliffs cut in steps, a rock with a pine, a hoist.") +
   wrap(phone(quarrySVG("B"), hint), "B. Sandstone and clay", "Warm sandstone steps with a clay band, same props.");
 </script>
