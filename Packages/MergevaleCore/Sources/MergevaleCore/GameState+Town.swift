@@ -18,6 +18,16 @@ public enum PlaceResult: Equatable, Sendable {
     case doesNotFit
 }
 
+/// What putting a producer piece (the Bakery oven) on the town did (spec 2B section 4.2).
+public enum PlaceProducerResult: Equatable, Sendable {
+    case placed(id: Int)
+    case noSuchPiece
+    /// The stored piece is a building part, which goes into a blueprint instead. Nothing changed.
+    case notAProducer
+    /// Off the grid, on a road or over a building. Nothing changed.
+    case doesNotFit
+}
+
 /// What putting a stored part into the blueprint did.
 public enum AddPartResult: Equatable, Sendable {
     case noSuchPart
@@ -85,6 +95,24 @@ extension GameState {
         let id = town.nextBuildingID
         town.nextBuildingID += 1
         town.buildings.append(Building(id: id, kind: kind, origin: origin))
+        return .placed(id: id)
+    }
+
+    /// Puts the producer piece at storage `index` on the town with its top left corner on `origin`. It is finished at
+    /// once and starts making at `now`, with its starting amount already waiting.
+    public mutating func placeProducer(fromStorage index: Int, at origin: Coord, now: Date) -> PlaceProducerResult {
+        guard storage.indices.contains(index) else { return .noSuchPiece }
+        guard let kind = Catalog.producerBuilding(for: storage[index]) else { return .notAProducer }
+        guard town.fits(kind, at: origin) else { return .doesNotFit }
+        let piece = storage.remove(at: index)
+        let id = town.nextBuildingID
+        town.nextBuildingID += 1
+        var building = Building(id: id, kind: kind, origin: origin)
+        building.parts = [piece]
+        building.isFinished = true
+        building.bubble = building.spec.startingAmount
+        building.earningSince = now
+        town.buildings.append(building)
         return .placed(id: id)
     }
 
