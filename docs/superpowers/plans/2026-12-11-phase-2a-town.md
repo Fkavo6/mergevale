@@ -2673,7 +2673,7 @@ Built: groups A (core), B (art) and C (app) are committed on `phase-2a-town`. No
 Tests:
 
 - Core: 84 tests, 0 failures (34 before 2A).
-- App: 66 tests, 0 failures, on the iPhone 17e simulator (35 before 2A).
+- App: 70 tests, 0 failures, on the iPhone 17e simulator (35 before 2A), after the additions of 2026-12-12 below.
 - A throwaway UI test (kept out of the repo) played the loop on the iPhone 17e: send two Timber walls from the board edges, build, fill the cottage, collect 20 coins, buy two road tiles, lay road, drag a part onto a new blueprint, drag the cottage next to the road. It passed, with a screenshot after each step.
 
 Changed from the plan after review and the UI test (the spec says the same now):
@@ -2692,7 +2692,11 @@ Not checked: real finger drags on a device, VoiceOver end to end, the iPhone 17 
 
 Found, not built (for the owner):
 
-- A cottage off the road shows no sign that it is not earning (VoiceOver says it; the screen does not).
-- At the largest accessibility text size the board hint panel keeps room for 3 full-size lines it never uses. That was already true in phase 1; with the bottom bar it now shrinks board cells to about 38 points.
 - The Gutter piece reads more like a scoop than a gutter at board size.
 - A building cannot be moved one tile right or down by taps (drag works).
+
+Added on 2026-12-12, at the owner's pick of option 1 after the phase report:
+
+- A finished cottage that touches no road shows a "No road" badge (a signpost and the words), and VoiceOver reads "no road, not earning" (it said "not touching a road").
+- The hint panel above the board stops growing at the first accessibility text size. At the largest size the hidden "Tap another cell" hint filled its 3 lines at full size and set the panel to 184 points, which shrank board cells to about 38 points; the panel is now 93 points and the board keeps its full width (measured on iPhone 17e screenshots: cells about 43 points at the normal, xxxLarge and largest sizes, the same as the spec). Two tests measure the panel.
+- The app icon (the cottage in the valley, `tools/art/icon.mjs`) and a privacy manifest (no tracking, no data collected) for the TestFlight build. `docs/RELEASING.md` has the steps and the run log.

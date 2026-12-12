@@ -105,8 +105,9 @@ fs.mkdirSync(iconDir, { recursive: true });
 const iconPage = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${fontFace}html,body{margin:0;padding:0;background:#86B95A;overflow:hidden}svg{display:block}</style></head><body>${iconSVG(iconVariant, defs, useStyle)}</body></html>`;
 const iconFile = path.join(iconDir, "AppIcon.png");
 render(iconPage, 1024, 1024, 1, iconFile, false);
-// Chrome's screenshot has an alpha channel even when every pixel is opaque; the App Store wants none, so flatten it.
-execFileSync("sips", ["-s", "format", "jpeg", iconFile, "--out", path.join(work, "icon.jpg")], { stdio: "ignore" });
+// Chrome's screenshot has an alpha channel even when every pixel is opaque; the App Store wants none, so flatten it
+// through a JPEG at full quality.
+execFileSync("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "100", iconFile, "--out", path.join(work, "icon.jpg")], { stdio: "ignore" });
 execFileSync("sips", ["-s", "format", "png", path.join(work, "icon.jpg"), "--out", iconFile], { stdio: "ignore" });
 fs.writeFileSync(path.join(iconDir, "Contents.json"), JSON.stringify({
   images: [{ filename: "AppIcon.png", idiom: "universal", platform: "ios", size: "1024x1024" }],

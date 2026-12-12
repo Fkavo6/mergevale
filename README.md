@@ -10,10 +10,11 @@ Same setup as TileStride.
 
 - `Packages/MergevaleCore/` pure Swift package: catalog, board, generators, moves, the town (buildings, roads, earning, storage, coins) and saving, including loading phase 1 saves. No UI imports.
 - `App/` the SwiftUI app (iOS 17+, iPhone, portrait). `App/Resources/` holds the bundled fonts (SIL Open Font License texts beside them) and the asset catalog.
-- `Art/` the cartoon drawings as SVG (`pieces.svg` for Lumber, generators and the soft shading filter; `stone.svg` for Stone; `roofing.svg` for Roofing and the Clay pit; `town.svg` for the cottage and the coin). `tools/art/` renders them, and the lumberyard scene, into the asset catalog.
+- `Art/` the cartoon drawings as SVG (`pieces.svg` for Lumber, generators and the soft shading filter; `stone.svg` for Stone; `roofing.svg` for Roofing and the Clay pit; `town.svg` for the cottage and the coin). `tools/art/` renders them, the lumberyard scene and the app icon (`icon.mjs`, drawn from the cottage) into the asset catalog.
 - `AppTests/` app tests (the game model, its town actions and notices, art names, that every picture and font is bundled, text contrast), run on an iPhone simulator.
 - `project.yml` XcodeGen spec. `Mergevale.xcodeproj` and `App/Info.plist` are generated and not committed.
 - `.github/workflows/core-tests.yml` runs the core tests on Linux.
+- `docs/RELEASING.md` the TestFlight steps and the run log of each build.
 
 ## Commands
 
@@ -32,6 +33,8 @@ After changing a drawing in `Art/` or the scene in `tools/art/scene.mjs`, render
 ```
 node tools/art/export.mjs
 ```
+
+`--icon-only` renders just the app icon (`--icon vale|coins|tile` picks the variant shown in `docs/design/icon-preview.html`).
 
 If two simulators share a name, use `id=<UDID>` from `xcrun simctl list devices` in place of `name=...`.
 
