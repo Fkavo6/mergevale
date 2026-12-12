@@ -1635,3 +1635,232 @@ Give `phase2ASave(withCottage: Bool = true)` a parameter that leaves out both bu
 - [ ] **Step 3: Implement** in `GameState.swift`: `currentVersion = 3`, its doc "1 was phase 1 (written without this key), 2 is phase 2A (the town), 3 is phase 2B (bakery, blueprints, shop)". At the end of `init(from:)`, after the Clay pit upgrade, call `reachMilestones()`. Update the decoder's doc comment: "...A 2A save gains the Flour sack if it has a finished cottage, and the Warehouse if it has 3 (milestones are checked after every read)."
 - [ ] **Step 4: Run.** Expected: pass.
 - [ ] **Step 5: Commit.** Message: `Core: save version 3; milestones after reading`.
+
+---
+
+## Group G: the app
+
+Each task here changes `GameModel` and views. Read `App/Model/GameModel.swift`, the view named, and the matching tests in `AppTests/` first. Test model helpers (a model on a temporary save URL with a fixed clock) are in `AppTests/GameModelTownTests.swift`; reuse them in `GameModelBakeryTests.swift`. Banner texts must match the spec word for word.
+
+### Task G1: The oven in storage and on the town
+
+**Files:**
+- Modify: `App/Model/TownMode.swift`, `App/Model/GameModel.swift`, `App/Views/TownToolRow.swift`
+- Test: `AppTests/GameModelBakeryTests.swift`
+
+Behavior (spec 2B sections 4.2 and 4.5):
+
+- `TownMode` gains `case producer(index: Int)` ("A stored producer piece (the Bakery oven) is picked; tapping a tile puts it there.").
+- `tapStorage(_:)`: when `Catalog.producerBuilding(for: state.storage[index]) != nil`, toggle `.producer(index:)` and never ask for a blueprint. Building parts keep the 2A path.
+- `tapTownTile(_:)`, case `.producer(let index)`: call `state.placeProducer(fromStorage: index, at: c, now: clock())`; `.placed` sets the mode to idle and saves; `.doesNotFit` shows `.notAllowed` "The Bakery oven does not fit there." and keeps the mode; `.noSuchPiece` and `.notAProducer` set the mode to idle.
+- `dropPart(_:on:)`: a producer piece is placed at `c` the same way (mode idle afterwards, same banner on a bad tile); a building part keeps the 2A path.
+- `putPart`'s `.notNeeded` banner never fires for an oven now, since the oven never takes the part path.
+- `needsRoad(_:)`: true only for a finished building whose `spec.makesSomething` is true and that touches no road. So the Warehouse never shows the badge.
+- The storage full banner in `sendSelectedToTown` becomes "Storage is full. Use a piece from storage first."
+- `TownToolRow.instruction` for `.producer`: "Tap where the Bakery oven goes."; its buttons for `.producer`: Cancel (join the `.placing, .part` case).
+
+Tests (write first, see them fail): picking the oven in storage with no blueprint enters `.producer(index: 0)` and shows no banner; tapping a road tile shows the banner and keeps the mode; tapping a free tile places it (mode idle, the oven in `state.town.buildings`, storage empty, and the save file reloads with it); dragging the oven from storage onto a free tile places it; a picked Timber wall with no blueprint still shows "Place a blueprint first. Tap Build."; `needsRoad` is false for a finished Warehouse off the road and true for an oven off the road; the storage full banner text.
+
+Commit message: `App: placing the Bakery oven from storage`.
+
+### Task G2: Grouped storage up to 16
+
+**Files:**
+- Create: `App/Model/StorageGroups.swift`, `AppTests/StorageGroupsTests.swift`
+- Modify: `App/Views/StorageRow.swift`
+
+- [ ] **Step 1: Failing test:**
+
+```swift
+import MergevaleCore
+import XCTest
+@testable import Mergevale
+
+final class StorageGroupsTests: XCTestCase {
+    let wall = Item(chain: .lumber, tier: 6)
+    let roof = Item(chain: .roofing, tier: 6)
+    let oven = Item(chain: .bakery, tier: 6)
+
+    func testPiecesGroupByKindInFirstArrivalOrderWithTheOldestIndex() {
+        let groups = StorageGroups.make([wall, roof, wall, oven, roof, wall])
+        XCTAssertEqual(groups, [
+            StorageGroup(item: wall, count: 3, firstIndex: 0),
+            StorageGroup(item: roof, count: 2, firstIndex: 1),
+            StorageGroup(item: oven, count: 1, firstIndex: 3),
+        ])
+    }
+
+    func testEmptyStorageHasNoGroups() {
+        XCTAssertEqual(StorageGroups.make([]), [])
+    }
+}
+```
+
+- [ ] **Step 2: Implement** `StorageGroups.swift`:
+
+```swift
+import MergevaleCore
+
+/// One storage slot on screen: every stored piece of one kind (spec 2B section 4.5).
+struct StorageGroup: Equatable {
+    let item: Item
+    let count: Int
+    /// The oldest piece of this kind in `GameState.storage`, the one a tap or drag takes.
+    let firstIndex: Int
+}
+
+enum StorageGroups {
+    /// Groups `storage` by kind, in the order each kind first arrived.
+    static func make(_ storage: [Item]) -> [StorageGroup] {
+        var order: [Item] = []
+        var counts: [Item: Int] = [:]
+        var first: [Item: Int] = [:]
+        for (i, item) in storage.enumerated() {
+            if counts[item] == nil {
+                order.append(item)
+                first[item] = i
+            }
+            counts[item, default: 0] += 1
+        }
+        return order.map { StorageGroup(item: $0, count: counts[$0]!, firstIndex: first[$0]!) }
+    }
+}
+```
+
+- [ ] **Step 3: The row.** `StorageRow` shows `StorageGroups.make(model.state.storage)` as slots, padded with empty slots up to 6, all 44 points as today. A slot with `count >= 2` wears a count badge (white circle, ink number, bottom right, like `CellView`'s badge). Tap and drag use `group.firstIndex`. A slot is highlighted when the picked index (`.part(index:)` or `.producer(index:)`) holds that slot's kind. The label is `"Storage \(storage.count) of \(model.state.storageCapacity)"`. VoiceOver: `"\(item.name), \(count) in storage"`. While a drag is in flight the indices do not change, so dragging by `firstIndex` is safe.
+- [ ] **Step 4: Run** the app tests (`xcodegen generate` first). Expected: pass.
+- [ ] **Step 5: Commit.** Message: `App: storage groups pieces by kind and holds 16 with a Warehouse`.
+
+### Task G3: Town pictures by size, the basket bubble and the small badge
+
+**Files:**
+- Modify: `App/Model/ArtNames.swift`, `App/Views/TownGridView.swift`
+- Test: `AppTests/ArtNamesTests.swift`
+
+- `ArtNames` gains the picture size of each building, in points of the drawing, and where its front edge is:
+
+```swift
+    /// A building picture's drawing size and the y of its front edge (the bottom of its footprint) in the drawing.
+    /// The picture is drawn as wide as the footprint; whatever is above the front edge's footprint rises over the row
+    /// behind.
+    struct BuildingPicture: Equatable {
+        let width: CGFloat
+        let height: CGFloat
+        let frontEdge: CGFloat
+    }
+
+    static func buildingPicture(_ kind: BuildingKind) -> BuildingPicture {
+        switch kind {
+        case .cottage: return BuildingPicture(width: 128, height: 144, frontEdge: 134)
+        case .warehouse: return BuildingPicture(width: 192, height: 144, frontEdge: 134)
+        case .oven: return BuildingPicture(width: 64, height: 64, frontEdge: 60)
+        }
+    }
+```
+
+  (Check the oven drawing from A1: set `frontEdge` to the y where its base meets the ground in its 64 by 64 box. `import CoreGraphics` if needed.) Test: the cottage values are unchanged and the Warehouse is 192 wide.
+- `TownGridView.building(_:side:)` draws a finished building with its picture: width `w`, height `w * height / width`, offset `y: w * (height - frontEdge) / width` in place of the cottage-only numbers, and the comment says so.
+- The bubble: for an oven, the coin image becomes `ArtNames.basket` and the number is the baskets waiting; for the Warehouse there is never a bubble (its amount is always 0). Rename the helper `bubble(_ amount: Int, icon: String)`.
+- The "No road" badge on a building 1 tile wide is the signpost alone in a 22 point dark circle, centered on its front edge; 2 tiles or wider keeps the 2A capsule.
+- `tileLabel`: an oven reads `"Bakery oven, \(n) bread baskets to collect\(road), \(place)"` with `road` = ", no road, not baking" (1 basket reads "1 bread basket"); the Warehouse reads `"Warehouse, storage for 10 more, \(place)"`; the cottage is unchanged.
+- `BlueprintView`: the slots must fit any footprint. Use `columns = building.spec.width == 3 ? 4 : 2`, and a slot side of `min(side * 0.8, (footprintWidth - 12 - 4 * CGFloat(columns - 1)) / CGFloat(columns))`, so the Warehouse's 7 slots sit in 2 rows of 4 inside 3 by 2 tiles. Pass the footprint width in.
+- The "+20" rising number stays coins only (it is driven by `collectFlash`, which only `.collected` sets).
+
+App tests: existing ones pass; the art names test above. Then a look in the simulator is in H2.
+
+Commit message: `App: town pictures by size, the basket bubble and the small No road badge`.
+
+### Task G4: The Build menu and blueprint banners
+
+**Files:**
+- Modify: `App/Views/TownToolRow.swift`, `App/Model/GameModel.swift`, `App/Model/BuildingSpec+Offer.swift`
+- Test: `AppTests/GameModelBakeryTests.swift`, `AppTests/GameModelNoticeTests.swift`
+
+Behavior (spec 2B section 4.4):
+
+- The menu lists, for each kind in `Catalog.blueprintKinds` by `state.blueprintStatus(kind)`: `.ready` gives a button with `offerTitle` ("Warehouse, 3 by 2") that calls `model.startPlacing(kind)`; `.toGet(price, ...)` gives "Buy Warehouse blueprint, 120 coins" calling `model.buyBlueprint(kind)`; `.alreadyInTown` gives nothing. The message lists `offerText` for each ready kind and, for each `.toGet`, "Warehouse: free once 3 cottages are finished (1 of 3 so far), or buy it now for 120 coins." Put that text in `BuildingSpec+Offer.swift` as `func unlockText(price:cottagesNeeded:cottagesFinished:) -> String` and test it.
+- `GameModel.buyBlueprint(_ kind:)`: `.bought` saves and goes straight to `startPlacing(kind)`; `.notEnoughCoins(let price)` shows `.notAllowed` "The Warehouse blueprint costs \(price) coins." (with the building's name); `.alreadyOwned` does nothing.
+- `startPlacing` refuses a kind whose status is not `.ready`.
+- `milestoneText` (from B2) adds, for each unlocked kind, "The Warehouse blueprint is free to build." (with the name), after the arrival sentences.
+- `putPart`'s finished banner for a Warehouse is "Warehouse finished! Storage holds 16." (use `state.storageCapacity`); the cottage keeps "Cottage finished!" plus milestones.
+
+Tests (first): status-driven menu entries are hard to test through `confirmationDialog`, so test the model: `buyBlueprint` with 119 coins (banner, coins unchanged), with 130 (coins 10, mode `.placing(.warehouse)`, saved); the third cottage's banner is "Cottage finished! The Warehouse blueprint is free to build." (the Flour sack arrived with the first, so no arrival sentence); finishing a Warehouse shows "Warehouse finished! Storage holds 16."; `unlockText(price: 120, cottagesNeeded: 3, cottagesFinished: 1)` gives the sentence above.
+
+Commit message: `App: the Build menu offers and sells blueprints`.
+
+### Task G5: Shop pieces
+
+**Files:**
+- Modify: `App/Model/GameModel.swift`, `App/Views/ShopSheet.swift`
+- Test: `AppTests/GameModelBakeryTests.swift`
+
+- `GameModel.init` gains `calendar: Calendar = .current`, stored and passed to the core shop calls. Tests pass a calendar fixed to `TimeZone(secondsFromGMT: 0)`.
+- `GameModel.price(of: Item) -> Int?` and `GameModel.buyPiece(_ item: Item)`: `.bought` shows `.townNews` "\(item.name) went to the board." and saves; `.notEnoughCoins(let price)` shows `.notAllowed` "\(item.name) costs \(price) coins."; `.boardFull` shows `.boardFull` "The board is full. Make room first."; `.notSold` does nothing.
+- `ShopSheet`: wrap the content in a `ScrollView`; keep the road row; add a "Pieces" heading (bold, like the road title) and one row per `Shop.pieces` with the piece picture (44 points, on the cell fill), its name, the line "Lands on the board", and the buy button. The button reads "Buy, \(price) coins"; it is off and dimmed with too few coins; with a full board (`model.state.board.emptyCount == 0`) it reads "Board full" and is off. The sheet's detents become `[.medium, .large]` in `TownView`. Text sizes cap at xxxLarge as today.
+
+Tests (first): buying a Brick with 100 coins puts it at (3,4), coins 85, banner "Brick went to the board.", price now 25; with 14 coins, banner "Brick costs 15 coins." and nothing changes; after midnight (advance the fixed clock past the next midnight of the fixed calendar) the price is 15 again.
+
+Commit message: `App: the shop sells tier 3 and 4 pieces`.
+
+### Task G6: The quarry scene
+
+**Files:**
+- Create: `App/Model/SceneKind.swift`
+- Modify: `App/Model/ArtNames.swift`, `App/Model/GameModel.swift`, `App/Views/SceneBackground.swift`, `App/Views/ContentView.swift`, `App/Views/TownView.swift`
+- Test: `AppTests/ArtNamesTests.swift`, `AppTests/BundledArtTests.swift`, `AppTests/GameModelBakeryTests.swift`
+
+- `SceneKind.swift`:
+
+```swift
+import MergevaleCore
+
+/// The picture behind both screens (spec 2B section 4.6): the quarry while the blueprint's next part is a Stone
+/// foundation or a Roof, the lumberyard otherwise.
+enum SceneKind: Equatable {
+    case lumberyard
+    case quarry
+
+    init(nextPart: Item?) {
+        switch nextPart?.chain {
+        case .stone?, .roofing?: self = .quarry
+        default: self = .lumberyard
+        }
+    }
+}
+```
+
+- `ArtNames.scene` becomes `static func scene(_ kind: SceneKind) -> String` ("scene-lumberyard", "scene-quarry"). Update `testSceneName`, `testGeneratorNamesDifferFromPieceAndSceneNames` (seed `seen` with both scene names) and `BundledArtTests.testSceneIsBundled` (both scenes).
+- `GameModel.scene: SceneKind { SceneKind(nextPart: state.nextNeededPart) }`.
+- `SceneBackground` takes `let scene: SceneKind` and shows `Image(decorative: ArtNames.scene(scene))` with `.id(scene)` and `.transition(.opacity)` inside the overlay, animated by `.animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: scene)` (read `accessibilityReduceMotion` from the environment). `ContentView` and `TownView` pass `model.scene`.
+- Tests (first): `SceneKind(nextPart:)` for nil, a Timber wall, a Stone foundation and a Roof; `model.scene` goes lumberyard (no blueprint), lumberyard (cottage blueprint, no parts), quarry (both walls in), lumberyard again after the cottage is finished.
+
+Commit message: `App: the quarry scene follows the blueprint's next part`.
+
+---
+
+## Group H: docs, checks and the tester build
+
+### Task H1: Docs and version
+
+**Files:**
+- Modify: `README.md`, `docs/superpowers/specs/2026-12-10-mergevale-design.md` (section 4), `docs/superpowers/specs/2026-12-11-phase-2a-town-design.md` (section 9), `project.yml`, `docs/RELEASING.md`
+
+- README: the opening paragraph describes 2B (four chains with the Bakery; the oven and bread baskets; the Warehouse blueprint, earned or bought; tier 3 and 4 pieces in the shop with prices that rise each buy and reset at midnight; the quarry scene); link the 2B spec and plan; the Layout list names `bakery.svg`, the Warehouse in `town.svg` and the quarry in `scene.mjs`; the AppTests line mentions the bakery and storage tests.
+- Main spec section 4: "2 board to town (split into 2A ..., and 2B, the bakery, the first blueprints (the Warehouse, earned or bought), shop pieces and the quarry scene in `2026-12-12-phase-2b-bakery-design.md`), 3 more blueprints and town levels, ...". Section 5's scene bullet: "(the phase 2B spec defines the rule: walls show the lumberyard, a foundation or a roof the quarry)" and drop "Until 2B the board shows the lumberyard and forest."
+- 2A spec section 9: add one line under the 2B bullet: "Changed in 2B (`2026-12-12-phase-2b-bakery-design.md`): the Warehouse and blueprints that are earned or bought moved from Phase 3 into 2B."
+- `project.yml`: `MARKETING_VERSION: 0.2.0`, `CURRENT_PROJECT_VERSION: 1`.
+- `docs/RELEASING.md`: section 6 (what testers try) adds the bakery loop, the Warehouse and the shop pieces; the run log gets a 2B line once H2 archives.
+
+Commit message: `Docs: phase 2B in the README and specs; version 0.2.0`.
+
+### Task H2: Checks in the simulator and the archive
+
+Done by the controller, not a subagent.
+
+- Run core and app tests; record the counts.
+- A throwaway UI test (not committed) on the iPhone 17e from a seeded save: finish the first cottage (Flour sack lands), place an oven from storage, collect its basket, tap the basket four times, buy a Brick (price rises), buy and build the Warehouse (storage 16), watch the scene switch to the quarry and back. Screenshot each step and look at them.
+- Board and Town screens at the default, xxxLarge and largest accessibility text sizes on the 17e. Town tiles stay 44 points; storage stays one row.
+- The owner's iPhone 17 save: the backup is in `build/saves/flynn-iphone17-save-2026-12-12.json` (git-ignored). Install 2B on the iPhone 17 only after the 17e passes; the board must load unchanged.
+- Restore the 17e (real build installed, text size large, shut down).
+- Archive `build/Mergevale.xcarchive` (Release, no `-allowProvisioningUpdates`), record it in `docs/RELEASING.md`. No upload without the owner's yes in chat.
+- Update this plan's status section and commit.
