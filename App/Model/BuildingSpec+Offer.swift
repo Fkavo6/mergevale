@@ -14,4 +14,11 @@ extension BuildingSpec {
     var offerTitle: String {
         "\(name), \(width) by \(height)"
     }
+
+    /// The Build menu message line for a blueprint that is not owned yet, for example "Warehouse: free once 3 cottages
+    /// are finished (1 of 3 so far), or buy it now for 120 coins."
+    func unlockText(price: Int, cottagesNeeded: Int, cottagesFinished: Int) -> String {
+        let goal = cottagesNeeded == 1 ? "1 cottage is" : "\(cottagesNeeded) cottages are"
+        return "\(name): free once \(goal) finished (\(cottagesFinished) of \(cottagesNeeded) so far), or buy it now for \(price) coins."
+    }
 }

@@ -23,12 +23,35 @@ struct TownToolRow: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .confirmationDialog("Build", isPresented: $choosingBuilding, titleVisibility: .visible) {
             ForEach(Catalog.blueprintKinds, id: \.self) { kind in
-                Button(Catalog.building(kind).offerTitle) { model.startPlacing(kind) }
+                // A blueprint already in the town gives no entry.
+                switch model.state.blueprintStatus(kind) {
+                case .ready:
+                    Button(Catalog.building(kind).offerTitle) { model.startPlacing(kind) }
+                case .toGet(let price, _, _):
+                    Button("Buy \(Catalog.building(kind).name) blueprint, \(price) coins") { model.buyBlueprint(kind) }
+                case .alreadyInTown, .notABlueprint:
+                    EmptyView()
+                }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(Catalog.blueprintKinds.map { Catalog.building($0).offerText }.joined(separator: "\n"))
+            Text(menuMessage)
         }
+    }
+
+    /// The menu's message: what each blueprint ready to place needs, and how to get each one that is not owned yet.
+    private var menuMessage: String {
+        Catalog.blueprintKinds.compactMap { kind in
+            let spec = Catalog.building(kind)
+            switch model.state.blueprintStatus(kind) {
+            case .ready:
+                return spec.offerText
+            case .toGet(let price, let cottagesNeeded, let cottagesFinished):
+                return spec.unlockText(price: price, cottagesNeeded: cottagesNeeded, cottagesFinished: cottagesFinished)
+            case .alreadyInTown, .notABlueprint:
+                return nil
+            }
+        }.joined(separator: "\n")
     }
 
     private var instruction: String {

@@ -249,4 +249,133 @@ final class GameModelBakeryTests: XCTestCase {
         model.tapTownTile(ovenTile)
         XCTAssertEqual(model.townMode, .building(id: id), "nothing waiting now, so a tap picks it for moving")
     }
+
+    // MARK: Blueprints in the Build menu
+
+    private let foundation = Item(chain: .stone, tier: 6)
+    private let roof = Item(chain: .roofing, tier: 6)
+
+    func testTheLockedBlueprintLineSaysTheGoalAndThePrice() {
+        XCTAssertEqual(
+            Catalog.building(.warehouse).unlockText(price: 120, cottagesNeeded: 3, cottagesFinished: 1),
+            "Warehouse: free once 3 cottages are finished (1 of 3 so far), or buy it now for 120 coins."
+        )
+        XCTAssertEqual(
+            Catalog.building(.warehouse).unlockText(price: 120, cottagesNeeded: 1, cottagesFinished: 0),
+            "Warehouse: free once 1 cottage is finished (0 of 1 so far), or buy it now for 120 coins."
+        )
+    }
+
+    func testBuyingTheWarehouseBlueprintWithTooFewCoinsSaysThePriceAndChangesNothing() throws {
+        var g = GameState.newGame()
+        g.coins = 119
+        let model = try makeModel(g)
+        model.buyBlueprint(.warehouse)
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "The Warehouse blueprint costs 120 coins.")
+        XCTAssertEqual(model.state.coins, 119)
+        XCTAssertFalse(model.state.ownedBlueprints.contains(.warehouse))
+        XCTAssertEqual(model.townMode, .idle)
+    }
+
+    func testBuyingTheWarehouseBlueprintSpendsCoinsSavesAndGoesToPlacing() throws {
+        var g = GameState.newGame()
+        g.coins = 130
+        let model = try makeModel(g)
+        model.buyBlueprint(.warehouse)
+        XCTAssertEqual(model.state.coins, 10)
+        XCTAssertTrue(model.state.ownedBlueprints.contains(.warehouse))
+        XCTAssertEqual(model.townMode, .placing(.warehouse))
+        XCTAssertNil(model.notice, "the next step is choosing where it goes, so there is no banner")
+        let reloaded = try saved()
+        XCTAssertEqual(reloaded.coins, 10, "saved")
+        XCTAssertTrue(reloaded.ownedBlueprints.contains(.warehouse))
+    }
+
+    func testBuyingABlueprintAlreadyOwnedOrNeverSoldDoesNothing() throws {
+        var g = GameState.newGame()
+        g.coins = 500
+        g.ownedBlueprints = [.warehouse]
+        let model = try makeModel(g)
+        model.buyBlueprint(.warehouse)
+        model.buyBlueprint(.cottage)
+        model.buyBlueprint(.oven)
+        XCTAssertEqual(model.state.coins, 500)
+        XCTAssertEqual(model.townMode, .idle)
+        XCTAssertNil(model.notice)
+    }
+
+    func testStartPlacingRefusesWhatTheMenuWouldNotOffer() throws {
+        let unowned = try makeModel(GameState.newGame())
+        unowned.startPlacing(.warehouse)
+        XCTAssertEqual(unowned.townMode, .idle, "a Warehouse blueprint not owned yet")
+        unowned.startPlacing(.oven)
+        XCTAssertEqual(unowned.townMode, .idle, "the oven is not a blueprint")
+
+        var owned = GameState.newGame()
+        owned.ownedBlueprints = [.warehouse]
+        let ready = try makeModel(owned)
+        ready.startPlacing(.warehouse)
+        XCTAssertEqual(ready.townMode, .placing(.warehouse))
+
+        var built = owned
+        built.town.buildings = [finished(.warehouse, id: 1, at: Coord(0, 0))]
+        built.town.nextBuildingID = 2
+        let already = try makeModel(built)
+        already.startPlacing(.warehouse)
+        XCTAssertEqual(already.townMode, .idle, "only one Warehouse in the town")
+    }
+
+    /// `finishedBefore` finished cottages along the top row, and a cottage blueprint at (0,2) holding 3 of its 4 parts
+    /// with the Roof waiting in storage.
+    private func gameWithLastCottagePartInStorage(finishedBefore: Int) -> GameState {
+        var g = GameState.newGame()
+        for i in 0..<finishedBefore {
+            g.town.buildings.append(finished(.cottage, id: i + 1, at: Coord(i * 2, 0)))
+        }
+        g.town.nextBuildingID = finishedBefore + 1
+        g.storage = [wall, wall, foundation, roof]
+        XCTAssertEqual(g.placeBlueprint(.cottage, at: Coord(0, 2)), .placed(id: finishedBefore + 1))
+        for _ in 0..<3 {
+            _ = g.addPart(fromStorage: 0, now: clock.now)
+        }
+        return g
+    }
+
+    func testTheThirdCottageBannerSaysTheWarehouseBlueprintIsFree() throws {
+        let model = try makeModel(gameWithLastCottagePartInStorage(finishedBefore: 2))
+        XCTAssertTrue(model.state.hasGenerator(.bakery), "the Flour sack came with the first cottage")
+        XCTAssertFalse(model.state.ownedBlueprints.contains(.warehouse))
+        model.tapStorage(0)
+        model.tapTownTile(Coord(0, 2))
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Cottage finished! The Warehouse blueprint is free to build.")
+        XCTAssertTrue(model.state.ownedBlueprints.contains(.warehouse))
+        XCTAssertTrue(try saved().ownedBlueprints.contains(.warehouse))
+    }
+
+    func testTheSecondCottageBannerHasNoMilestoneSentence() throws {
+        let model = try makeModel(gameWithLastCottagePartInStorage(finishedBefore: 1))
+        model.tapStorage(0)
+        model.tapTownTile(Coord(0, 2))
+        XCTAssertEqual(model.notice?.text, "Cottage finished!")
+    }
+
+    func testFinishingTheWarehouseSaysStorageHoldsSixteen() throws {
+        var g = GameState.newGame()
+        g.ownedBlueprints = [.warehouse]
+        g.storage = [wall, wall, wall, wall, foundation, foundation, roof]
+        XCTAssertEqual(g.placeBlueprint(.warehouse, at: Coord(0, 2)), .placed(id: 1))
+        for _ in 0..<6 {
+            _ = g.addPart(fromStorage: 0, now: clock.now)
+        }
+        XCTAssertEqual(g.storageCapacity, 6)
+        let model = try makeModel(g)
+        model.tapStorage(0)
+        model.tapTownTile(Coord(0, 2))
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Warehouse finished! Storage holds 16.")
+        XCTAssertEqual(model.state.storageCapacity, 16)
+        XCTAssertEqual(try saved().storageCapacity, 16)
+    }
 }

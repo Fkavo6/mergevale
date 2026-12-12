@@ -150,11 +150,13 @@ final class GameModel {
         return landings.map { "The \(Catalog.generator($0.chain).name) has arrived." }.joined(separator: " ")
     }
 
-    /// What to tell the player about milestones just reached, nil when nothing happened. A generator that waits for a
-    /// cell is announced when it lands.
+    /// What to tell the player about milestones just reached, nil when nothing happened: the generators that arrived,
+    /// then the blueprints that are free now. A generator that waits for a cell is announced when it lands.
     private func milestoneText(_ news: MilestoneNews) -> String? {
         let arrived = news.landed.map { "The \(Catalog.generator($0.chain).name) has arrived." }
-        return arrived.isEmpty ? nil : arrived.joined(separator: " ")
+        let free = news.unlocked.map { "The \(Catalog.building($0).name) blueprint is free to build." }
+        let sentences = arrived + free
+        return sentences.isEmpty ? nil : sentences.joined(separator: " ")
     }
 
     /// Two sentences in one notice.
@@ -176,9 +178,24 @@ final class GameModel {
         return !state.town.touchesRoad(b)
     }
 
+    /// Starts choosing a place for blueprint `kind`, if the Build menu would offer it: owned, and not in the town yet.
     func startPlacing(_ kind: BuildingKind) {
-        guard state.town.blueprint == nil else { return }
+        guard state.town.blueprint == nil, state.blueprintStatus(kind) == .ready else { return }
         townMode = .placing(kind)
+    }
+
+    /// Buys blueprint `kind` and goes straight to choosing where it goes. With too few coins nothing is spent and the
+    /// banner says the price.
+    func buyBlueprint(_ kind: BuildingKind) {
+        switch state.buyBlueprint(kind) {
+        case .bought:
+            save()
+            startPlacing(kind)
+        case .notEnoughCoins(let price):
+            show(.notAllowed, "The \(Catalog.building(kind).name) blueprint costs \(price) coins.")
+        case .alreadyOwned:
+            break
+        }
     }
 
     func toggleRoadMode() {
@@ -348,8 +365,13 @@ final class GameModel {
     private func putPart(_ index: Int) {
         switch state.addPart(fromStorage: index, now: clock()) {
         case .finished(let id):
-            let name = state.town.building(id: id)?.spec.name ?? "Building"
-            show(.townNews, joined("\(name) finished!", milestoneText(state.reachMilestones())))
+            let spec = state.town.building(id: id)?.spec
+            let name = spec?.name ?? "Building"
+            // The Warehouse holds storage, so it says how much. Milestones come after the finished sentence.
+            let finished = spec?.kind == .warehouse
+                ? "\(name) finished! Storage holds \(state.storageCapacity)."
+                : "\(name) finished!"
+            show(.townNews, joined(finished, milestoneText(state.reachMilestones())))
             save()
         case .added:
             save()
