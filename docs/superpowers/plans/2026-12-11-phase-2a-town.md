@@ -2673,7 +2673,7 @@ Built: groups A (core), B (art) and C (app) are committed on `phase-2a-town`. No
 Tests:
 
 - Core: 84 tests, 0 failures (34 before 2A).
-- App: 65 tests, 0 failures, on the iPhone 17e simulator (35 before 2A).
+- App: 66 tests, 0 failures, on the iPhone 17e simulator (35 before 2A).
 - A throwaway UI test (kept out of the repo) played the loop on the iPhone 17e: send two Timber walls from the board edges, build, fill the cottage, collect 20 coins, buy two road tiles, lay road, drag a part onto a new blueprint, drag the cottage next to the road. It passed, with a screenshot after each step.
 
 Changed from the plan after review and the UI test (the spec says the same now):
@@ -2682,7 +2682,7 @@ Changed from the plan after review and the UI test (the spec says the same now):
 - Part-coin time is kept while a building stays on a road and dropped when it loses its road (under 6 minutes).
 - Send to town sits in the hint panel above the board. Over the piece it ran 13 points off screen in the edge columns and covered the cell above.
 - Build opens a menu: the button says "Cottage, 2 by 2" and the menu message gives the full offer, because the menu cut a long button text off.
-- One VoiceOver announcement per notice, lower rows drawn in front, a joined notice when the Clay pit lands during a send, and a "Place a blueprint first" message.
+- One VoiceOver announcement per notice, lower rows drawn in front, one joined notice when the Clay pit lands during a send or merge, and "Place a blueprint first" or "Tap where the cottage goes first" when a part is picked too early.
 
 Checked by eye on the iPhone 17e: Board and Town screens at the default size, the largest standard size and the largest accessibility size (text stops growing at the largest standard size; the town tile stays 44 points).
 
