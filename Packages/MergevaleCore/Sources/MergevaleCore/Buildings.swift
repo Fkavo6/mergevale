@@ -1,7 +1,8 @@
-/// A building the town can hold. Phase 2B adds the oven and, later in 2B, the Warehouse.
+/// A building the town can hold. Phase 2B adds the oven and the Warehouse.
 public enum BuildingKind: String, Codable, CaseIterable, Sendable {
     case cottage
     case oven
+    case warehouse
 }
 
 /// How many of one town piece a blueprint needs.
@@ -98,6 +99,19 @@ extension Catalog {
                 height: 1,
                 parts: [PartNeed(item: Item(chain: .bakery, tier: 6), count: 1)],
                 output: .breadBaskets(secondsEach: 4 * 3600, cap: 2, starting: 1)
+            )
+        case .warehouse:
+            return BuildingSpec(
+                kind: .warehouse,
+                name: "Warehouse",
+                width: 3,
+                height: 2,
+                parts: [
+                    PartNeed(item: Item(chain: .lumber, tier: 6), count: 4),
+                    PartNeed(item: Item(chain: .stone, tier: 6), count: 2),
+                    PartNeed(item: Item(chain: .roofing, tier: 6), count: 1),
+                ],
+                output: .nothing
             )
         }
     }

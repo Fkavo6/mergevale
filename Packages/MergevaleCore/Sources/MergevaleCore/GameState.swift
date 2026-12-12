@@ -37,11 +37,13 @@ public struct GameState: Hashable, Codable, Sendable {
     /// Every item that has ever been on this board, for "new piece" moments.
     public var discovered: Set<Item>
     public var town: Town
-    /// Town pieces sent from the board, oldest first. At most `Economy.storageSize`.
+    /// Town pieces sent from the board, oldest first. At most `storageCapacity`.
     public var storage: [Item]
     public var coins: Int
     /// Generators that could not land because the board was full. They land in the next freed cell.
     public var pendingGenerators: [ChainID]
+    /// Blueprints earned or bought. The cottage is always available and never listed.
+    public var ownedBlueprints: Set<BuildingKind>
     /// What the shop sold today, for the rising prices.
     public var shop: ShopLedger
 
@@ -52,6 +54,7 @@ public struct GameState: Hashable, Codable, Sendable {
         storage: [Item] = [],
         coins: Int = 0,
         pendingGenerators: [ChainID] = [],
+        ownedBlueprints: Set<BuildingKind> = [],
         shop: ShopLedger = ShopLedger()
     ) {
         version = GameState.currentVersion
@@ -61,11 +64,12 @@ public struct GameState: Hashable, Codable, Sendable {
         self.storage = storage
         self.coins = coins
         self.pendingGenerators = pendingGenerators
+        self.ownedBlueprints = ownedBlueprints
         self.shop = shop
     }
 
     private enum CodingKeys: String, CodingKey {
-        case version, board, discovered, town, storage, coins, pendingGenerators, shop
+        case version, board, discovered, town, storage, coins, pendingGenerators, ownedBlueprints, shop
     }
 
     /// Reads saves from every phase (spec section 5). A phase 1 save has no version, town, storage or coins. It loads
@@ -79,6 +83,7 @@ public struct GameState: Hashable, Codable, Sendable {
         storage = try container.decodeIfPresent([Item].self, forKey: .storage) ?? []
         coins = try container.decodeIfPresent(Int.self, forKey: .coins) ?? 0
         pendingGenerators = try container.decodeIfPresent([ChainID].self, forKey: .pendingGenerators) ?? []
+        ownedBlueprints = try container.decodeIfPresent(Set<BuildingKind>.self, forKey: .ownedBlueprints) ?? []
         shop = try container.decodeIfPresent(ShopLedger.self, forKey: .shop) ?? ShopLedger()
         version = GameState.currentVersion
         if savedVersion < 2 {
@@ -96,6 +101,7 @@ public struct GameState: Hashable, Codable, Sendable {
         try container.encode(storage, forKey: .storage)
         try container.encode(coins, forKey: .coins)
         try container.encode(pendingGenerators, forKey: .pendingGenerators)
+        try container.encode(ownedBlueprints, forKey: .ownedBlueprints)
         try container.encode(shop, forKey: .shop)
     }
 

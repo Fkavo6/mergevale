@@ -83,10 +83,16 @@ public enum CollectResult: Equatable, Sendable {
 }
 
 extension GameState {
+    /// How many town pieces storage holds: 6, plus 10 once a Warehouse is finished (spec 2B section 4.5).
+    public var storageCapacity: Int {
+        let hasWarehouse = town.buildings.contains { $0.kind == .warehouse && $0.isFinished }
+        return Economy.storageSize + (hasWarehouse ? Economy.warehouseStorage : 0)
+    }
+
     /// Moves the top tier item in `c` into storage and empties the cell.
     public mutating func sendToTown(from c: Coord) -> SendResult {
         guard Board.contains(c), case .item(let item)? = board[c], item.isTopTier else { return .notTopTier }
-        guard storage.count < Economy.storageSize else { return .storageFull }
+        guard storage.count < storageCapacity else { return .storageFull }
         board[c] = nil
         storage.append(item)
         return .sent(item)
