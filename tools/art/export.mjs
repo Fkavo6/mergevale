@@ -2,7 +2,8 @@
 //
 //   node tools/art/export.mjs [--style soft|ink] [--partial]
 //
-// Pieces and generators are drawn in a 64 by 64 point box with a transparent background, at 2x and 3x.
+// Pieces, generators and the coin are drawn in a 64 by 64 point box; the cottage in 128 by 144. All have a
+// transparent background and are exported at 2x and 3x.
 // The scene is one iPhone screen (393 by 852 points), opaque, at 2x and 3x.
 // --style picks how the drawings render: soft (no outlines, shaded, the current pick) or ink (outlines).
 // --partial exports what exists and skips drawings that are not drawn yet; without it a missing drawing is an error.
@@ -20,13 +21,17 @@ const OUT = path.join(ROOT, "App/Resources/Assets.xcassets/Art");
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const SCALES = [2, 3];
 
-// Drawing id in Art/*.svg, then the asset name the app asks for (see App/Model/ArtNames.swift).
+// Drawing id in Art/*.svg, the asset name the app asks for (see App/Model/ArtNames.swift), and the size in points
+// (64 by 64 when left out).
 const ART = [
   ["twig", "piece-lumber-1"], ["plank", "piece-lumber-2"], ["boards", "piece-lumber-3"],
   ["beam", "piece-lumber-4"], ["frame", "piece-lumber-5"], ["timberwall", "piece-lumber-6"],
   ["pebble", "piece-stone-1"], ["stone", "piece-stone-2"], ["brick", "piece-stone-3"],
   ["brickstack", "piece-stone-4"], ["arch", "piece-stone-5"], ["foundation", "piece-stone-6"],
-  ["toolshed", "generator-lumber"], ["quarrycart", "generator-stone"],
+  ["clay", "piece-roofing-1"], ["tile", "piece-roofing-2"], ["tilestack", "piece-roofing-3"],
+  ["gutter", "piece-roofing-4"], ["roofframe", "piece-roofing-5"], ["roof", "piece-roofing-6"],
+  ["toolshed", "generator-lumber"], ["quarrycart", "generator-stone"], ["claypit", "generator-roofing"],
+  ["cottage", "building-cottage", 128, 144], ["coin", "coin"],
 ];
 
 const args = process.argv.slice(2);
@@ -85,7 +90,7 @@ const page = (body, bg) =>
   `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:${bg};overflow:hidden}svg{display:block}</style></head><body>${body}</body></html>`;
 
 const missing = [];
-for (const [id, name] of ART) {
+for (const [id, name, width = 64, height = 64] of ART) {
   if (!drawn.has(id)) {
     missing.push(`${id} (${name})`);
     continue;
@@ -94,8 +99,8 @@ for (const [id, name] of ART) {
   fs.mkdirSync(dir, { recursive: true });
   const body =
     `<svg width="0" height="0" style="position:absolute"><defs>${defs}</defs></svg>` +
-    `<svg width="64" height="64" viewBox="0 0 64 64" style="${svgStyle}"><use href="#${id}" style="${useStyle}"/></svg>`;
-  for (const s of SCALES) render(page(body, "transparent"), 64, 64, s, path.join(dir, `${name}@${s}x.png`), true);
+    `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="${svgStyle}"><use href="#${id}" style="${useStyle}"/></svg>`;
+  for (const s of SCALES) render(page(body, "transparent"), width, height, s, path.join(dir, `${name}@${s}x.png`), true);
   writeImageSet(name);
   console.log(`${name}  (${id})`);
 }
