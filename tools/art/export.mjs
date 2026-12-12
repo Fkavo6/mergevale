@@ -33,7 +33,10 @@ const ART = [
   ["brickstack", "piece-stone-4"], ["arch", "piece-stone-5"], ["foundation", "piece-stone-6"],
   ["clay", "piece-roofing-1"], ["tile", "piece-roofing-2"], ["tilestack", "piece-roofing-3"],
   ["gutter", "piece-roofing-4"], ["roofframe", "piece-roofing-5"], ["roof", "piece-roofing-6"],
+  ["wheat", "piece-bakery-1"], ["flour", "piece-bakery-2"], ["dough", "piece-bakery-3"],
+  ["loaf", "piece-bakery-4"], ["pastrytray", "piece-bakery-5"], ["oven", "piece-bakery-6"],
   ["toolshed", "generator-lumber"], ["quarrycart", "generator-stone"], ["claypit", "generator-roofing"],
+  ["floursack", "generator-bakery"], ["breadbasket", "basket-bread"],
   ["cottage", "building-cottage", 128, 144], ["coin", "coin"],
 ];
 
