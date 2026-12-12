@@ -55,7 +55,7 @@ With the starting road, up to four cottages can touch a road before the player b
 
 ### 4.2 Send to town
 
-- Tapping a top tier item picks it, as today, and shows a "Send to town" button above it. Tapping another cell still moves, merges or swaps.
+- Tapping a top tier item picks it, as today, and the hint panel above the board shows "Timber wall is ready for the town." with a "Send to town" button (with the piece's name). The button never covers a cell, so tapping another cell still moves, merges or swaps.
 - Tapping "Send to town" moves the item into storage, empties its cell and clears the pick. A banner says "Timber wall went to the town." (with the piece's name).
 - When storage is full, nothing moves. A problem banner says "Storage is full. Put a part in the blueprint first."
 - Only top tier items can be sent. Generators never leave the board.
