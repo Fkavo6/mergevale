@@ -1037,3 +1037,600 @@ and make `collect` follow the output:
 App tests in `GameModelBakeryTests`: collecting an oven with 2 waiting shows "2 bread baskets went to the board." and puts 2 baskets on the board; with 1 waiting, "Bread basket went to the board."; with a full board, the board full banner and nothing moves; tapping the oven tile in idle mode with baskets waiting collects instead of picking it (`model.townMode == .idle` after).
 - [ ] **Step 6: Run** core and app tests. Expected: all pass.
 - [ ] **Step 7: Commit.** Message: `Core and app: collecting an oven sends its baskets to the board`.
+
+---
+
+## Group D: shop pieces with rising prices (core)
+
+### Task D1: Prices and the day ledger
+
+**Files:**
+- Create: `Packages/MergevaleCore/Sources/MergevaleCore/Shop.swift`
+- Create: `Packages/MergevaleCore/Tests/MergevaleCoreTests/ShopTests.swift`
+
+- [ ] **Step 1: Failing tests** in `ShopTests.swift`:
+
+```swift
+import Foundation
+import XCTest
+@testable import MergevaleCore
+
+final class ShopTests: XCTestCase {
+    let brick = Item(chain: .stone, tier: 3)
+    let gutter = Item(chain: .roofing, tier: 4)
+    /// A fixed calendar, so the tests agree on Linux CI and on any Mac. Midnight is at multiples of 86400 seconds.
+    var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(secondsFromGMT: 0)!
+        return c
+    }
+    /// Noon on some day.
+    let noon = Date(timeIntervalSince1970: 20_000 * 86_400 + 43_200)
+
+    func testTheShopSellsTier3And4OfTheBuildingChains() {
+        XCTAssertEqual(Shop.pieces, [
+            Item(chain: .lumber, tier: 3), Item(chain: .lumber, tier: 4),
+            Item(chain: .stone, tier: 3), Item(chain: .stone, tier: 4),
+            Item(chain: .roofing, tier: 3), Item(chain: .roofing, tier: 4),
+        ])
+    }
+
+    func testPricesRiseByHalfRoundedUpToFive() {
+        XCTAssertEqual((0...4).map { Shop.price(of: brick, afterBuys: $0) }, [15, 25, 40, 60, 90])
+        XCTAssertEqual((0...3).map { Shop.price(of: gutter, afterBuys: $0) }, [30, 45, 70, 105])
+        XCTAssertNil(Shop.price(of: Item(chain: .stone, tier: 5), afterBuys: 0))
+        XCTAssertNil(Shop.price(of: Item(chain: .bakery, tier: 3), afterBuys: 0))
+    }
+
+    func testEachPieceCountsItsOwnBuys() {
+        var ledger = ShopLedger()
+        ledger.record(brick, now: noon, calendar: calendar)
+        ledger.record(brick, now: noon, calendar: calendar)
+        XCTAssertEqual(ledger.buys(of: brick, now: noon, calendar: calendar), 2)
+        XCTAssertEqual(ledger.buys(of: gutter, now: noon, calendar: calendar), 0)
+    }
+
+    func testCountsGoBackToZeroOnALaterDay() {
+        var ledger = ShopLedger()
+        ledger.record(brick, now: noon, calendar: calendar)
+        let justBeforeMidnight = noon.addingTimeInterval(43_199)
+        let justAfterMidnight = noon.addingTimeInterval(43_200)
+        XCTAssertEqual(ledger.buys(of: brick, now: justBeforeMidnight, calendar: calendar), 1)
+        XCTAssertEqual(ledger.buys(of: brick, now: justAfterMidnight, calendar: calendar), 0)
+        ledger.record(brick, now: justAfterMidnight, calendar: calendar)
+        XCTAssertEqual(ledger.buys(of: brick, now: justAfterMidnight, calendar: calendar), 1, "a new day starts from 0")
+    }
+
+    func testSettingTheClockBackKeepsTheCounts() {
+        var ledger = ShopLedger()
+        ledger.record(brick, now: noon, calendar: calendar)
+        let yesterday = noon.addingTimeInterval(-86_400)
+        XCTAssertEqual(ledger.buys(of: brick, now: yesterday, calendar: calendar), 1, "never cheaper by going back")
+        ledger.record(brick, now: yesterday, calendar: calendar)
+        XCTAssertEqual(ledger.buys(of: brick, now: noon, calendar: calendar), 2)
+    }
+
+    func testTheLedgerRoundTrips() throws {
+        var ledger = ShopLedger()
+        ledger.record(brick, now: noon, calendar: calendar)
+        ledger.record(gutter, now: noon, calendar: calendar)
+        let data = try JSONEncoder().encode(ledger)
+        XCTAssertEqual(try JSONDecoder().decode(ShopLedger.self, from: data), ledger)
+    }
+}
+```
+
+- [ ] **Step 2: Run.** Expected: compile errors.
+- [ ] **Step 3: Implement** `Shop.swift`:
+
+```swift
+import Foundation
+
+/// The board pieces the shop sells and their prices (spec 2B section 4.7).
+public enum Shop {
+    /// In the order the sheet lists them: tier 3 and 4 of Lumber, Stone and Roofing.
+    public static let pieces: [Item] = [
+        Item(chain: .lumber, tier: 3), Item(chain: .lumber, tier: 4),
+        Item(chain: .stone, tier: 3), Item(chain: .stone, tier: 4),
+        Item(chain: .roofing, tier: 3), Item(chain: .roofing, tier: 4),
+    ]
+
+    /// The first price of the day: 15 coins for tier 3, 30 for tier 4. Nil for a piece the shop does not sell.
+    public static func startPrice(of item: Item) -> Int? {
+        guard pieces.contains(item) else { return nil }
+        return item.tier == 3 ? 15 : 30
+    }
+
+    /// The price after `buys` buys today: each buy makes it 1.5 times the last price, rounded up to a multiple of 5
+    /// (tier 3: 15, 25, 40, 60, 90). Nil for a piece the shop does not sell.
+    public static func price(of item: Item, afterBuys buys: Int) -> Int? {
+        guard var price = startPrice(of: item) else { return nil }
+        for _ in 0..<max(0, buys) {
+            price = (price * 3 + 9) / 10 * 5
+        }
+        return price
+    }
+}
+
+/// What the shop sold on one day, per piece. Counts made on an earlier day than `now` do not count (spec 2B 4.7).
+public struct ShopLedger: Hashable, Codable, Sendable {
+    /// The start of the day the counts belong to. Nil before the first buy.
+    public private(set) var day: Date?
+    public private(set) var buys: [Item: Int]
+
+    public init() {
+        day = nil
+        buys = [:]
+    }
+
+    /// How many of `item` were bought today. 0 once `now` is on a later day than the counts. A `now` on an earlier
+    /// day (the clock was set back) keeps them, so going back never makes a piece cheaper.
+    public func buys(of item: Item, now: Date, calendar: Calendar) -> Int {
+        guard let day, calendar.startOfDay(for: now) <= day else { return 0 }
+        return buys[item] ?? 0
+    }
+
+    /// Counts one buy of `item` at `now`, starting a new day's counts first when `now` is on a later day.
+    public mutating func record(_ item: Item, now: Date, calendar: Calendar) {
+        let today = calendar.startOfDay(for: now)
+        if day == nil || today > day! {
+            day = today
+            buys = [:]
+        }
+        buys[item, default: 0] += 1
+    }
+}
+```
+
+Check the integer rounding against the test: `(p * 3 + 9) / 10 * 5` is `p * 1.5` rounded up to a multiple of 5 for these prices (15 gives 25, 25 gives 40, 40 gives 60, 30 gives 45, 45 gives 70, 70 gives 105).
+
+- [ ] **Step 4: Run.** Expected: pass.
+- [ ] **Step 5: Commit.** Message: `Core: shop pieces, rising prices and the day ledger`.
+
+### Task D2: Buying a piece
+
+**Files:**
+- Create: `Packages/MergevaleCore/Sources/MergevaleCore/GameState+Shop.swift`
+- Modify: `GameState.swift` (the `shop` key)
+- Test: `ShopTests.swift`
+
+- [ ] **Step 1: Failing tests** (add to `ShopTests`):
+
+```swift
+    func testBuyingAPiecePutsItNearTheMiddleAndRaisesItsPrice() {
+        var g = GameState.newGame()
+        g.coins = 100
+        XCTAssertEqual(g.price(of: brick, now: noon, calendar: calendar), 15)
+        XCTAssertEqual(g.buyPiece(brick, now: noon, calendar: calendar), .bought(at: Coord(3, 4)))
+        XCTAssertEqual(g.board[Coord(3, 4)], .item(brick))
+        XCTAssertEqual(g.coins, 85)
+        XCTAssertTrue(g.discovered.contains(brick))
+        XCTAssertEqual(g.price(of: brick, now: noon, calendar: calendar), 25)
+        XCTAssertEqual(g.price(of: gutter, now: noon, calendar: calendar), 30)
+    }
+
+    func testTooFewCoinsOrAFullBoardBuysNothing() {
+        var g = GameState.newGame()
+        g.coins = 14
+        let poor = g
+        XCTAssertEqual(g.buyPiece(brick, now: noon, calendar: calendar), .notEnoughCoins(price: 15))
+        XCTAssertEqual(g, poor)
+        g.coins = 100
+        for c in Board.allCoords where g.board[c] == nil { g.board[c] = .item(Item(chain: .stone, tier: 1)) }
+        let full = g
+        XCTAssertEqual(g.buyPiece(brick, now: noon, calendar: calendar), .boardFull)
+        XCTAssertEqual(g, full)
+    }
+
+    func testAPieceTheShopDoesNotSellIsRefused() {
+        var g = GameState.newGame()
+        g.coins = 100
+        XCTAssertEqual(g.buyPiece(Item(chain: .lumber, tier: 6), now: noon, calendar: calendar), .notSold)
+        XCTAssertNil(g.price(of: Item(chain: .lumber, tier: 6), now: noon, calendar: calendar))
+    }
+```
+
+- [ ] **Step 2: Run.** Expected: compile errors.
+- [ ] **Step 3: Implement.** In `GameState.swift` add the stored property `public var shop: ShopLedger` (doc: "What the shop sold today, for the rising prices."), an init parameter `shop: ShopLedger = ShopLedger()`, the coding key `shop`, `shop = try container.decodeIfPresent(ShopLedger.self, forKey: .shop) ?? ShopLedger()` in the decoder and `try container.encode(shop, forKey: .shop)` in `encode`. (The version number changes in Group F, not here.)
+
+`GameState+Shop.swift`:
+
+```swift
+import Foundation
+
+/// What buying a shop piece did (spec 2B section 4.7).
+public enum ShopBuyResult: Equatable, Sendable {
+    case bought(at: Coord)
+    /// The shop does not sell that piece. Nothing changed.
+    case notSold
+    /// Fewer coins than today's price. Nothing changed.
+    case notEnoughCoins(price: Int)
+    /// No empty cell for the piece. Nothing changed.
+    case boardFull
+}
+
+extension GameState {
+    /// Today's price of a shop piece, nil for a piece the shop does not sell. `calendar` sets when a day starts.
+    public func price(of item: Item, now: Date, calendar: Calendar) -> Int? {
+        Shop.price(of: item, afterBuys: shop.buys(of: item, now: now, calendar: calendar))
+    }
+
+    /// Buys one `item` at today's price and puts it on the board in the empty cell nearest the middle.
+    public mutating func buyPiece(_ item: Item, now: Date, calendar: Calendar) -> ShopBuyResult {
+        guard let price = price(of: item, now: now, calendar: calendar) else { return .notSold }
+        guard coins >= price else { return .notEnoughCoins(price: price) }
+        guard let spot = board.nearestEmpty(to: Economy.boardMiddle) else { return .boardFull }
+        coins -= price
+        board[spot] = .item(item)
+        discovered.insert(item)
+        shop.record(item, now: now, calendar: calendar)
+        return .bought(at: spot)
+    }
+}
+```
+
+- [ ] **Step 4: Run.** Expected: pass.
+- [ ] **Step 5: Commit.** Message: `Core: buying a shop piece`.
+
+---
+
+## Group E: blueprints and the Warehouse (core)
+
+### Task E1: The Warehouse building and storage capacity
+
+**Files:**
+- Modify: `Buildings.swift`, `Economy.swift`, `GameState+Town.swift`, `GameState.swift` (doc of `storage`)
+- Create: `Packages/MergevaleCore/Tests/MergevaleCoreTests/BlueprintTests.swift`
+- Modify (tests): `CatalogTests.swift`, `GameStateTownTests.swift` and `AppTests/GameModelTownTests.swift` (their `Economy.storageSize` uses stay valid; nothing to change unless the compiler says so)
+
+- [ ] **Step 1: Failing tests** in a new `BlueprintTests.swift`:
+
+```swift
+import Foundation
+import XCTest
+@testable import MergevaleCore
+
+final class BlueprintTests: XCTestCase {
+    let wall = Item(chain: .lumber, tier: 6)
+    let foundation = Item(chain: .stone, tier: 6)
+    let roof = Item(chain: .roofing, tier: 6)
+    let start = Date(timeIntervalSince1970: 2_000_000)
+
+    /// Finishes a building of `kind` at `origin` by filling it from storage. The blueprint must be allowed.
+    func build(_ kind: BuildingKind, at origin: Coord, in g: inout GameState) {
+        let spec = Catalog.building(kind)
+        g.storage = spec.parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+        XCTAssertEqual(g.placeBlueprint(kind, at: origin), .placed(id: g.town.nextBuildingID))
+        for _ in 0..<spec.partCount { _ = g.addPart(fromStorage: 0, now: start) }
+    }
+
+    func testWarehouseSpecMatchesTheSpec() {
+        let w = Catalog.building(.warehouse)
+        XCTAssertEqual(w.name, "Warehouse")
+        XCTAssertEqual(w.width, 3)
+        XCTAssertEqual(w.height, 2)
+        XCTAssertEqual(w.parts, [PartNeed(item: wall, count: 4), PartNeed(item: foundation, count: 2), PartNeed(item: roof, count: 1)])
+        XCTAssertEqual(w.output, .nothing)
+        XCTAssertFalse(w.makesSomething)
+        XCTAssertEqual(Economy.warehouseStorage, 10)
+    }
+
+    func testAFinishedWarehouseRaisesStorageTo16() {
+        var g = GameState.newGame()
+        g.ownedBlueprints = [.warehouse]
+        XCTAssertEqual(g.storageCapacity, 6)
+        build(.warehouse, at: Coord(0, 0), in: &g)
+        XCTAssertEqual(g.storageCapacity, 16)
+        g.storage = Array(repeating: wall, count: 15)
+        g.board[Coord(0, 0)] = .item(roof)
+        XCTAssertEqual(g.sendToTown(from: Coord(0, 0)), .sent(roof))
+        g.board[Coord(0, 0)] = .item(roof)
+        XCTAssertEqual(g.sendToTown(from: Coord(0, 0)), .storageFull, "16 is the limit")
+    }
+
+    func testAWarehouseBlueprintDoesNotRaiseStorage() {
+        var g = GameState.newGame()
+        g.ownedBlueprints = [.warehouse]
+        _ = g.placeBlueprint(.warehouse, at: Coord(0, 0))
+        XCTAssertEqual(g.storageCapacity, 6)
+    }
+
+    func testAWarehouseMakesNothingOverTime() {
+        var g = GameState.newGame()
+        g.ownedBlueprints = [.warehouse]
+        build(.warehouse, at: Coord(0, 0), in: &g)
+        let id = g.town.buildings.last!.id
+        XCTAssertEqual(g.amountWaiting(in: id, now: start.addingTimeInterval(99 * 3600)), 0)
+        XCTAssertEqual(g.collect(from: id, now: start), .nothingToCollect)
+    }
+}
+```
+
+- [ ] **Step 2: Run.** Expected: compile errors.
+- [ ] **Step 3: Implement.** `Buildings.swift`: `case warehouse` and
+
+```swift
+        case .warehouse:
+            return BuildingSpec(
+                kind: .warehouse,
+                name: "Warehouse",
+                width: 3,
+                height: 2,
+                parts: [
+                    PartNeed(item: Item(chain: .lumber, tier: 6), count: 4),
+                    PartNeed(item: Item(chain: .stone, tier: 6), count: 2),
+                    PartNeed(item: Item(chain: .roofing, tier: 6), count: 1),
+                ],
+                output: .nothing
+            )
+```
+
+Leave `Catalog.blueprintKinds` as `[.cottage]` in this task (E2 adds the Warehouse with its ownership rules). Also add a temporary `public var ownedBlueprints: Set<BuildingKind> = []` stored property on `GameState`? No: add it properly now, because the tests set it. In `GameState.swift`: `public var ownedBlueprints: Set<BuildingKind>` (doc: "Blueprints earned or bought. The cottage is always available and never listed."), init parameter `ownedBlueprints: Set<BuildingKind> = []`, coding key `ownedBlueprints`, `decodeIfPresent(...) ?? []`, encoded. `placeBlueprint` does not check ownership yet (E2 does).
+
+`Economy.swift`: `public static let warehouseStorage = 10` ("Storage spaces a finished Warehouse adds.").
+
+`GameState+Town.swift`:
+
+```swift
+    /// How many town pieces storage holds: 6, plus 10 once a Warehouse is finished (spec 2B section 4.5).
+    public var storageCapacity: Int {
+        let hasWarehouse = town.buildings.contains { $0.kind == .warehouse && $0.isFinished }
+        return Economy.storageSize + (hasWarehouse ? Economy.warehouseStorage : 0)
+    }
+```
+
+and `sendToTown` checks `storage.count < storageCapacity`. Update the `storage` doc comment in `GameState.swift` to "At most `storageCapacity`."
+
+App, same task: `ArtNames.building(.warehouse)` is `"building-warehouse"` through the default branch, and the art exists from A2, so `BundledArtTests` passes. `StorageRow` still shows `Economy.storageSize`; G2 changes it.
+
+- [ ] **Step 4: Run** core and app tests. Expected: all pass.
+- [ ] **Step 5: Commit.** Message: `Core: the Warehouse and storage capacity`.
+
+### Task E2: Owning, buying and placing blueprints
+
+**Files:**
+- Create: `Packages/MergevaleCore/Sources/MergevaleCore/GameState+Blueprints.swift`
+- Modify: `Buildings.swift` (`blueprintKinds`, unlocks, one per town), `GameState+Town.swift` (`PlaceResult`, `placeBlueprint`), `GameState+Milestones.swift` (Warehouse goal), `App/Model/GameModel.swift` (`tapTownTile` switch)
+- Test: `BlueprintTests.swift`, `BakeryTests.testTheOvenIsNotABlueprint` (update)
+
+- [ ] **Step 1: Failing tests** (add to `BlueprintTests`):
+
+```swift
+    func testTheBuildMenuOffersTheCottageAndTheWarehouse() {
+        XCTAssertEqual(Catalog.blueprintKinds, [.cottage, .warehouse])
+        XCTAssertNil(Catalog.unlock(.cottage))
+        XCTAssertEqual(Catalog.unlock(.warehouse), BlueprintUnlock(cottagesNeeded: 3, price: 120))
+        XCTAssertTrue(Catalog.isOnePerTown(.warehouse))
+        XCTAssertFalse(Catalog.isOnePerTown(.cottage))
+    }
+
+    func testBlueprintStatus() {
+        var g = GameState.newGame()
+        XCTAssertEqual(g.blueprintStatus(.cottage), .ready)
+        XCTAssertEqual(g.blueprintStatus(.warehouse), .toGet(price: 120, cottagesNeeded: 3, cottagesFinished: 0))
+        g.ownedBlueprints = [.warehouse]
+        XCTAssertEqual(g.blueprintStatus(.warehouse), .ready)
+        _ = g.placeBlueprint(.warehouse, at: Coord(0, 0))
+        XCTAssertEqual(g.blueprintStatus(.warehouse), .alreadyInTown)
+    }
+
+    func testBuyingTheWarehouseBlueprint() {
+        var g = GameState.newGame()
+        g.coins = 119
+        XCTAssertEqual(g.buyBlueprint(.warehouse), .notEnoughCoins(price: 120))
+        XCTAssertEqual(g.coins, 119)
+        g.coins = 130
+        XCTAssertEqual(g.buyBlueprint(.warehouse), .bought)
+        XCTAssertEqual(g.coins, 10)
+        XCTAssertTrue(g.owns(.warehouse))
+        XCTAssertEqual(g.buyBlueprint(.warehouse), .alreadyOwned)
+        XCTAssertEqual(g.buyBlueprint(.cottage), .alreadyOwned)
+        XCTAssertEqual(g.coins, 10)
+    }
+
+    func testABlueprintNotOwnedCannotBePlaced() {
+        var g = GameState.newGame()
+        XCTAssertEqual(g.placeBlueprint(.warehouse, at: Coord(0, 0)), .notOwned)
+        XCTAssertEqual(g.placeBlueprint(.oven, at: Coord(0, 0)), .notOwned, "the oven is never a blueprint")
+        XCTAssertTrue(g.town.buildings.isEmpty)
+    }
+
+    func testOnlyOneWarehousePerTown() {
+        var g = GameState.newGame()
+        g.ownedBlueprints = [.warehouse]
+        build(.warehouse, at: Coord(0, 0), in: &g)
+        XCTAssertEqual(g.placeBlueprint(.warehouse, at: Coord(4, 0)), .alreadyInTown)
+    }
+
+    func testRemovingAnEmptyWarehouseBlueprintKeepsItOwned() {
+        var g = GameState.newGame()
+        g.ownedBlueprints = [.warehouse]
+        guard case .placed(let id) = g.placeBlueprint(.warehouse, at: Coord(0, 0)) else { return XCTFail() }
+        XCTAssertEqual(g.removeBlueprint(id), .removed)
+        XCTAssertEqual(g.blueprintStatus(.warehouse), .ready)
+    }
+
+    func testTheThirdCottageMakesTheWarehouseFree() {
+        var g = GameState.newGame()
+        build(.cottage, at: Coord(1, 6), in: &g)
+        build(.cottage, at: Coord(4, 6), in: &g)
+        XCTAssertEqual(g.reachMilestones().unlocked, [])
+        XCTAssertEqual(g.blueprintStatus(.warehouse), .toGet(price: 120, cottagesNeeded: 3, cottagesFinished: 2))
+        build(.cottage, at: Coord(1, 8), in: &g)
+        XCTAssertEqual(g.reachMilestones().unlocked, [.warehouse])
+        XCTAssertTrue(g.owns(.warehouse))
+        XCTAssertEqual(g.reachMilestones().unlocked, [], "only once")
+    }
+
+    func testABoughtWarehouseIsNotUnlockedAgain() {
+        var g = GameState.newGame()
+        g.ownedBlueprints = [.warehouse]
+        for origin in [Coord(1, 6), Coord(4, 6), Coord(1, 8)] { build(.cottage, at: origin, in: &g) }
+        XCTAssertEqual(g.reachMilestones().unlocked, [])
+    }
+```
+
+Note `build(_:at:in:)` places a cottage while another cottage is finished; each is finished before the next is placed, so the one-blueprint rule holds. In `testTheThirdCottageMakesTheWarehouseFree` the first `reachMilestones()` also lands the Flour sack; only `unlocked` is checked.
+
+Change `BakeryTests.testTheOvenIsNotABlueprint` to `XCTAssertFalse(Catalog.blueprintKinds.contains(.oven))`.
+
+- [ ] **Step 2: Run.** Expected: compile errors.
+- [ ] **Step 3: Implement.** `Buildings.swift`:
+
+```swift
+/// How a blueprint that is not there from the start is earned (spec 2B section 4.4): free once `cottagesNeeded`
+/// cottages are finished, or bought sooner for `price` coins.
+public struct BlueprintUnlock: Hashable, Sendable {
+    public let cottagesNeeded: Int
+    public let price: Int
+
+    public init(cottagesNeeded: Int, price: Int) {
+        self.cottagesNeeded = cottagesNeeded
+        self.price = price
+    }
+}
+```
+
+and in `extension Catalog`: `blueprintKinds` becomes `[.cottage, .warehouse]`, plus
+
+```swift
+    /// The goal and price of a blueprint that must be earned, nil for one there from the start (the cottage).
+    public static func unlock(_ kind: BuildingKind) -> BlueprintUnlock? {
+        kind == .warehouse ? BlueprintUnlock(cottagesNeeded: 3, price: 120) : nil
+    }
+
+    /// True for a building the town may have only one of, blueprint or finished.
+    public static func isOnePerTown(_ kind: BuildingKind) -> Bool {
+        kind == .warehouse
+    }
+```
+
+`GameState+Town.swift`, two new `PlaceResult` cases:
+
+```swift
+    /// The blueprint is not owned yet, or the kind is not a blueprint at all (the oven). Nothing changed.
+    case notOwned
+    /// The town already has its one building of this kind, as a blueprint or finished. Nothing changed.
+    case alreadyInTown
+```
+
+and `placeBlueprint` checks, in this order: `Catalog.blueprintKinds.contains(kind) && owns(kind)` else `.notOwned`; one per town (`Catalog.isOnePerTown(kind) && town.buildings.contains { $0.kind == kind }`) else `.alreadyInTown`; then the existing blueprint and fit checks.
+
+`GameState+Blueprints.swift`:
+
+```swift
+/// Where a blueprint stands for the Build menu (spec 2B section 4.4).
+public enum BlueprintStatus: Equatable, Sendable {
+    /// It can be placed now.
+    case ready
+    /// Not owned yet: free at `cottagesNeeded` finished cottages, or `price` coins now.
+    case toGet(price: Int, cottagesNeeded: Int, cottagesFinished: Int)
+    /// A one-per-town building that is already in the town, as a blueprint or finished.
+    case alreadyInTown
+}
+
+public enum BlueprintBuyResult: Equatable, Sendable {
+    case bought
+    /// Owned already, or a blueprint that is never bought (the cottage). Nothing changed.
+    case alreadyOwned
+    case notEnoughCoins(price: Int)
+}
+
+extension GameState {
+    /// True when the player may use the blueprint: the cottage always, others once earned or bought.
+    public func owns(_ kind: BuildingKind) -> Bool {
+        Catalog.unlock(kind) == nil || ownedBlueprints.contains(kind)
+    }
+
+    public func blueprintStatus(_ kind: BuildingKind) -> BlueprintStatus {
+        if Catalog.isOnePerTown(kind), town.buildings.contains(where: { $0.kind == kind }) {
+            return .alreadyInTown
+        }
+        if owns(kind) {
+            return .ready
+        }
+        let unlock = Catalog.unlock(kind)!
+        return .toGet(price: unlock.price, cottagesNeeded: unlock.cottagesNeeded, cottagesFinished: finishedCottages)
+    }
+
+    /// Buys blueprint `kind` for its price. It stays owned for good.
+    public mutating func buyBlueprint(_ kind: BuildingKind) -> BlueprintBuyResult {
+        guard !owns(kind), let unlock = Catalog.unlock(kind) else { return .alreadyOwned }
+        guard coins >= unlock.price else { return .notEnoughCoins(price: unlock.price) }
+        coins -= unlock.price
+        ownedBlueprints.insert(kind)
+        return .bought
+    }
+}
+```
+
+`GameState+Milestones.swift`, at the end of `reachMilestones()` before `return news`:
+
+```swift
+        for kind in Catalog.blueprintKinds {
+            guard let unlock = Catalog.unlock(kind), !ownedBlueprints.contains(kind),
+                  finishedCottages >= unlock.cottagesNeeded else { continue }
+            ownedBlueprints.insert(kind)
+            news.unlocked.append(kind)
+        }
+```
+
+and its doc comment: "...the Flour sack once a cottage is finished, and each blueprint whose cottage goal is reached."
+
+- [ ] **Step 4: Run** core tests. Expected: pass. The app fails to compile (`GameModel.tapTownTile` switches over `PlaceResult`).
+- [ ] **Step 5: App, same task.** In `GameModel.tapTownTile`, case `.placing(let kind)`, add:
+
+```swift
+            case .notOwned, .alreadyInTown:
+                townMode = .idle
+```
+
+(The Build menu in G4 never offers these, so no banner.) The Build menu still lists `Catalog.blueprintKinds`, which now includes the Warehouse; that is fixed in G4, and until then choosing it does nothing.
+
+- [ ] **Step 6: Run** core and app tests. Expected: all pass.
+- [ ] **Step 7: Commit.** Message: `Core: owning, buying and placing blueprints; the Warehouse goal`.
+
+---
+
+## Group F: saves
+
+### Task F1: Version 3 and milestones after reading
+
+**Files:**
+- Modify: `GameState.swift`
+- Test: `SaveUpgradeTests.swift`, `CodingTests.swift`
+
+- [ ] **Step 1: Failing tests** in `SaveUpgradeTests`. Change the existing `XCTAssertEqual(game.version, 2)` to `XCTAssertEqual(game.version, 3)`. Add a version 2 fixture shaped like a real 2A save: build it by hand in the test as a JSON string (follow the file's `phase1Save` helper style; `Coord` encodes as `{"x":1,"y":6}`, a `Date` as seconds since 2001-01-01 by `JSONEncoder`'s default, `Set` as an array, enum cases with values as `{"item":{"_0":{...}}}`). It holds: version 2; the three starting generators at (2,8), (3,8), (4,8); a Twig at (2,4); town roads (3,7), (3,8), (3,9), road stock 2, a finished cottage id 1 at (1,6) with its 4 parts, bubble 12 and an `earningSince`, and a blueprint id 2 at (4,6) holding one Timber wall; `nextBuildingID` 3; storage one Roof; coins 35; `pendingGenerators` empty.
+
+```swift
+    func testA2ASaveLoadsUnchangedPlusTheFlourSack() throws {
+        let game = try JSONDecoder().decode(GameState.self, from: phase2ASave())
+        XCTAssertEqual(game.version, 3)
+        XCTAssertEqual(game.coins, 35)
+        XCTAssertEqual(game.storage, [Item(chain: .roofing, tier: 6)])
+        XCTAssertEqual(game.town.roads, [Coord(3, 7), Coord(3, 8), Coord(3, 9)])
+        XCTAssertEqual(game.town.roadStock, 2)
+        XCTAssertEqual(game.town.buildings.map(\.id), [1, 2])
+        XCTAssertEqual(game.town.building(id: 1)?.bubble, 12)
+        XCTAssertEqual(game.town.building(id: 2)?.parts, [Item(chain: .lumber, tier: 6)])
+        XCTAssertEqual(game.town.nextBuildingID, 3)
+        XCTAssertEqual(game.board[Coord(2, 4)], .item(Item(chain: .lumber, tier: 1)))
+        XCTAssertEqual(game.board[Coord(2, 7)], .generator(Generator(chain: .bakery)), "the Flour sack, nearest (3,8)")
+        XCTAssertEqual(game.board.emptyCount, 63 - 5)
+        XCTAssertTrue(game.ownedBlueprints.isEmpty)
+        XCTAssertEqual(game.shop, ShopLedger())
+    }
+
+    func testA2ASaveWithNoCottageGainsNothing() throws {
+        // the same fixture with no buildings (or a helper flag that leaves them out)
+        let game = try JSONDecoder().decode(GameState.self, from: phase2ASave(withCottage: false))
+        XCTAssertFalse(game.hasGenerator(.bakery))
+        XCTAssertEqual(game.board.emptyCount, 63 - 4)
+    }
+```
+
+Give `phase2ASave(withCottage: Bool = true)` a parameter that leaves out both buildings. Add to `CodingTests` a round trip of a 2B state: a basket on the board, an oven and a finished Warehouse in the town, `ownedBlueprints = [.warehouse]`, a shop ledger with one buy; encode, decode, `XCTAssertEqual`.
+- [ ] **Step 2: Run.** Expected: FAIL (version 2, no Flour sack after reading).
+- [ ] **Step 3: Implement** in `GameState.swift`: `currentVersion = 3`, its doc "1 was phase 1 (written without this key), 2 is phase 2A (the town), 3 is phase 2B (bakery, blueprints, shop)". At the end of `init(from:)`, after the Clay pit upgrade, call `reachMilestones()`. Update the decoder's doc comment: "...A 2A save gains the Flour sack if it has a finished cottage, and the Warehouse if it has 3 (milestones are checked after every read)."
+- [ ] **Step 4: Run.** Expected: pass.
+- [ ] **Step 5: Commit.** Message: `Core: save version 3; milestones after reading`.
