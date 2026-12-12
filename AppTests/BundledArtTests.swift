@@ -21,6 +21,17 @@ final class BundledArtTests: XCTestCase {
         assertPieces(of: .stone)
     }
 
+    func testRoofingPiecesAreBundled() {
+        assertPieces(of: .roofing)
+    }
+
+    func testBuildingsAndCoinAreBundled() {
+        for kind in BuildingKind.allCases {
+            XCTAssertNotNil(UIImage(named: ArtNames.building(kind)), "Missing image: \(ArtNames.building(kind))")
+        }
+        XCTAssertNotNil(UIImage(named: ArtNames.coin), "Missing image: \(ArtNames.coin)")
+    }
+
     func testGeneratorsAreBundled() {
         for chain in ChainID.allCases {
             let name = ArtNames.generator(Generator(chain: chain))

@@ -15,6 +15,13 @@ final class ArtNamesTests: XCTestCase {
         XCTAssertEqual(ArtNames.generator(Generator(chain: .stone)), "generator-stone")
     }
 
+    func testBuildingAndCoinNames() {
+        XCTAssertEqual(ArtNames.building(.cottage), "building-cottage")
+        XCTAssertEqual(ArtNames.coin, "coin")
+        XCTAssertEqual(ArtNames.item(Item(chain: .roofing, tier: 6)), "piece-roofing-6")
+        XCTAssertEqual(ArtNames.generator(Generator(chain: .roofing)), "generator-roofing")
+    }
+
     func testSceneName() {
         XCTAssertEqual(ArtNames.scene, "scene-lumberyard")
     }
