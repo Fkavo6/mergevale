@@ -8,7 +8,7 @@ Design spec: `docs/superpowers/specs/2026-12-10-mergevale-design.md`. Phase 1 pl
 
 Same setup as TileStride.
 
-- `Packages/MergevaleCore/` pure Swift package: catalog, board, generators, moves, the town (buildings, roads, earning, storage, coins) and saving, including loading phase 1 saves. No UI imports.
+- `Packages/MergevaleCore/` pure Swift package: catalog, board, generators, moves, the town (buildings, roads, earning, storage, coins), the oven and bread baskets, blueprints and their goals, the shop's rising prices, and saving (save version 3; phase 1 and 2A saves still load). No UI imports.
 - `App/` the SwiftUI app (iOS 17+, iPhone, portrait). `App/Resources/` holds the bundled fonts (SIL Open Font License texts beside them) and the asset catalog.
 - `Art/` the cartoon drawings as SVG (`pieces.svg` for Lumber, generators and the soft shading filter; `stone.svg` for Stone; `roofing.svg` for Roofing and the Clay pit; `bakery.svg` for Bakery, the Flour sack and the bread basket; `town.svg` for the cottage, the Warehouse and the coin). `tools/art/` renders them, the lumberyard and quarry scenes (`scene.mjs`) and the app icon (`icon.mjs`, drawn from the cottage) into the asset catalog.
 - `AppTests/` app tests (the game model, its town and bakery actions and notices, how storage groups pieces, art names, that every picture and font is bundled, text contrast), run on an iPhone simulator.
@@ -52,9 +52,20 @@ In Xcode, pick an iPhone simulator and press Run.
 ## The town (phase 2A)
 
 - The bar at the bottom switches between Board and Town.
-- Tap a top tier piece on the board, then Send to town in the panel above the board: it goes into storage (6 slots).
+- Tap a top tier piece on the board, then Send to town in the panel above the board: it goes into storage (6 slots, 16 with a Warehouse). Storage shows one slot per kind of piece, with a count.
 - On the Town screen, tap Build and choose the cottage, then tap where its top left corner goes. Tap a part in storage, then the blueprint, or drag the part onto it. The fourth part finishes the cottage with 20 coins waiting.
 - A cottage earns 10 coins an hour while it touches a road on a side, up to 30 waiting. Tap the bubble or the cottage to collect.
 - The Shop sells road tiles for 5 coins. Tap Road, then grass to lay road or a road to lift it.
+- A cottage or oven that touches no road wears a small "No road" sign and makes nothing until it does (the Warehouse needs no road).
 - Tap or long press a building, then a tile, to move it, or drag it. An empty blueprint can be removed.
 - A phase 1 save loads with its board unchanged and the Clay pit added near the other generators.
+
+## The bakery and blueprints (phase 2B)
+
+- Finishing the first cottage brings the Flour sack to the board. Merge up to the Bakery oven and send it to town.
+- Tap the oven in storage, then a grass tile (or drag it there). On a road it bakes a bread basket every 4 hours, up to 2. Tap it to send its baskets to the board.
+- Tap a bread basket on the board 4 times: each tap drops a tier 2 piece for the part the blueprint needs next (walls, then foundation, then roof), and the last piece lands where the basket was.
+- Build offers the Warehouse once it is owned: free after 3 finished cottages, or buy it from the Build menu for 120 coins. When its 7 parts are in, storage holds 16.
+- The Shop also sells tier 3 and 4 Lumber, Stone and Roofing pieces. Each buy raises that piece's price for the day; prices start over the next day.
+- The scene behind the board and the town shows the quarry while the blueprint needs a foundation or a roof, and the lumberyard otherwise.
+- A 2A save loads unchanged, plus the Flour sack if a cottage is already finished.

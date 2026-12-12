@@ -69,7 +69,7 @@ From Apple's App Store Connect help, read 2026-12-12 (pages "Provide test inform
 
 - Merge up to a top tier piece and send it to the town.
 - Build a cottage, fill it, collect its coins, buy and lay road.
-- Close the app and come back later: coins have waited in the bubble (10 an hour, up to 30). The Phase 2 check ("place 5 pieces and come back to collect without being told to") is run at the end of 2B, not on this build.
+- Close the app and come back later: coins have waited in the bubble (10 an hour, up to 30). The Phase 2 check ("place 5 pieces and come back to collect without being told to") is run with testers on the 0.2.0 build (phase 2B).
 
 On the 0.2.0 build (phase 2B), also try:
 
