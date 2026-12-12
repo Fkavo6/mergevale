@@ -89,7 +89,8 @@ final class GameModelTownTests: XCTestCase {
         let model = try makeModel(GameState(board: board, pendingGenerators: [.roofing]))
         model.drop(from: Coord(0, 0), to: Coord(1, 0))
         XCTAssertEqual(model.state.board[Coord(0, 0)], .generator(Generator(chain: .roofing)))
-        XCTAssertEqual(model.notice?.text, "The Clay pit has arrived.")
+        XCTAssertEqual(model.notice?.text, "New piece: Stone! The Clay pit has arrived.")
+        XCTAssertEqual(model.notice?.kind, .newPiece)
     }
 
     // MARK: The whole loop
@@ -367,7 +368,9 @@ final class GameModelTownTests: XCTestCase {
     func testTappingThePickedBuildingAgainDropsThePick() throws {
         let (model, id) = try modelWithFinishedCottage()
         model.pickBuilding(id)
+        let noticeBefore = model.notice?.id
         model.tapTownTile(Coord(2, 9))
+        XCTAssertEqual(model.notice?.id, noticeBefore, "dropping the pick is not a refused move")
         XCTAssertEqual(model.townMode, .idle)
         XCTAssertEqual(model.state.town.building(id: id)?.origin, Coord(1, 8))
         XCTAssertEqual(model.state.coins, 0)
@@ -410,5 +413,13 @@ final class GameModelTownTests: XCTestCase {
         )
         // The button is short so the menu never cuts it off; the full offer is the menu's message.
         XCTAssertEqual(Catalog.building(.cottage).offerTitle, "Cottage, 2 by 2")
+    }
+
+    func testPickingAPartWhilePlacingSaysToPlaceFirst() throws {
+        let model = try makeModel(newGame(storage: [roof]))
+        model.startPlacing(.cottage)
+        model.tapStorage(0)
+        XCTAssertEqual(model.notice?.text, "Tap where the cottage goes first.")
+        XCTAssertEqual(model.townMode, .placing(.cottage))
     }
 }

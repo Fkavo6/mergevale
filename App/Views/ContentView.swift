@@ -1,3 +1,4 @@
+import MergevaleCore
 import SwiftUI
 
 struct ContentView: View {
@@ -57,6 +58,10 @@ struct ContentView: View {
         }
     }
 
+    private static let longestTopTierName = ChainID.allCases
+        .map { Catalog.chain($0).tierNames.last ?? "" }
+        .max { $0.count < $1.count } ?? ""
+
     private static let restHint = "Tap the Tool shed, Clay pit or Quarry cart for pieces. Drag two matching pieces together to merge them."
     private static let pickedHint = "Tap another cell to move, merge or swap."
 
@@ -66,7 +71,8 @@ struct ContentView: View {
     private var sendRow: some View {
         let item = model.selectedTopTierItem
         return HStack(spacing: 12) {
-            hintText(item.map { "\($0.name) is ready for the town." } ?? "", showing: true)
+            // Hidden, it still lays out the longest top tier name, so the panel never grows when it shows.
+            hintText("\(item?.name ?? Self.longestTopTierName) is ready for the town.", showing: true)
             Button {
                 model.sendSelectedToTown()
             } label: {

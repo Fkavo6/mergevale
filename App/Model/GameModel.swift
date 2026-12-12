@@ -184,7 +184,11 @@ final class GameModel {
     func tapStorage(_ index: Int) {
         guard state.storage.indices.contains(index) else { return }
         guard state.town.blueprint != nil else {
-            show(.notAllowed, "Place a blueprint first. Tap Build.")
+            if case .placing(let kind) = townMode {
+                show(.notAllowed, "Tap where the \(Catalog.building(kind).name.lowercased()) goes first.")
+            } else {
+                show(.notAllowed, "Place a blueprint first. Tap Build.")
+            }
             return
         }
         townMode = townMode == .part(index: index) ? .idle : .part(index: index)
@@ -323,10 +327,10 @@ final class GameModel {
             let arrived = landWaitingGenerators()
             if item.isTopTier {
                 show(.readyForTown, joined("\(item.name) is ready for the town.", arrived))
+            } else if isNew {
+                show(.newPiece, joined("New piece: \(item.name)!", arrived))
             } else if let arrived {
                 show(.townNews, arrived)
-            } else if isNew {
-                show(.newPiece, "New piece: \(item.name)!")
             }
         case .nothing, .moved, .swapped:
             break
