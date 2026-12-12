@@ -22,12 +22,12 @@ struct TownToolRow: View {
         .background { FrostedPanel(cornerRadius: 14, shadowRadius: 6, shadowY: 3) }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .confirmationDialog("Build", isPresented: $choosingBuilding, titleVisibility: .visible) {
-            ForEach(BuildingKind.allCases, id: \.self) { kind in
+            ForEach(Catalog.blueprintKinds, id: \.self) { kind in
                 Button(Catalog.building(kind).offerTitle) { model.startPlacing(kind) }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(BuildingKind.allCases.map { Catalog.building($0).offerText }.joined(separator: "\n"))
+            Text(Catalog.blueprintKinds.map { Catalog.building($0).offerText }.joined(separator: "\n"))
         }
     }
 

@@ -12,8 +12,12 @@ enum ArtNames {
         "generator-\(generator.chain.rawValue)"
     }
 
+    /// A building's picture. The oven on the town is the same drawing as the Bakery oven piece.
     static func building(_ kind: BuildingKind) -> String {
-        "building-\(kind.rawValue)"
+        switch kind {
+        case .oven: return item(Item(chain: .bakery, tier: 6))
+        default: return "building-\(kind.rawValue)"
+        }
     }
 
     static let coin = "coin"

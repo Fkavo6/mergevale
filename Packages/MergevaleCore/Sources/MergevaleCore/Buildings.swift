@@ -1,6 +1,7 @@
-/// A building the town can hold. Phase 2A has one.
+/// A building the town can hold. Phase 2B adds the oven and, later in 2B, the Warehouse.
 public enum BuildingKind: String, Codable, CaseIterable, Sendable {
     case cottage
+    case oven
 }
 
 /// How many of one town piece a blueprint needs.
@@ -89,6 +90,24 @@ extension Catalog {
                 ],
                 output: .coins(perHour: 10, cap: 30, starting: 20)
             )
+        case .oven:
+            return BuildingSpec(
+                kind: .oven,
+                name: "Bakery oven",
+                width: 1,
+                height: 1,
+                parts: [PartNeed(item: Item(chain: .bakery, tier: 6), count: 1)],
+                output: .breadBaskets(secondsEach: 4 * 3600, cap: 2, starting: 1)
+            )
         }
+    }
+
+    /// The blueprints the Build menu can offer, in menu order. The oven is never a blueprint: its piece goes straight
+    /// onto the town.
+    public static let blueprintKinds: [BuildingKind] = [.cottage]
+
+    /// The building a producer piece becomes when it is put on the town, nil for a building part.
+    public static func producerBuilding(for item: Item) -> BuildingKind? {
+        item == Item(chain: .bakery, tier: 6) ? .oven : nil
     }
 }
