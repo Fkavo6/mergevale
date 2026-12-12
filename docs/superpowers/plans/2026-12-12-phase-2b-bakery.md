@@ -1753,12 +1753,12 @@ enum StorageGroups {
         switch kind {
         case .cottage: return BuildingPicture(width: 128, height: 144, frontEdge: 134)
         case .warehouse: return BuildingPicture(width: 192, height: 144, frontEdge: 134)
-        case .oven: return BuildingPicture(width: 64, height: 64, frontEdge: 60)
+        case .oven: return BuildingPicture(width: 64, height: 64, frontEdge: 57)
         }
     }
 ```
 
-  (Check the oven drawing from A1: set `frontEdge` to the y where its base meets the ground in its 64 by 64 box. `import CoreGraphics` if needed.) Test: the cottage values are unchanged and the Warehouse is 192 wide.
+  (The A1 oven's stone base ends at y 57 of its 64 by 64 box; its firewood and ground shadow reach a little lower, which is fine. `import CoreGraphics` if needed.) Test: the cottage values are unchanged and the Warehouse is 192 wide.
 - `TownGridView.building(_:side:)` draws a finished building with its picture: width `w`, height `w * height / width`, offset `y: w * (height - frontEdge) / width` in place of the cottage-only numbers, and the comment says so.
 - The bubble: for an oven, the coin image becomes `ArtNames.basket` and the number is the baskets waiting; for the Warehouse there is never a bubble (its amount is always 0). Rename the helper `bubble(_ amount: Int, icon: String)`.
 - The "No road" badge on a building 1 tile wide is the signpost alone in a 22 point dark circle, centered on its front edge; 2 tiles or wider keeps the 2A capsule.
