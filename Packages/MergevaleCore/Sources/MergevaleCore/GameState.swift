@@ -29,8 +29,9 @@ public struct GeneratorLanding: Equatable, Sendable {
 
 /// Everything the game saves (spec section 5).
 public struct GameState: Hashable, Codable, Sendable {
-    /// The save format: 1 was phase 1 (written without this key), 2 is phase 2A (the town).
-    public static let currentVersion = 2
+    /// The save format: 1 was phase 1 (written without this key), 2 was phase 2A (the town), 3 is phase 2B (bakery,
+    /// blueprints, shop).
+    public static let currentVersion = 3
 
     public private(set) var version: Int
     public var board: Board
@@ -73,7 +74,9 @@ public struct GameState: Hashable, Codable, Sendable {
     }
 
     /// Reads saves from every phase (spec section 5). A phase 1 save has no version, town, storage or coins. It loads
-    /// with its board and discovered pieces unchanged, a new town, and the Clay pit added to the board.
+    /// with its board and discovered pieces unchanged, a new town, and the Clay pit added to the board. A 2A save gains
+    /// the Flour sack if it has a finished cottage, and the Warehouse if it has 3 (milestones are checked after every
+    /// read).
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let savedVersion = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
@@ -90,6 +93,7 @@ public struct GameState: Hashable, Codable, Sendable {
             pendingGenerators.append(.roofing)
             landPendingGenerators()
         }
+        reachMilestones()
     }
 
     public func encode(to encoder: Encoder) throws {

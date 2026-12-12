@@ -8,6 +8,7 @@ final class SaveUpgradeTests: XCTestCase {
     private let pebble = #"{"item":{"_0":{"chain":"stone","tier":1}}}"#
     private let shed = #"{"generator":{"_0":{"chain":"lumber"}}}"#
     private let cart = #"{"generator":{"_0":{"chain":"stone"}}}"#
+    private let pit = #"{"generator":{"_0":{"chain":"roofing"}}}"#
 
     /// A phase 1 save: no version, town, storage or coins. `cells` maps a cell index (y * 7 + x) to its JSON.
     private func phase1Save(_ cells: [Int: String]) -> Data {
@@ -30,7 +31,7 @@ final class SaveUpgradeTests: XCTestCase {
         XCTAssertTrue(game.storage.isEmpty)
         XCTAssertEqual(game.coins, 0)
         XCTAssertTrue(game.pendingGenerators.isEmpty)
-        XCTAssertEqual(game.version, 2)
+        XCTAssertEqual(game.version, 3)
     }
 
     func testClayPitTakesTheNearestEmptyCellWhenItsSpotIsTaken() throws {
@@ -78,6 +79,7 @@ final class SaveUpgradeTests: XCTestCase {
         for _ in 0..<4 {
             _ = game.addPart(fromStorage: 0, now: finishedAt)
         }
+        game.reachMilestones()  // the app does this when a building is finished; reading a save does it too
         XCTAssertEqual(game.town.buildings.first?.isFinished, true)
         XCTAssertEqual(game.town.buildings.first?.earningSince, finishedAt)
         let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(game))
@@ -107,5 +109,63 @@ final class SaveUpgradeTests: XCTestCase {
         let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(game))
         XCTAssertNil(decoded.board[GameState.clayPitStart], "a version 2 save gets no second Clay pit")
         XCTAssertTrue(decoded.pendingGenerators.isEmpty)
+    }
+
+    /// A phase 2A save written by hand: version 2, with no `ownedBlueprints` or `shop` key. `cells` maps a cell index
+    /// (y * 7 + x) to its JSON. With a cottage it holds a finished cottage (id 1, bubble 12) and a blueprint (id 2)
+    /// with one Timber wall; without, the town has no buildings.
+    private func phase2ASave(withCottage: Bool = true) -> Data {
+        let onBoard = [30: twig, 58: shed, 59: pit, 60: cart]
+        let cells = (0..<63).map { onBoard[$0] ?? "null" }.joined(separator: ",")
+        let wallPart = #"{"chain":"lumber","tier":6}"#
+        let foundationPart = #"{"chain":"stone","tier":6}"#
+        let roofPart = #"{"chain":"roofing","tier":6}"#
+        let cottage = #"{"id":1,"kind":"cottage","origin":{"x":1,"y":6},"parts":[\#(wallPart),\#(wallPart),\#(foundationPart),\#(roofPart)],"isFinished":true,"bubble":12,"earningSince":750000000}"#
+        let blueprint = #"{"id":2,"kind":"cottage","origin":{"x":4,"y":6},"parts":[\#(wallPart)],"isFinished":false,"bubble":0}"#
+        let buildings = withCottage ? "\(cottage),\(blueprint)" : ""
+        let nextID = withCottage ? 3 : 1
+        let roads = #"[{"x":3,"y":7},{"x":3,"y":8},{"x":3,"y":9}]"#
+        let town = #"{"roads":\#(roads),"roadStock":2,"buildings":[\#(buildings)],"nextBuildingID":\#(nextID)}"#
+        let discovered = #"[{"chain":"lumber","tier":1},{"chain":"lumber","tier":6},{"chain":"stone","tier":6},{"chain":"roofing","tier":6}]"#
+        let json = #"{"version":2,"board":{"cells":[\#(cells)]},"discovered":\#(discovered),"town":\#(town),"storage":[\#(roofPart)],"coins":35,"pendingGenerators":[]}"#
+        return Data(json.utf8)
+    }
+
+    func testA2ASaveLoadsUnchangedPlusTheFlourSack() throws {
+        let game = try JSONDecoder().decode(GameState.self, from: phase2ASave())
+        XCTAssertEqual(game.version, 3)
+        XCTAssertEqual(game.coins, 35)
+        XCTAssertEqual(game.storage, [Item(chain: .roofing, tier: 6)])
+        XCTAssertEqual(game.town.roads, [Coord(3, 7), Coord(3, 8), Coord(3, 9)])
+        XCTAssertEqual(game.town.roadStock, 2)
+        XCTAssertEqual(game.town.buildings.map(\.id), [1, 2])
+        XCTAssertEqual(game.town.building(id: 1)?.bubble, 12)
+        XCTAssertEqual(game.town.building(id: 2)?.parts, [Item(chain: .lumber, tier: 6)])
+        XCTAssertEqual(game.town.nextBuildingID, 3)
+        XCTAssertEqual(game.board[Coord(2, 4)], .item(Item(chain: .lumber, tier: 1)))
+        XCTAssertEqual(game.board[Coord(2, 7)], .generator(Generator(chain: .bakery)), "the Flour sack, nearest (3,8)")
+        XCTAssertEqual(game.board.emptyCount, 63 - 5)
+        XCTAssertTrue(game.ownedBlueprints.isEmpty)
+        XCTAssertEqual(game.shop, ShopLedger())
+    }
+
+    func testA2ASaveWithNoCottageGainsNothing() throws {
+        let game = try JSONDecoder().decode(GameState.self, from: phase2ASave(withCottage: false))
+        XCTAssertFalse(game.hasGenerator(.bakery))
+        XCTAssertEqual(game.board.emptyCount, 63 - 4)
+    }
+
+    func testASaveWithThreeFinishedCottagesGainsTheWarehouseWhenRead() throws {
+        var game = GameState.newGame()
+        for (i, origin) in [Coord(1, 6), Coord(4, 6), Coord(1, 8)].enumerated() {
+            var cottage = Building(id: i + 1, kind: .cottage, origin: origin)
+            cottage.isFinished = true
+            game.town.buildings.append(cottage)
+        }
+        game.town.nextBuildingID = 4
+        XCTAssertTrue(game.ownedBlueprints.isEmpty, "nothing hands it out before the save is read")
+        let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(game))
+        XCTAssertEqual(decoded.ownedBlueprints, [.warehouse])
+        XCTAssertTrue(decoded.hasGenerator(.bakery))
     }
 }
