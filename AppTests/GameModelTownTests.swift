@@ -221,6 +221,26 @@ final class GameModelTownTests: XCTestCase {
         return (model, try XCTUnwrap(model.state.town.buildings.first?.id))
     }
 
+    // MARK: No road
+
+    func testAFinishedCottageNeedsARoadOnlyWhileItTouchesNone() throws {
+        let (model, id) = try modelWithFinishedCottage()
+        XCTAssertFalse(model.needsRoad(id), "at (1, 8) it touches the starting road")
+        model.dragBuilding(id, to: Coord(5, 0))
+        XCTAssertEqual(model.state.town.building(id: id)?.origin, Coord(5, 0))
+        XCTAssertTrue(model.needsRoad(id), "the town shows the No road badge")
+        model.dragBuilding(id, to: Coord(4, 6))
+        XCTAssertFalse(model.needsRoad(id))
+    }
+
+    func testABlueprintNeverNeedsARoad() throws {
+        let model = try makeModel(newGame())
+        model.startPlacing(.cottage)
+        model.tapTownTile(Coord(5, 0))
+        let id = try XCTUnwrap(model.state.town.blueprint?.id)
+        XCTAssertFalse(model.needsRoad(id), "it earns nothing yet, so no badge")
+    }
+
     // MARK: One notice when a Clay pit lands with a send
 
     func testSendingWhileAClayPitWaitsShowsOneNoticeWithBothTexts() throws {

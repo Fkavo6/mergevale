@@ -162,9 +162,11 @@ final class GameModel {
     }
 
     /// True when building `id` touches a road, so it is earning.
-    func isEarning(_ id: Int) -> Bool {
-        guard let b = state.town.building(id: id) else { return false }
-        return b.isFinished && state.town.touchesRoad(b)
+    /// A finished building that touches no road earns nothing, so the town shows a "No road" badge on it. A blueprint
+    /// earns nothing yet either, but it gets no badge.
+    func needsRoad(_ id: Int) -> Bool {
+        guard let b = state.town.building(id: id), b.isFinished else { return false }
+        return !state.town.touchesRoad(b)
     }
 
     func startPlacing(_ kind: BuildingKind) {

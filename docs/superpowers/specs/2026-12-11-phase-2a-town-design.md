@@ -72,6 +72,7 @@ With the starting road, up to four cottages can touch a road before the player b
 - A new town has the starting road from section 3, no buildings, and an empty storage.
 - Tile side = the smaller of (width / 8) and (height / 10), rounded down, and never under 44 points (Apple's smallest comfortable tap target). Computed for today's layout: 46 points on the iPhone 17 (402 by 874 points) and 44 on the iPhone 17e (390 by 844). The build measures both in the simulator.
 - Text in the Town header, tool row and storage row grows up to the xxxLarge text size and no further, like the title today, so tiles stay at 44 points or more. The build checks the 17e at the largest text size.
+- The hint panel above the board grows one size further, up to the first accessibility text size (AX1), and stops there, so the board keeps its full width at every text size.
 - The grid does not scroll or zoom in 2A.
 
 ### 4.5 Cottage blueprint
@@ -98,6 +99,7 @@ With the starting road, up to four cottages can touch a road before the player b
 - Coins are whole numbers. Time already spent toward the next coin is kept while the building stays on a road. If it loses its road, that part coin (under 6 minutes) is dropped.
 - Time spent at the cap earns nothing. When a full bubble is collected, earning starts again from that moment.
 - A cottage that does not touch a road earns nothing, and its bubble keeps what it holds. Moving a cottage keeps its bubble; earning follows the new spot.
+- A finished cottage that touches no road shows a dark "No road" badge with a signpost on its front edge, and VoiceOver reads "no road, not earning". The badge takes no taps. A blueprint gets no badge.
 - The bubble shows over the cottage once it holds 1 coin or more. Tapping the bubble or the cottage collects it: the coins go to the total and the bubble empties. A "+24" style number rises from the bubble, except under Reduce Motion.
 - Before any change to roads or buildings, the town settles: each cottage adds what it earned up to now, under the rules it had until that moment. So laying or lifting a road never pays for time before the change.
 - Time: core functions take `now` as an argument, the way `tap` takes a `SeededRNG`, and `MergevaleCore` never reads the clock itself. The app passes the phone's clock. Until Phase 4 moves to server time, setting the phone clock forward does pay out. Setting it back earns nothing, never takes coins away, and keeps the saved time, so nothing is paid twice when the clock is put right.

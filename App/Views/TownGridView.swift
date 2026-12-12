@@ -95,6 +95,14 @@ struct TownGridView: View {
             }
         }
         .frame(width: w, height: h, alignment: .bottom)
+        .overlay(alignment: .bottom) {
+            if model.needsRoad(b.id) {
+                // On the foundation's front edge, clear of the bubble above. Taps go through to the building.
+                noRoadBadge
+                    .offset(y: -side * 0.08)
+                    .allowsHitTesting(false)
+            }
+        }
         .overlay(alignment: .top) {
             if waiting > 0 {
                 bubble(waiting)
@@ -125,6 +133,20 @@ struct TownGridView: View {
                 }
         )
         .accessibilityHidden(true)
+    }
+
+    /// A word and a signpost, not color alone, so it reads in any color vision. Dark like the problem banner.
+    private var noRoadBadge: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "signpost.right.fill")
+                .font(.system(size: 10, weight: .bold))
+            Text("No road")
+                .font(Typeface.fixed(Typeface.bold, size: 12))
+        }
+        .foregroundStyle(.white)
+        .padding(.vertical, 3)
+        .padding(.horizontal, 7)
+        .background(Capsule().fill(Palette.problem).shadow(color: .black.opacity(0.22), radius: 2, y: 1))
     }
 
     private func bubble(_ coins: Int) -> some View {
@@ -178,7 +200,7 @@ struct TownGridView: View {
             return "\(b.spec.name) blueprint, \(b.parts.count) of \(b.spec.partCount) parts, \(place)"
         }
         let coins = model.coinsWaiting(in: b.id)
-        let road = model.isEarning(b.id) ? "" : ", not touching a road"
+        let road = model.needsRoad(b.id) ? ", no road, not earning" : ""
         return "\(b.spec.name), \(coins) coins to collect\(road), \(place)"
     }
 }
