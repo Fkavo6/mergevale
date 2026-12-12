@@ -289,14 +289,27 @@ final class GameModel {
         }
     }
 
-    /// Collects building `id`. False when nothing was waiting.
+    /// Collects building `id`: coins into the total, bread baskets onto the board. False when nothing was waiting;
+    /// true whenever the tap was used, so `tapTownTile` does not pick the building for moving.
     @discardableResult
     func collect(_ id: Int) -> Bool {
-        guard case .collected(let amount) = state.collect(from: id, now: clock()) else { return false }
-        flashCount += 1
-        collectFlash = CollectFlash(id: flashCount, buildingID: id, amount: amount)
-        save()
-        return true
+        switch state.collect(from: id, now: clock()) {
+        case .collected(let amount):
+            flashCount += 1
+            collectFlash = CollectFlash(id: flashCount, buildingID: id, amount: amount)
+            save()
+            return true
+        case .baskets(let placed, let left):
+            let sent = placed.count == 1 ? "Bread basket went to the board." : "\(placed.count) bread baskets went to the board."
+            show(.townNews, left > 0 ? "\(sent) The board is full." : sent)
+            save()
+            return true
+        case .boardFull:
+            show(.boardFull, "The board is full. Make room for the bread basket.")
+            return true
+        case .nothingToCollect, .noSuchBuilding:
+            return false
+        }
     }
 
     private func putPart(_ index: Int) {

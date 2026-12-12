@@ -76,6 +76,10 @@ public enum CollectResult: Equatable, Sendable {
     case noSuchBuilding
     case nothingToCollect
     case collected(Int)
+    /// Bread baskets went to the board, into `placed`; `left` stayed in the oven because the board filled up.
+    case baskets(placed: [Coord], left: Int)
+    /// Baskets are waiting but the board has no empty cell. Nothing moved.
+    case boardFull
 }
 
 extension GameState {
@@ -197,14 +201,29 @@ extension GameState {
         return .bought
     }
 
-    /// Moves the coins waiting in finished building `id` into the total.
+    /// Hands over what finished building `id` holds: coins go to the total; bread baskets go to the board, one per
+    /// empty cell nearest the middle, and any that find no cell stay in the oven.
     public mutating func collect(from id: Int, now: Date) -> CollectResult {
         guard let i = town.index(of: id), town.buildings[i].isFinished else { return .noSuchBuilding }
         settleTown(now: now)
         let amount = town.buildings[i].bubble
         guard amount > 0 else { return .nothingToCollect }
-        coins += amount
-        town.buildings[i].bubble = 0
-        return .collected(amount)
+        switch town.buildings[i].spec.output {
+        case .coins:
+            coins += amount
+            town.buildings[i].bubble = 0
+            return .collected(amount)
+        case .breadBaskets:
+            var placed: [Coord] = []
+            while placed.count < amount, let spot = board.nearestEmpty(to: Economy.boardMiddle) {
+                board[spot] = .basket(Basket())
+                placed.append(spot)
+            }
+            guard !placed.isEmpty else { return .boardFull }
+            town.buildings[i].bubble = amount - placed.count
+            return .baskets(placed: placed, left: amount - placed.count)
+        case .nothing:
+            return .nothingToCollect
+        }
     }
 }

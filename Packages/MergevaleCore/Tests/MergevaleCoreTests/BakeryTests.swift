@@ -243,4 +243,36 @@ final class BakeryTests: XCTestCase {
         guard case .spawned(_, let item) = g.tap(Coord(0, 0), rng: &rng) else { return XCTFail() }
         XCTAssertTrue(g.discovered.contains(item))
     }
+
+    // MARK: Collecting baskets
+
+    func testCollectingAnOvenPutsItsBasketsNearTheMiddle() {
+        let (fresh, id) = gameWithOven()
+        var g = fresh
+        let result = g.collect(from: id, now: at(4 * 3600))
+        XCTAssertEqual(result, .baskets(placed: [Coord(3, 4), Coord(2, 3)], left: 0))
+        XCTAssertEqual(g.board[Coord(3, 4)], .basket(Basket()))
+        XCTAssertEqual(g.town.building(id: id)?.bubble, 0)
+        XCTAssertEqual(g.coins, 0, "baskets are not coins")
+        XCTAssertEqual(g.amountWaiting(in: id, now: at(8 * 3600)), 1, "it was full, so baking restarted at the collect")
+    }
+
+    func testBasketsThatFindNoCellStayInTheOven() {
+        let (fresh, id) = gameWithOven()
+        var g = fresh
+        for c in Board.allCoords where g.board[c] == nil { g.board[c] = .item(Item(chain: .stone, tier: 1)) }
+        g.board[Coord(0, 0)] = nil
+        XCTAssertEqual(g.collect(from: id, now: at(4 * 3600)), .baskets(placed: [Coord(0, 0)], left: 1))
+        XCTAssertEqual(g.town.building(id: id)?.bubble, 1)
+    }
+
+    func testAFullBoardTakesNoBaskets() {
+        let (fresh, id) = gameWithOven()
+        var g = fresh
+        for c in Board.allCoords where g.board[c] == nil { g.board[c] = .item(Item(chain: .stone, tier: 1)) }
+        let before = g
+        XCTAssertEqual(g.collect(from: id, now: start), .boardFull)
+        XCTAssertEqual(g.board, before.board)
+        XCTAssertEqual(g.town.building(id: id)?.bubble, 1)
+    }
 }
