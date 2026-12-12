@@ -160,4 +160,22 @@ final class BakeryTests: XCTestCase {
         guard case .placed(let id) = g.placeProducer(fromStorage: 0, at: Coord(0, 0), now: start) else { return XCTFail() }
         XCTAssertEqual(g.amountWaiting(in: id, now: at(9 * 3600)), 1, "only its starting basket")
     }
+
+    // MARK: Next part
+
+    func testTheNextPartFollowsWallsThenFoundationThenRoof() {
+        var g = GameState.newGame()
+        XCTAssertNil(g.nextNeededPart, "no blueprint")
+        g.storage = [wall, roof, wall, foundation]
+        _ = g.placeBlueprint(.cottage, at: Coord(1, 6))
+        XCTAssertEqual(g.nextNeededPart, wall, "storage is not counted")
+        _ = g.addPart(fromStorage: 0, now: start)          // wall
+        XCTAssertEqual(g.nextNeededPart, wall)
+        _ = g.addPart(fromStorage: 0, now: start)          // roof
+        XCTAssertEqual(g.nextNeededPart, wall, "the roof is in, but a wall is still missing")
+        _ = g.addPart(fromStorage: 0, now: start)          // wall
+        XCTAssertEqual(g.nextNeededPart, foundation)
+        _ = g.addPart(fromStorage: 0, now: start)          // foundation: finished
+        XCTAssertNil(g.nextNeededPart)
+    }
 }

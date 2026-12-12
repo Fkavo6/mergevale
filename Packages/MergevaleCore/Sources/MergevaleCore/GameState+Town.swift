@@ -132,6 +132,11 @@ extension GameState {
         return .finished(id: blueprint.id)
     }
 
+    /// The part the open blueprint needs next (spec 2B section 4.6). Nil with no blueprint. Storage is not counted.
+    public var nextNeededPart: Item? {
+        town.blueprint?.nextMissingPart
+    }
+
     /// Adds what every finished building earned up to `now`, under the roads it had until now. Every action that
     /// changes roads or buildings calls this first, so a change never pays for the time before it.
     public mutating func settleTown(now: Date) {

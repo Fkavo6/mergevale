@@ -45,6 +45,13 @@ public struct Building: Hashable, Codable, Sendable, Identifiable {
     public func stillNeeds(_ item: Item) -> Int {
         spec.needed(item) - parts.filter { $0 == item }.count
     }
+
+    /// The first part, in the blueprint's own order (walls, foundation, roof), that it is still missing. Nil once it
+    /// is finished.
+    public var nextMissingPart: Item? {
+        guard !isFinished else { return nil }
+        return spec.parts.first { stillNeeds($0.item) > 0 }?.item
+    }
 }
 
 /// The town grid (spec section 4.4): 8 by 10 tiles, each empty, a road, or under a building.
