@@ -80,10 +80,11 @@ final class GameStateTownTests: XCTestCase {
         return g
     }
 
-    /// A finished cottage at (1,8), touching the starting road at (3,8) on its right side, earning since `start`.
-    func gameWithFinishedCottage() -> (GameState, Int) {
+    /// A finished cottage at `origin` (by default (1,8), touching the starting road at (3,8) on its right side),
+    /// earning since `start`.
+    func gameWithFinishedCottage(at origin: Coord = Coord(1, 8)) -> (GameState, Int) {
         var g = game(storage: [wall, wall, foundation, roof])
-        guard case .placed(let id) = g.placeBlueprint(.cottage, at: Coord(1, 8)) else {
+        guard case .placed(let id) = g.placeBlueprint(.cottage, at: origin) else {
             XCTFail("could not place")
             return (g, 0)
         }
@@ -256,5 +257,33 @@ final class GameStateTownTests: XCTestCase {
         }
         XCTAssertEqual(g.coins, 0)
         XCTAssertEqual(g.town.roadStock, 4)
+    }
+
+    // MARK: Road and time
+
+    func testLayingRoadSettlesFirstSoTheTimeBeforeIsNotPaid() {
+        var (g, id) = gameWithFinishedCottage(at: Coord(5, 0))
+        _ = g.collect(from: id, now: start)
+        g.town.roadStock = 1
+        XCTAssertEqual(g.layRoad(at: Coord(5, 2), now: at(7200)), .laid, "touches the cottage from below")
+        XCTAssertEqual(g.coinsWaiting(in: id, now: at(7200 + 3600)), 10, "only the hour after the road, not the 3 hours")
+    }
+
+    func testMovingOntoARoadPaysNothingForTheTimeBefore() {
+        var (g, id) = gameWithFinishedCottage(at: Coord(5, 0))
+        _ = g.collect(from: id, now: start)
+        XCTAssertEqual(g.moveBuilding(id, to: Coord(1, 8), now: at(7200)), .moved)
+        XCTAssertEqual(g.coinsWaiting(in: id, now: at(7200 + 3600)), 10, "only the hour after the move, not the 3 hours")
+    }
+
+    func testPartCoinTimeIsKeptOnTheRoadAndDroppedWhenTheRoadIsLost() {
+        var (g, id) = gameWithFinishedCottage()
+        _ = g.collect(from: id, now: start)
+        XCTAssertEqual(g.liftRoad(at: Coord(3, 9), now: at(300)), .lifted)
+        XCTAssertEqual(g.liftRoad(at: Coord(3, 8), now: at(300)), .lifted, "the 300 seconds so far are not a whole coin yet")
+        XCTAssertEqual(g.town.roadStock, 2)
+        XCTAssertEqual(g.layRoad(at: Coord(3, 8), now: at(1000)), .laid)
+        XCTAssertEqual(g.coinsWaiting(in: id, now: at(1060)), 0, "the 300 part seconds were dropped, so only 60 count")
+        XCTAssertEqual(g.coinsWaiting(in: id, now: at(1360)), 1, "360 seconds after the road came back")
     }
 }

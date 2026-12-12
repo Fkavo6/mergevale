@@ -66,6 +66,41 @@ final class SaveUpgradeTests: XCTestCase {
         XCTAssertEqual(decoded.board[GameState.clayPitStart], .generator(Generator(chain: .roofing)))
     }
 
+    func testAFinishedCottageWithAFractionalStartTimeRoundTrips() throws {
+        let start = Date(timeIntervalSince1970: 2_000_000)
+        let wallItem = Item(chain: .lumber, tier: 6)
+        let foundation = Item(chain: .stone, tier: 6)
+        let roof = Item(chain: .roofing, tier: 6)
+        var game = GameState.newGame()
+        game.storage = [wallItem, wallItem, foundation, roof]
+        _ = game.placeBlueprint(.cottage, at: Coord(1, 8))
+        let finishedAt = start.addingTimeInterval(0.25)
+        for _ in 0..<4 {
+            _ = game.addPart(fromStorage: 0, now: finishedAt)
+        }
+        XCTAssertEqual(game.town.buildings.first?.isFinished, true)
+        XCTAssertEqual(game.town.buildings.first?.earningSince, finishedAt)
+        let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(game))
+        XCTAssertEqual(decoded, game)
+        XCTAssertEqual(decoded.town.buildings.first?.earningSince, finishedAt)
+    }
+
+    func testAWaitingGeneratorLandsAfterASendToTown() {
+        let wallItem = Item(chain: .lumber, tier: 6)
+        let wallCell = Coord(5, 3)
+        var board = Board()
+        for c in Board.allCoords {
+            board[c] = .item(Item(chain: .stone, tier: 1))
+        }
+        board[wallCell] = .item(wallItem)
+        var game = GameState(board: board, pendingGenerators: [.roofing])
+        XCTAssertEqual(game.landPendingGenerators(), [], "the board is full, so it waits")
+        XCTAssertEqual(game.sendToTown(from: wallCell), .sent(wallItem))
+        XCTAssertEqual(game.landPendingGenerators(), [GeneratorLanding(chain: .roofing, at: wallCell)])
+        XCTAssertEqual(game.board[wallCell], .generator(Generator(chain: .roofing)))
+        XCTAssertTrue(game.pendingGenerators.isEmpty)
+    }
+
     func testAPhase2SaveIsNotUpgradedAgain() throws {
         var game = GameState.newGame()
         game.board[GameState.clayPitStart] = nil
