@@ -12,4 +12,12 @@ public enum Economy {
     public static let boardMiddle = Coord(3, 4)
     /// Pieces in a new bread basket.
     public static let basketPieces = 4
+    /// What the shop asks for a tier 3 piece (Board stack, Brick, Tile stack) on the first buy of a day.
+    public static let shopTier3StartPrice = 15
+    /// What the shop asks for a tier 4 piece (Beam, Brick stack, Gutter) on the first buy of a day.
+    public static let shopTier4StartPrice = 30
+    /// Coins that buy the Warehouse blueprint before its goal is reached.
+    public static let warehouseBlueprintPrice = 120
+    /// Finished cottages that make the Warehouse blueprint free.
+    public static let warehouseCottageGoal = 3
 }

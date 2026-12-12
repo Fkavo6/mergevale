@@ -65,6 +65,12 @@ final class BlueprintTests: XCTestCase {
         XCTAssertFalse(Catalog.isOnePerTown(.cottage))
     }
 
+    func testTheWarehouseGoalAndPriceComeFromEconomy() {
+        XCTAssertEqual(Economy.warehouseCottageGoal, 3)
+        XCTAssertEqual(Economy.warehouseBlueprintPrice, 120)
+        XCTAssertEqual(Catalog.unlock(.warehouse), BlueprintUnlock(cottagesNeeded: Economy.warehouseCottageGoal, price: Economy.warehouseBlueprintPrice))
+    }
+
     func testBlueprintStatus() {
         var g = GameState.newGame()
         XCTAssertEqual(g.blueprintStatus(.cottage), .ready)
@@ -87,6 +93,14 @@ final class BlueprintTests: XCTestCase {
         XCTAssertEqual(g.buyBlueprint(.warehouse), .alreadyOwned)
         XCTAssertEqual(g.buyBlueprint(.cottage), .alreadyOwned)
         XCTAssertEqual(g.coins, 10)
+    }
+
+    func testTheWarehouseBlueprintIsBoughtWithExactlyItsPrice() {
+        var g = GameState.newGame()
+        g.coins = 120
+        XCTAssertEqual(g.buyBlueprint(.warehouse), .bought)
+        XCTAssertEqual(g.coins, 0)
+        XCTAssertTrue(g.owns(.warehouse))
     }
 
     func testABlueprintNotOwnedCannotBePlaced() {

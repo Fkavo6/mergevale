@@ -134,7 +134,9 @@ extension Catalog {
 
     /// The goal and price of a blueprint that must be earned, nil for one there from the start (the cottage).
     public static func unlock(_ kind: BuildingKind) -> BlueprintUnlock? {
-        kind == .warehouse ? BlueprintUnlock(cottagesNeeded: 3, price: 120) : nil
+        kind == .warehouse
+            ? BlueprintUnlock(cottagesNeeded: Economy.warehouseCottageGoal, price: Economy.warehouseBlueprintPrice)
+            : nil
     }
 
     /// True for a building the town may have only one of, blueprint or finished.
