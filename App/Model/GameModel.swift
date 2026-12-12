@@ -16,6 +16,8 @@ final class GameModel {
     static let noticeSeconds: Double = 3
     /// What the next tap on the town grid does.
     private(set) var townMode: TownMode = .idle
+    /// The picture behind both screens: it follows the part the blueprint needs next (spec 2B section 4.6).
+    var scene: SceneKind { SceneKind(nextPart: state.nextNeededPart) }
     /// The coins just collected, for the rising number over the cottage.
     private(set) var collectFlash: CollectFlash? = nil
     @ObservationIgnored private var flashCount = 0

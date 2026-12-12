@@ -453,4 +453,37 @@ final class GameModelBakeryTests: XCTestCase {
         clock.now = midnight.addingTimeInterval(60)
         XCTAssertEqual(model.price(of: brick), 15, "a minute after midnight is a new day")
     }
+
+    // MARK: Scene
+
+    func testTheSceneIsTheQuarryOnlyForAStoneFoundationOrARoof() {
+        XCTAssertEqual(SceneKind(nextPart: nil), .lumberyard)
+        XCTAssertEqual(SceneKind(nextPart: wall), .lumberyard)
+        XCTAssertEqual(SceneKind(nextPart: foundation), .quarry)
+        XCTAssertEqual(SceneKind(nextPart: roof), .quarry)
+    }
+
+    func testTheSceneFollowsTheBlueprintsNextPart() throws {
+        var g = GameState.newGame()
+        g.storage = [wall, wall, foundation, roof]
+        let model = try makeModel(g)
+        XCTAssertEqual(model.scene, .lumberyard, "no blueprint")
+        model.startPlacing(.cottage)
+        model.tapTownTile(Coord(0, 2))
+        XCTAssertNotNil(model.state.town.blueprint)
+        XCTAssertEqual(model.scene, .lumberyard, "a blueprint with no parts needs a wall")
+        model.tapStorage(0)
+        model.tapTownTile(Coord(0, 2))
+        XCTAssertEqual(model.scene, .lumberyard, "one more wall to go")
+        model.tapStorage(0)
+        model.tapTownTile(Coord(0, 2))
+        XCTAssertEqual(model.scene, .quarry, "both walls are in, so the foundation is next")
+        model.tapStorage(0)
+        model.tapTownTile(Coord(0, 2))
+        XCTAssertEqual(model.scene, .quarry, "the roof is next")
+        model.tapStorage(0)
+        model.tapTownTile(Coord(0, 2))
+        XCTAssertEqual(model.notice?.text, "Cottage finished! The Flour sack has arrived.")
+        XCTAssertEqual(model.scene, .lumberyard, "nothing is missing once the cottage is finished")
+    }
 }

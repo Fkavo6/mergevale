@@ -26,7 +26,7 @@ struct TownView: View {
         }
         .padding()
         .coordinateSpace(name: "town")
-        .background { SceneBackground() }
+        .background { SceneBackground(scene: model.scene) }
         .sheet(isPresented: $showingShop) {
             ShopSheet(model: model)
                 .presentationDetents([.medium, .large])

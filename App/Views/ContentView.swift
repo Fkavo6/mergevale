@@ -35,7 +35,7 @@ struct ContentView: View {
             BoardView(model: model)
         }
         .padding()
-        .background { SceneBackground() }
+        .background { SceneBackground(scene: model.scene) }
         .confirmationDialog("Start over?", isPresented: $confirmingNewGame, titleVisibility: .visible) {
             Button("Start over", role: .destructive) {
                 model.newGame()

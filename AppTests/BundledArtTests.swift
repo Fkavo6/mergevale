@@ -45,7 +45,10 @@ final class BundledArtTests: XCTestCase {
     }
 
     func testSceneIsBundled() {
-        XCTAssertNotNil(UIImage(named: ArtNames.scene), "Missing image: \(ArtNames.scene)")
+        for kind in [SceneKind.lumberyard, .quarry] {
+            let name = ArtNames.scene(kind)
+            XCTAssertNotNil(UIImage(named: name), "Missing image: \(name)")
+        }
     }
 
     func testGrandstanderExtraBoldIsRegistered() {

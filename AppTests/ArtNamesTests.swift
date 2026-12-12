@@ -52,7 +52,8 @@ final class ArtNamesTests: XCTestCase {
     }
 
     func testSceneName() {
-        XCTAssertEqual(ArtNames.scene, "scene-lumberyard")
+        XCTAssertEqual(ArtNames.scene(.lumberyard), "scene-lumberyard")
+        XCTAssertEqual(ArtNames.scene(.quarry), "scene-quarry")
     }
 
     func testEveryTierOfEveryChainHasItsOwnName() {
@@ -67,7 +68,7 @@ final class ArtNamesTests: XCTestCase {
     }
 
     func testGeneratorNamesDifferFromPieceAndSceneNames() {
-        var seen: Set<String> = [ArtNames.scene]
+        var seen: Set<String> = [ArtNames.scene(.lumberyard), ArtNames.scene(.quarry)]
         for chain in ChainID.allCases {
             XCTAssertTrue(seen.insert(ArtNames.generator(Generator(chain: chain))).inserted)
             for tier in 1...Catalog.chain(chain).topTier {
