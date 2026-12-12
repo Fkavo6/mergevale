@@ -12,12 +12,16 @@ struct Notice: Equatable, Identifiable {
         case boardFull
         /// The game could not be written to disk.
         case saveFailed
+        /// Something happened in the town or between board and town (a piece sent, a cottage finished, a generator arrived).
+        case townNews
+        /// A town or send action was refused, with the reason.
+        case notAllowed
 
         /// Good news gets the gold banner; a problem gets the dark one.
         var isGoodNews: Bool {
             switch self {
-            case .readyForTown, .newPiece: return true
-            case .boardFull, .saveFailed: return false
+            case .readyForTown, .newPiece, .townNews: return true
+            case .boardFull, .saveFailed, .notAllowed: return false
             }
         }
     }

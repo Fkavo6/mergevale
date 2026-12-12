@@ -86,6 +86,8 @@ struct NoticeBanner: View {
         case .newPiece: return "sparkles"
         case .boardFull: return "square.grid.3x3.fill"
         case .saveFailed: return "exclamationmark.triangle.fill"
+        case .townNews: return "house.fill"
+        case .notAllowed: return "hand.raised.fill"
         }
     }
 }
