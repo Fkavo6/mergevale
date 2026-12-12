@@ -110,10 +110,15 @@ final class GameModel {
 
     // MARK: Board to town
 
-    /// The picked cell holds a top tier item, so the board shows "Send to town" above it.
+    /// The picked top tier item, which the hint panel above the board offers to send to the town.
+    var selectedTopTierItem: Item? {
+        guard let c = selected, case .item(let item)? = state.board[c], item.isTopTier else { return nil }
+        return item
+    }
+
+    /// The picked cell holds a top tier item, so the hint panel shows "Send to town".
     var canSendSelected: Bool {
-        guard let c = selected, case .item(let item)? = state.board[c] else { return false }
-        return item.isTopTier
+        selectedTopTierItem != nil
     }
 
     /// Sends the picked top tier item into storage.
@@ -122,8 +127,7 @@ final class GameModel {
         selected = nil
         switch state.sendToTown(from: c) {
         case .sent(let item):
-            show(.townNews, "\(item.name) went to the town.")
-            landWaitingGenerators()
+            show(.townNews, joined("\(item.name) went to the town.", landWaitingGenerators()))
             save()
         case .storageFull:
             show(.notAllowed, "Storage is full. Put a part in the blueprint first.")
@@ -138,10 +142,16 @@ final class GameModel {
         sendSelectedToTown()
     }
 
-    private func landWaitingGenerators() {
-        for landing in state.landPendingGenerators() {
-            show(.townNews, "The \(Catalog.generator(landing.chain).name) has arrived.")
-        }
+    /// Lands the generators that were waiting for a free cell. Returns what to tell the player, nil when none landed.
+    private func landWaitingGenerators() -> String? {
+        let landings = state.landPendingGenerators()
+        guard !landings.isEmpty else { return nil }
+        return landings.map { "The \(Catalog.generator($0.chain).name) has arrived." }.joined(separator: " ")
+    }
+
+    /// Two sentences in one notice.
+    private func joined(_ first: String, _ second: String?) -> String {
+        second.map { "\(first) \($0)" } ?? first
     }
 
     // MARK: Town
@@ -173,6 +183,10 @@ final class GameModel {
     /// Picks the stored part at `index`, or drops the pick when it is already picked.
     func tapStorage(_ index: Int) {
         guard state.storage.indices.contains(index) else { return }
+        guard state.town.blueprint != nil else {
+            show(.notAllowed, "Place a blueprint first. Tap Build.")
+            return
+        }
         townMode = townMode == .part(index: index) ? .idle : .part(index: index)
     }
 
@@ -233,6 +247,10 @@ final class GameModel {
     /// The end of a drag of the stored part at `index` onto tile `c`.
     func dropPart(_ index: Int, on c: Coord) {
         townMode = .idle
+        guard state.town.blueprint != nil else {
+            show(.notAllowed, "Place a blueprint first. Tap Build.")
+            return
+        }
         guard let target = state.town.building(at: c), !target.isFinished else {
             show(.notAllowed, "Tap the blueprint to put the part in.")
             return
@@ -301,12 +319,15 @@ final class GameModel {
     private func report(_ result: MoveResult) {
         switch result {
         case .merged(_, let item, let isNew):
+            // A merge frees a cell, so a waiting generator may land. One notice carries both texts.
+            let arrived = landWaitingGenerators()
             if item.isTopTier {
-                show(.readyForTown, "\(item.name) is ready for the town.")
+                show(.readyForTown, joined("\(item.name) is ready for the town.", arrived))
+            } else if let arrived {
+                show(.townNews, arrived)
             } else if isNew {
                 show(.newPiece, "New piece: \(item.name)!")
             }
-            landWaitingGenerators()
         case .nothing, .moved, .swapped:
             break
         }

@@ -53,6 +53,7 @@ final class GameModelTownTests: XCTestCase {
         model.tapCell(Coord(2, 4))
         model.tapCell(Coord(1, 1))
         XCTAssertTrue(model.canSendSelected)
+        XCTAssertEqual(model.selectedTopTierItem, wall, "the hint panel names the picked piece")
     }
 
     func testSendingToTownFillsStorageSavesAndSaysSo() throws {
@@ -200,5 +201,212 @@ final class GameModelTownTests: XCTestCase {
         XCTAssertTrue(model.state.storage.isEmpty)
         XCTAssertEqual(model.state.town, Town())
         XCTAssertEqual(model.townMode, .idle)
+    }
+
+    // MARK: Helpers for the rest
+
+    /// A model with a finished cottage at (1, 8), built through the model, and the cottage's id.
+    private func modelWithFinishedCottage(coins: Int = 0, roadStock: Int = 0) throws -> (GameModel, Int) {
+        var g = newGame(storage: [wall, wall, foundation, roof])
+        g.coins = coins
+        g.town.roadStock = roadStock
+        let model = try makeModel(g)
+        model.startPlacing(.cottage)
+        model.tapTownTile(Coord(1, 8))
+        for _ in 0..<4 {
+            model.tapStorage(0)
+            model.tapTownTile(Coord(1, 8))
+        }
+        return (model, try XCTUnwrap(model.state.town.buildings.first?.id))
+    }
+
+    // MARK: One notice when a Clay pit lands with a send
+
+    func testSendingWhileAClayPitWaitsShowsOneNoticeWithBothTexts() throws {
+        var board = Board()
+        for c in Board.allCoords {
+            board[c] = .item(Item(chain: .stone, tier: 1))
+        }
+        board[Coord(1, 1)] = .item(wall)
+        let model = try makeModel(GameState(board: board, pendingGenerators: [.roofing]))
+        model.tapCell(Coord(1, 1))
+        model.sendSelectedToTown()
+        XCTAssertEqual(model.state.board[Coord(1, 1)], .generator(Generator(chain: .roofing)))
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Timber wall went to the town. The Clay pit has arrived.")
+    }
+
+    func testATopTierMergeWhileAClayPitWaitsShowsOneNoticeWithBothTexts() throws {
+        var board = Board()
+        for c in Board.allCoords {
+            board[c] = .item(Item(chain: .stone, tier: 1))
+        }
+        let frame = Item(chain: .lumber, tier: 5)
+        board[Coord(0, 0)] = .item(frame)
+        board[Coord(1, 0)] = .item(frame)
+        let lower = Set((1...5).map { Item(chain: .lumber, tier: $0) })
+        let model = try makeModel(GameState(board: board, discovered: lower, pendingGenerators: [.roofing]))
+        model.drop(from: Coord(0, 0), to: Coord(1, 0))
+        XCTAssertEqual(model.notice?.kind, .readyForTown)
+        XCTAssertEqual(model.notice?.text, "Timber wall is ready for the town. The Clay pit has arrived.")
+    }
+
+    // MARK: No blueprint yet
+
+    func testPickingAStoredPartWithNoBlueprintSaysToPlaceOneAndDoesNotPick() throws {
+        let model = try makeModel(newGame(storage: [roof]))
+        model.tapStorage(0)
+        XCTAssertEqual(model.townMode, .idle)
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "Place a blueprint first. Tap Build.")
+    }
+
+    func testDraggingAStoredPartWithNoBlueprintSaysToPlaceOne() throws {
+        let model = try makeModel(newGame(storage: [roof]))
+        model.dropPart(0, on: Coord(0, 0))
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "Place a blueprint first. Tap Build.")
+        XCTAssertEqual(model.state.storage, [roof])
+    }
+
+    // MARK: Parts by drag
+
+    func testDroppingAPartOnTheBlueprintPutsItIn() throws {
+        let model = try makeModel(newGame(storage: [wall]))
+        model.startPlacing(.cottage)
+        model.tapTownTile(Coord(0, 0))
+        model.dropPart(0, on: Coord(1, 1))
+        XCTAssertTrue(model.state.storage.isEmpty)
+        XCTAssertEqual(model.state.town.blueprint?.parts, [wall])
+        XCTAssertEqual(try saved().town.blueprint?.parts, [wall])
+        XCTAssertEqual(model.townMode, .idle)
+    }
+
+    func testDroppingAPartAwayFromTheBlueprintKeepsItInStorage() throws {
+        let model = try makeModel(newGame(storage: [wall]))
+        model.startPlacing(.cottage)
+        model.tapTownTile(Coord(0, 0))
+        model.dropPart(0, on: Coord(6, 6))
+        XCTAssertEqual(model.notice?.text, "Tap the blueprint to put the part in.")
+        XCTAssertEqual(model.state.storage, [wall])
+    }
+
+    // MARK: Dragging a building
+
+    func testDraggingABuildingToAFreeSpotMovesAndSaves() throws {
+        let model = try makeModel(newGame())
+        model.startPlacing(.cottage)
+        model.tapTownTile(Coord(0, 0))
+        let id = try XCTUnwrap(model.state.town.blueprint?.id)
+        model.dragBuilding(id, to: Coord(5, 2))
+        XCTAssertEqual(model.state.town.building(id: id)?.origin, Coord(5, 2))
+        XCTAssertEqual(try saved().town.building(id: id)?.origin, Coord(5, 2))
+        XCTAssertEqual(model.townMode, .idle)
+    }
+
+    func testDraggingABuildingToASpotThatDoesNotFitLeavesItAndSaysSo() throws {
+        let model = try makeModel(newGame())
+        model.startPlacing(.cottage)
+        model.tapTownTile(Coord(0, 0))
+        let id = try XCTUnwrap(model.state.town.blueprint?.id)
+        model.dragBuilding(id, to: Coord(7, 9))
+        XCTAssertEqual(model.state.town.building(id: id)?.origin, Coord(0, 0))
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "It does not fit there.")
+    }
+
+    // MARK: What is on disk after each town change
+
+    func testTheSavedTownFollowsPlacingFillingRoadAndMoving() throws {
+        var g = newGame(storage: [wall])
+        g.town.roadStock = 1
+        let model = try makeModel(g)
+
+        model.startPlacing(.cottage)
+        model.tapTownTile(Coord(1, 8))
+        let id = try XCTUnwrap(model.state.town.blueprint?.id)
+        XCTAssertEqual(try saved().town.blueprint?.origin, Coord(1, 8), "after placing")
+
+        model.tapStorage(0)
+        model.tapTownTile(Coord(1, 8))
+        XCTAssertEqual(try saved().town.blueprint?.parts, [wall], "after adding a part")
+        XCTAssertTrue(try saved().storage.isEmpty)
+
+        model.toggleRoadMode()
+        model.tapTownTile(Coord(0, 0))
+        XCTAssertTrue(try saved().town.roads.contains(Coord(0, 0)), "after laying road")
+        XCTAssertEqual(try saved().town.roadStock, 0)
+        model.toggleRoadMode()
+
+        model.tapTownTile(Coord(1, 8))
+        model.tapTownTile(Coord(5, 2))
+        XCTAssertEqual(try saved().town.building(id: id)?.origin, Coord(5, 2), "after moving")
+    }
+
+    // MARK: Picking, collecting and removing
+
+    func testPickingACottageWithCoinsWaitingPicksItInsteadOfCollecting() throws {
+        let (model, id) = try modelWithFinishedCottage()
+        XCTAssertEqual(model.coinsWaiting(in: id), 20)
+        model.pickBuilding(id)
+        XCTAssertEqual(model.townMode, .building(id: id))
+        XCTAssertEqual(model.state.coins, 0)
+        XCTAssertEqual(model.coinsWaiting(in: id), 20)
+    }
+
+    func testTappingAFinishedCottageWithNothingWaitingPicksIt() throws {
+        let (model, id) = try modelWithFinishedCottage()
+        model.tapTownTile(Coord(1, 8))
+        XCTAssertEqual(model.state.coins, 20)
+        XCTAssertEqual(model.coinsWaiting(in: id), 0)
+        model.tapTownTile(Coord(1, 8))
+        XCTAssertEqual(model.townMode, .building(id: id))
+        XCTAssertEqual(model.state.coins, 20)
+    }
+
+    func testTappingThePickedBuildingAgainDropsThePick() throws {
+        let (model, id) = try modelWithFinishedCottage()
+        model.pickBuilding(id)
+        model.tapTownTile(Coord(2, 9))
+        XCTAssertEqual(model.townMode, .idle)
+        XCTAssertEqual(model.state.town.building(id: id)?.origin, Coord(1, 8))
+        XCTAssertEqual(model.state.coins, 0)
+    }
+
+    func testARemovedBlueprintWithPartsStaysAndSaysWhy() throws {
+        let model = try makeModel(newGame(storage: [wall]))
+        model.startPlacing(.cottage)
+        model.tapTownTile(Coord(0, 0))
+        model.tapStorage(0)
+        model.tapTownTile(Coord(0, 0))
+        let id = try XCTUnwrap(model.state.town.blueprint?.id)
+        model.tapTownTile(Coord(0, 0))
+        XCTAssertEqual(model.townMode, .building(id: id))
+        model.removePickedBlueprint()
+        XCTAssertNotNil(model.state.town.building(id: id))
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "A blueprint with parts in it can move but not go away.")
+    }
+
+    // MARK: The shop
+
+    func testBuyingRoadWithTooFewCoinsSaysThePriceAndChangesNothing() throws {
+        var g = newGame()
+        g.coins = Economy.roadPrice - 1
+        let model = try makeModel(g)
+        model.buyRoad()
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "A road tile costs 5 coins.")
+        XCTAssertEqual(model.state.coins, Economy.roadPrice - 1)
+        XCTAssertEqual(model.state.town.roadStock, 0)
+    }
+
+    // MARK: What Build offers
+
+    func testTheBuildOfferNamesTheSizeAndTheParts() {
+        XCTAssertEqual(
+            Catalog.building(.cottage).offerText,
+            "Cottage, 2 by 2: needs 2 Timber walls, 1 Stone foundation, 1 Roof"
+        )
     }
 }
