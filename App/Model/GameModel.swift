@@ -21,15 +21,23 @@ final class GameModel {
     @ObservationIgnored private var flashCount = 0
     /// Where "now" comes from. The phone clock in the app; a fixed clock in tests. Phase 4 moves it to server time.
     @ObservationIgnored private let clock: () -> Date
+    /// Where a day starts, for the shop's daily prices. The phone's calendar in the app, so a time zone change while the
+    /// app runs is followed; a fixed one in tests.
+    @ObservationIgnored private let calendar: Calendar
 
     @ObservationIgnored private var noticeCount = 0
 
     @ObservationIgnored private var rng: SeededRNG
     private let saveURL: URL
 
-    init(saveURL: URL = GameModel.defaultSaveURL(), clock: @escaping () -> Date = { Date() }) {
+    init(
+        saveURL: URL = GameModel.defaultSaveURL(),
+        clock: @escaping () -> Date = { Date() },
+        calendar: Calendar = .autoupdatingCurrent
+    ) {
         self.saveURL = saveURL
         self.clock = clock
+        self.calendar = calendar
         rng = SeededRNG(seed: UInt64.random(in: 0...UInt64.max))
         state = GameModel.loadOrStartNew(from: saveURL)
     }
@@ -311,6 +319,28 @@ final class GameModel {
         case .removed: save()
         case .hasParts: show(.notAllowed, "A blueprint with parts in it can move but not go away.")
         case .noSuchBlueprint: break
+        }
+    }
+
+    // MARK: Shop
+
+    /// Today's price of shop piece `item`, nil for a piece the shop does not sell.
+    func price(of item: Item) -> Int? {
+        state.price(of: item, now: clock(), calendar: calendar)
+    }
+
+    /// Buys shop piece `item` at today's price. It lands on the board in the empty cell nearest the middle.
+    func buyPiece(_ item: Item) {
+        switch state.buyPiece(item, now: clock(), calendar: calendar) {
+        case .bought:
+            show(.townNews, "\(item.name) went to the board.")
+            save()
+        case .notEnoughCoins(let price):
+            show(.notAllowed, "\(item.name) costs \(price) coins.")
+        case .boardFull:
+            show(.boardFull, "The board is full. Make room first.")
+        case .notSold:
+            break
         }
     }
 

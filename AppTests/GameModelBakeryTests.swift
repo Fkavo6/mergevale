@@ -25,7 +25,14 @@ final class GameModelBakeryTests: XCTestCase {
     private func makeModel(_ state: GameState) throws -> GameModel {
         try JSONEncoder().encode(state).write(to: saveURL)
         let clock = self.clock
-        return GameModel(saveURL: saveURL, clock: { clock.now })
+        return GameModel(saveURL: saveURL, clock: { clock.now }, calendar: calendar)
+    }
+
+    /// Days start at midnight GMT, whatever time zone the test machine is in.
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        return calendar
     }
 
     private func saved() throws -> GameState {
@@ -377,5 +384,73 @@ final class GameModelBakeryTests: XCTestCase {
         XCTAssertEqual(model.notice?.text, "Warehouse finished! Storage holds 16.")
         XCTAssertEqual(model.state.storageCapacity, 16)
         XCTAssertEqual(try saved().storageCapacity, 16)
+    }
+
+    // MARK: Shop pieces
+
+    private let brick = Item(chain: .stone, tier: 3)
+
+    func testBuyingABrickPutsItNearTheMiddleSpendsCoinsAndRaisesThePrice() throws {
+        var g = GameState.newGame()
+        g.coins = 100
+        let model = try makeModel(g)
+        XCTAssertNil(model.state.board[Coord(3, 4)], "the cell nearest the middle is free")
+        XCTAssertEqual(model.price(of: brick), 15)
+        model.buyPiece(brick)
+        XCTAssertEqual(model.state.board[Coord(3, 4)], .item(brick))
+        XCTAssertEqual(model.state.coins, 85)
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Brick went to the board.")
+        XCTAssertEqual(model.price(of: brick), 25)
+        XCTAssertEqual(try saved().coins, 85, "saved")
+        XCTAssertEqual(try saved().board[Coord(3, 4)], .item(brick))
+    }
+
+    func testBuyingABrickWithTooFewCoinsSaysThePriceAndChangesNothing() throws {
+        var g = GameState.newGame()
+        g.coins = 14
+        let model = try makeModel(g)
+        model.buyPiece(brick)
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "Brick costs 15 coins.")
+        XCTAssertEqual(model.state.coins, 14)
+        XCTAssertNil(model.state.board[Coord(3, 4)])
+        XCTAssertEqual(model.price(of: brick), 15)
+    }
+
+    func testBuyingWithAFullBoardSaysSoAndChangesNothing() throws {
+        var g = GameState.newGame()
+        g.coins = 100
+        for c in Board.allCoords where g.board[c] == nil { g.board[c] = .item(Item(chain: .stone, tier: 1)) }
+        let model = try makeModel(g)
+        model.buyPiece(brick)
+        XCTAssertEqual(model.notice?.kind, .boardFull)
+        XCTAssertEqual(model.notice?.text, "The board is full. Make room first.")
+        XCTAssertEqual(model.state.coins, 100)
+        XCTAssertEqual(model.price(of: brick), 15)
+    }
+
+    func testAPieceTheShopDoesNotSellHasNoPriceAndBuyingItDoesNothing() throws {
+        var g = GameState.newGame()
+        g.coins = 100
+        let model = try makeModel(g)
+        let twig = Item(chain: .lumber, tier: 1)
+        XCTAssertNil(model.price(of: twig))
+        model.buyPiece(twig)
+        XCTAssertNil(model.notice)
+        XCTAssertEqual(model.state.coins, 100)
+    }
+
+    func testThePriceGoesBackToTheStartAfterMidnightOnTheModelsCalendar() throws {
+        var g = GameState.newGame()
+        g.coins = 100
+        let model = try makeModel(g)
+        model.buyPiece(brick)
+        XCTAssertEqual(model.price(of: brick), 25)
+        let midnight = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: clock.now)))
+        clock.now = midnight.addingTimeInterval(-60)
+        XCTAssertEqual(model.price(of: brick), 25, "a minute before midnight is still today")
+        clock.now = midnight.addingTimeInterval(60)
+        XCTAssertEqual(model.price(of: brick), 15, "a minute after midnight is a new day")
     }
 }

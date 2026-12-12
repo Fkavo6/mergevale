@@ -29,7 +29,7 @@ struct TownView: View {
         .background { SceneBackground() }
         .sheet(isPresented: $showingShop) {
             ShopSheet(model: model)
-                .presentationDetents([.medium])
+                .presentationDetents([.medium, .large])
         }
     }
 
