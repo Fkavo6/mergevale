@@ -161,7 +161,7 @@ final class BlueprintTests: XCTestCase {
         let third = build(.cottage, at: Coord(1, 8), in: &g)
         XCTAssertEqual(third.milestones.unlocked, [.warehouse])
         XCTAssertTrue(g.owns(.warehouse))
-        XCTAssertEqual(g.reachMilestones().unlocked, [], "only once")
+        XCTAssertEqual(g.reachMilestones(now: .distantPast).unlocked, [], "only once")
     }
 
     func testABoughtWarehouseIsNotUnlockedAgain() {
@@ -172,7 +172,7 @@ final class BlueprintTests: XCTestCase {
             unlocked += build(.cottage, at: origin, in: &g).milestones.unlocked
         }
         XCTAssertEqual(unlocked, [])
-        XCTAssertEqual(g.reachMilestones().unlocked, [])
+        XCTAssertEqual(g.reachMilestones(now: .distantPast).unlocked, [])
     }
 
     // MARK: Unlocks by town level (phase 3B)

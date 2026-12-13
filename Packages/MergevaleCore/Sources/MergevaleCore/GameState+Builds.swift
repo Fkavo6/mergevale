@@ -69,7 +69,7 @@ extension GameState {
                 break
             }
         }
-        news.milestones = reachMilestones()
+        news.milestones = reachMilestones(now: now)
         return news
     }
 

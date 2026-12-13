@@ -39,7 +39,7 @@ final class BakeryTests: XCTestCase {
 
     func testNoMilestoneBeforeTheFirstCottage() {
         var g = GameState.newGame()
-        XCTAssertTrue(g.reachMilestones().isEmpty)
+        XCTAssertTrue(g.reachMilestones(now: .distantPast).isEmpty)
         XCTAssertFalse(g.hasGenerator(.bakery))
     }
 
@@ -56,7 +56,7 @@ final class BakeryTests: XCTestCase {
         let (fresh, news) = gameWithCottageAndNews()
         var g = fresh
         XCTAssertEqual(news.milestones.landed.map(\.chain), [.bakery])
-        XCTAssertTrue(g.reachMilestones().isEmpty)
+        XCTAssertTrue(g.reachMilestones(now: .distantPast).isEmpty)
         XCTAssertEqual(g.board.cells.filter { $0 == flourSack }.count, 1)
     }
 
@@ -66,7 +66,7 @@ final class BakeryTests: XCTestCase {
         XCTAssertEqual(news.milestones.landed, [])
         XCTAssertEqual(news.milestones.waiting, [.bakery])
         XCTAssertEqual(g.pendingGenerators, [.bakery])
-        XCTAssertTrue(g.reachMilestones().isEmpty, "waiting counts as having it")
+        XCTAssertTrue(g.reachMilestones(now: .distantPast).isEmpty, "waiting counts as having it")
     }
 
     func testFinishedCottagesCountsOnlyFinishedOnes() {

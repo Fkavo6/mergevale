@@ -146,7 +146,7 @@ extension GameState {
         building.earningSince = now
         town.buildings.append(building)
         guard kind == .parkbed else { return .placed(id: id) }
-        return .decorPlaced(id: id, news: reachMilestones())
+        return .decorPlaced(id: id, news: reachMilestones(now: now))
     }
 
     /// Moves the stored part at `index` into the blueprint. With the last part in, a free builder starts at `now` (phase 3
