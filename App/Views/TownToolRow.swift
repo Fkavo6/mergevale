@@ -91,8 +91,12 @@ struct TownToolRow: View {
             let name = state.storage.indices.contains(index) ? state.storage[index].name : "part"
             return "Tap the blueprint to put the \(name) in."
         case .producer(let index):
-            let kind = state.storage.indices.contains(index)
-                ? Catalog.producerBuilding(for: state.storage[index]) : nil
+            let piece = state.storage.indices.contains(index) ? state.storage[index] : nil
+            let kind = piece.flatMap(Catalog.producerBuilding(for:))
+            // A Park bed can also go into a Town Hall blueprint that still wants one.
+            if let piece, kind == .parkbed, (state.town.blueprint?.stillNeeds(piece) ?? 0) > 0 {
+                return "Tap a grass tile for the Park bed, or the Town Hall blueprint to put it in."
+            }
             return "Tap where the \(kind.map { Catalog.building($0).name } ?? "piece") goes."
         case .building:
             return "Tap where it should go."

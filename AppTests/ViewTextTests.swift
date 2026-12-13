@@ -134,6 +134,23 @@ final class ViewTextTests: XCTestCase {
         XCTAssertEqual(instruction(.producer(index: 4), g), "Tap where the piece goes.")
     }
 
+    func testPickingAParkBedAlsoNamesTheTownHallWhenItWantsOne() {
+        let parkBed = Item(chain: .garden, tier: 6)
+        var g = GameState.newGame()
+        g.storage = [parkBed]
+        XCTAssertEqual(instruction(.producer(index: 0), g), "Tap where the Park bed goes.")
+        var hall = Building(id: g.town.nextBuildingID, kind: .townhall, origin: Coord(0, 0))
+        hall.parts = Catalog.building(.townhall).parts
+            .flatMap { Array(repeating: $0.item, count: $0.count) }
+            .filter { $0 != parkBed }
+        g.town.buildings.append(hall)
+        g.town.nextBuildingID += 1
+        XCTAssertEqual(
+            instruction(.producer(index: 0), g),
+            "Tap a grass tile for the Park bed, or the Town Hall blueprint to put it in."
+        )
+    }
+
     func testMovingAndRoadModesHaveTheirOwnText() {
         XCTAssertEqual(instruction(.building(id: 1)), "Tap where it should go.")
         var g = GameState.newGame()
