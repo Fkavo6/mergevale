@@ -157,7 +157,7 @@ Storage groups by kind as in 2B; with the Park bed there are at most 5 kinds, st
 
 ## 6. Saves
 
-- 3A writes version 4: each building gains an optional `buildStartedAt` (absent means not started). A version 3 save loads with every building as it was: in 2B every full building was finished at once, so nothing is waiting or being built.
+- 3A writes version 4: each building gains an optional `buildEndsAt`, the moment its build finishes (absent means no builder has started it). Storing the end, not the start, means a later change to a build time never moves a build already under way, and the time left is the end minus now. A version 3 save loads with every building as it was: in 2B every full building was finished at once, so nothing is waiting or being built.
 - 3B writes version 5: it adds the gift date. Charm, residents and the level are worked out from the town, not saved. A version 4 save that already has 3 finished cottages is level 2 on its first read; `catchUp` reports "Town level 2!" and the Flower basket lands (the Warehouse line is left out when it is already owned).
 - A building read from a save is checked: its origin is on the grid, its bubble is between 0 and its cap, and it does not hold more parts than it needs; anything else makes the save unreadable (it goes to `.corrupt` and a new game starts, as for a bad piece today). This closes the final 2B review's crash on hand-edited numbers.
 - `Earnings.settle` compares elapsed time with the room left before turning it into a whole number, so no saved time can overflow it. Build timers use the same math.
