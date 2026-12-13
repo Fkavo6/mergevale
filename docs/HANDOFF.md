@@ -22,8 +22,8 @@ A free iPhone merge game by Dune Water Studio. Tap generators for pieces, merge 
 
 ## Next steps
 
-1. Phase 4B (the game clock and notifications), from the phase 4 spec, on its own branch. It needs Flynn's yes before turning on GitHub Pages for `https://fkavo6.github.io/mergevale/` (the clock check and the privacy page, contact contact@dunewaterstudio.com).
-2. One tester build after 4B, following `docs/RELEASING.md` (each account step needs Flynn's yes; internal or external testers still to decide).
+1. Phase 4B (the game clock and notifications), from the phase 4 spec, on branch `phase-4b`. The clock reads the Date line of `https://www.dunewaterstudio.com/mergevale/`, which already answers. The privacy page goes on the same site (repo `Fkavo6/dunewaterstudio-site`, live on every push to `main`) only after Flynn approves its text.
+2. One tester build after 4B, following `docs/RELEASING.md`: internal testers only for now (Flynn, 2026-12-13); adding people and each upload still need his yes.
 
 ## How Flynn works
 

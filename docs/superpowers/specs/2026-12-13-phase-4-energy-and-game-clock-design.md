@@ -26,11 +26,11 @@ The generator cooldown is left out (decision 3).
 3. No generator rests in Phase 4. With the game plan's "rest 1 hour after 20 taps", one Timber wall (about 28 Tool shed taps) would rest the Tool shed at least once, and the first cottage would take hours. Energy is the one gate until tester numbers say otherwise.
 4. The game clock needs no server of our own:
    - Between checks, time is measured with the phone's time since it was last restarted, which the clock setting does not change.
-   - When online, the time is read from the Date line of the game's own web page on GitHub Pages (`https://fkavo6.github.io/mergevale/`), the page that will also hold the privacy policy, with contact@dunewaterstudio.com as its contact (Flynn, 2026-12-13). GitHub Pages already serves TileStride's privacy policy; on 2026-12-13 its Date line matched the Mac's clock to the second, on a cache hit as well as a miss.
+   - When online, the time is read from the Date line of the studio's web site, `https://www.dunewaterstudio.com/mergevale/` (Flynn, 2026-12-13: "run any pages from dunewaterstudio.com"; the draft used GitHub Pages). The site is plain files on Cloudflare Pages. On 2026-12-13 its Date line matched the Mac's clock to the second on a HEAD request, for the home page and `/mergevale/` (Cloudflare said DYNAMIC) and for a file (MISS, then REVALIDATED; no HIT was seen). Every path answers, even one with no page yet, so the clock does not wait for the Mergevale page.
    - Game time never goes back. If it ever got ahead of real time, it stands still until real time catches up, so nothing finished is undone.
    - This is the app's first network request. It sends no player data. The privacy manifest gains the "time since restart" reason, and the App Privacy answers should stay "Data Not Collected" (to confirm in App Store Connect).
    - Other options: (b) a small server of our own (for example a free Cloudflare Worker), which needs a new account and something to keep running; (c) keep the phone's clock until the store in Phase 5, when skipping timers costs Gems.
-   - Turning on GitHub Pages for the mergevale repo is a publish step that needs Flynn's yes. External TestFlight testing needs the privacy policy page anyway.
+   - The privacy policy goes on the same site, at `https://www.dunewaterstudio.com/mergevale/privacy/`, with contact@dunewaterstudio.com as its contact. The site repo (`Fkavo6/dunewaterstudio-site`) goes live on every push to `main`, so the page's text needs Flynn's yes before any push. Testing is internal only for now (Flynn, 2026-12-13), so nothing waits on the page; the App Store needs it later.
 5. Notifications are local, opt-in and asked once. The game's own card asks first. Only a yes there shows the system prompt.
 6. No paid or ad refills until the store in Phase 5. Until then, buying shop pieces with coins is the only way around an empty bar.
 
@@ -81,7 +81,7 @@ The core already takes every "now" from the app, and the app passes the phone's 
 - A restart is spotted when the phone's restart id has changed (the time since restart going backwards also counts).
 - Kept in the app's own settings store, not in the game save: the last game time used, the last estimate with the time since restart at that moment, and the restart id. Start over keeps them.
 - The day for shop prices and the daily gift is the game time's day in the phone's time zone.
-- The web request goes over HTTPS with no cookies, no cache and no player data. Only the Date line of the answer is read, whatever the page returns, so a missing page still gives the time.
+- The web request is a HEAD request to `https://www.dunewaterstudio.com/mergevale/` over HTTPS, with no cookies, no cache and no player data. Only the Date line of the answer is read, whatever the page returns, so a missing page still gives the time.
 
 What a player sees: nothing, unless they change the phone's clock. Pushing it forward does nothing while online, or while the phone has not restarted. The one gap is pushing it forward, restarting the phone and playing offline. Then the game runs ahead and stands still afterwards until real time catches up.
 
@@ -121,7 +121,7 @@ What a player sees: nothing, unless they change the phone's clock. Pushing it fo
 - Core and app suites pass, and the core tests pass on GitHub Actions.
 - On the iPhone 17e simulator, from a fresh install: the first cottage needs no energy; the energy count appears when it finishes; energy runs out with the banner and refills; a level refills it; the ask card shows once.
 - On TestFlight, Flynn pushes the phone's clock forward and energy does not jump while online. This can only be checked on a real phone.
-- The App Store compliance scan shows 0 critical, and the privacy manifest and App Privacy answers match the network request.
+- The App Store compliance scan shows 0 critical, and the privacy manifest matches the network request. The App Privacy answers in App Store Connect and the privacy page go live only with Flynn's yes.
 
 ## 10. Decided for later, not designed here
 

@@ -61,11 +61,13 @@ xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -configuration Release
 
 Contact email for the app (Flynn, 2026-12-13): contact@dunewaterstudio.com. Use it for the TestFlight feedback email, the Beta App Review contact, the privacy policy page and the App Store support contact.
 
+Testers (Flynn, 2026-12-13): internal TestFlight only for now. Adding people to a group still needs his yes. The app's web pages (privacy policy, support) go on dunewaterstudio.com, from the `Fkavo6/dunewaterstudio-site` repo, which goes live on every push to `main`.
+
 From Apple's App Store Connect help, read 2026-12-12 (pages "Provide test information", "Invite external testers", "Add internal testers"):
 
 - Internal testers must be App Store Connect users on the team with access to the app, up to 100 per group. The pages mention no review for internal builds.
 - External testers are added by email, CSV or a public link (up to 10,000 per app). "The first build you submit requires a full review", so the first external build waits for Beta App Review. The Beta App Description is required.
-- UNVERIFIED: whether external testing needs a privacy policy URL. The pages read do not say. If it does, the policy has to be published first (TileStride's is on GitHub Pages); Mergevale collects no data, so the policy is short.
+- UNVERIFIED: whether external testing needs a privacy policy URL. The pages read do not say. If it does, the policy has to be published first, at `https://www.dunewaterstudio.com/mergevale/privacy/`; Mergevale collects no data, so the policy is short.
 
 ## 6. What testers try
 
