@@ -519,7 +519,7 @@ extension GameState {
 
 - [ ] **Step 5: `reachMilestones` doc comment** in `GameState+Milestones.swift`: replace "Called after a building is finished and after a save is read." with "Called at the end of every `catchUp(now:)`."
 
-- [ ] **Step 6: Run the core tests.** All pass, old and new. Run the app tests too.
+- [ ] **Step 6: Run the core tests.** Old and new tests should pass. The one kind of old failure allowed: an action that takes `now` now runs `catchUp`, which hands out a milestone (the Flour sack, the Warehouse blueprint) that the test's hand-built state had not received yet, so a board, `pendingGenerators`, `ownedBlueprints` or whole-state check changes. Likely places: tests built on `GameStateTownTests.gameWithFinishedCottage`, `BakeryTests.gameWithCottage`, and `BlueprintTests.build`. Fix such a test by handing the milestone out in its setup (call `g.catchUp(now: <the setup time>)` after building the state), unless the test is about that milestone, in which case leave it to Task 4. Any other failure is a bug in the new code. Run the app tests too.
 
 - [ ] **Step 7: Commit** `Core: catchUp finishes due builds in time order and starts waiting ones`.
 
@@ -594,7 +594,11 @@ and the end of `addPart` (after `town.buildings[i].parts.append(item)`) with:
 
 Its doc comment becomes: "Moves the stored part at `index` into the blueprint. With the last part in, a free builder starts at `now` (phase 3 spec section 4.2)."
 
-- [ ] **Step 4: Fix the core tests that change.** Run the core tests. The only failures allowed are tests that finish a building other than the town's first cottage through `addPart` and then expect it finished (for example the `build(_:at:in:)` helper in `BlueprintTests.swift`), and switches on the old `.finished(id:)` case. Fix each by matching `.allPartsIn` and, where the test needs the building finished, calling `g.catchUp(now:)` with a moment at least the build time later (for example `now.addingTimeInterval(86_400)`). Do not change what a test checks beyond that.
+- [ ] **Step 4: Fix the core tests that change.** Run the core tests. Only these failures are allowed, each with its fix; do not change what a test checks beyond that:
+  - A switch or check on the old `.finished(id:)` case: match `.allPartsIn` instead.
+  - A test that finishes a building other than the town's first cottage through `addPart` and expects it finished: call `g.catchUp(now:)` with a moment at least the build time later (for example `now.addingTimeInterval(86_400)`).
+  - A test that builds through `addPart` and then calls `reachMilestones()` expecting news (for example `BlueprintTests.testTheThirdCottageMakesTheWarehouseFree` and `testABoughtWarehouseIsNotUnlockedAgain`, and the Flour sack tests in `BakeryTests` built on `gameWithCottage`): the milestone is now handed out by the catch-up inside `addPart` or by the `catchUp(now:)` that finished the building, so a later `reachMilestones()` finds nothing. Read the news those return instead. For example, `BlueprintTests.build` returns the `TownNews` of the build (the `.allPartsIn` news merged with the news of the `catchUp(now:)` that finished it), and the test checks `build(...).milestones.unlocked`. The "only once" checks keep calling `reachMilestones()` and expect it empty.
+  - A test that fills the board after building the first cottage and then expects the Flour sack to wait (`BakeryTests.testOnAFullBoardTheFlourSackWaits`): fill the board before the last part goes in, and read `news.milestones.waiting` from the `.allPartsIn` result.
 
 - [ ] **Step 5: Create `App/Model/BuildTime.swift`** and its tests. Rules (phase 3 spec section 4.4): time left is rounded up to the whole minute; under 60 seconds (or none) it is "under 1 min"; the minutes are capped at 99,999 before any whole number is made, so a bad saved time cannot crash.
 
@@ -648,6 +652,31 @@ enum BuildTime {
     - two of the same kind, or three or more: "\(count) buildings finished!".
     - When a Warehouse is among them, add " Storage holds \(state.storageCapacity)." (so one Warehouse alone reads "Warehouse finished! Storage holds 16.", as in 2B).
     - Then the milestone sentences from the existing `milestoneText(_:)`, joined with a space.
+  - Add `catchUp()` (it goes here, not in Task 5, so each finished-banner test is changed once):
+
+```swift
+    /// Brings the town up to now (phase 3 spec section 4.3): builds that ended are finished, waiting ones start, and
+    /// milestones are handed out. What happened becomes one banner; the game is saved when anything changed.
+    func catchUp() {
+        catchUp(at: clock())
+    }
+
+    /// The catch-up behind `catchUp()`. Returns the banner text it showed, nil when nothing happened.
+    @discardableResult
+    private func catchUp(at now: Date) -> String? {
+        let before = state
+        let news = state.catchUp(now: now)
+        let text = newsText(news)
+        if let text {
+            show(.townNews, text)
+        }
+        if state != before {
+            save()
+        }
+        return text
+    }
+```
+
   - The two part-target checks (in `tapTownTile` case `.part` and in `dropPart`) become `guard let target = state.town.building(at: c), target.buildState == .blueprint else { ... }`, keeping the banner "Tap the blueprint to put the part in." A part tapped onto a building that is waiting or being built must not go into the blueprint elsewhere.
 - `TownToolRow`: the Remove button's condition becomes `b.buildState == .blueprint && b.parts.isEmpty`.
 
@@ -658,7 +687,9 @@ enum BuildTime {
   - with a part picked, tapping a building that is being built shows "Tap the blueprint to put the part in." and changes nothing (storage and parts unchanged);
   - the Remove button rule: `TownToolRow` is a view, so test the model path instead: picking a building that is being built and calling `removePickedBlueprint()` leaves it in the town.
 
-  Existing app tests that change, and only these: the tests in `GameModelBakeryTests.swift` that finish a cottage after one or two others ("Cottage finished! The Warehouse blueprint is free to build.", "Cottage finished!") and the Warehouse ("Warehouse finished! Storage holds 16."), and any test in `GameModelTownTests.swift` that finishes a second cottage through the model. They now expect the being-built or waiting banner. Their finished banners come back in Task 5, which adds `GameModel.catchUp()`; note each changed test in the Task 4 report so Task 5 restores its finished check.
+  - `catchUp()` with the test clock moved past the build shows "Cottage finished!" and saves the finished cottage.
+
+  Existing app tests that change, and only these: the tests in `GameModelBakeryTests.swift` that finish a cottage after one or two others ("Cottage finished! The Warehouse blueprint is free to build.", "Cottage finished!") and the Warehouse ("Warehouse finished! Storage holds 16."), and any test in `GameModelTownTests.swift` that finishes a second cottage through the model. Each keeps its 2B finished banner: after the last part, move the test clock past the build time (`clock.now = clock.now.addingTimeInterval(86_400)`; both files have a `Clock` object whose `now` can move) and call `model.catchUp()`, then check the same text as before. Where the test also checks the banner right after the last part, it now expects the being-built or waiting banner there.
 
 - [ ] **Step 8: Run both test suites.** All pass.
 
@@ -727,37 +758,16 @@ enum BuildTime {
 
   Check that every existing save test still reads (2A and 2B buildings always pass these checks).
 
-- [ ] **Step 5: The app catches up when a save is read.** In `GameModel`:
-  - Add:
-
-```swift
-    /// Brings the town up to now (phase 3 spec section 4.3): builds that ended are finished, waiting ones start, and
-    /// milestones are handed out. What happened becomes one banner; the game is saved when anything changed.
-    func catchUp() {
-        catchUp(at: clock())
-    }
-
-    private func catchUp(at now: Date) {
-        let before = state
-        let news = state.catchUp(now: now)
-        if let text = newsText(news) {
-            show(.townNews, text)
-        }
-        if state != before {
-            save()
-        }
-    }
-```
-
-  - Call `catchUp()` at the end of `init`, after the state is loaded.
+- [ ] **Step 5: The app catches up when a save is read.**
+  - In `GameModel`, call `catchUp()` (added in Task 4) at the end of `init`, after the state is loaded.
+  - In `RootView`, the announcement becomes `.onChange(of: model.notice?.id, initial: true)`, so a banner set while the model is made (before any view exists) is read out by VoiceOver too. `NoticeBanner` already clears a banner that is there when it appears (`.task(id:)` runs for the first value).
   - Existing app tests that build a model from a seeded save with a finished cottage and no Flour sack now see the Flour sack banner after `init` (2B landed it silently while reading). Where such a test asserts no notice, seed the Flour sack on the board or expect "The Flour sack has arrived."; change nothing else.
-  - Restore the finished checks noted in the Task 4 report: advance the test clock past the build time and call `model.catchUp()`, then expect the 2B banner ("Cottage finished! The Warehouse blueprint is free to build.", "Cottage finished!", "Warehouse finished! Storage holds 16.").
 
 - [ ] **Step 6: App tests** (add to `GameModelBuildTests.swift`):
   - opening a save whose cottage build ended while the app was closed shows "Cottage finished!", and the save file now holds the finished cottage;
   - opening a version 2 save with a finished cottage and no Flour sack shows "The Flour sack has arrived." and puts it on the board;
   - opening a save with a building off the grid starts a new game and keeps the file as `.corrupt`;
-  - `catchUp()` with the clock past one cottage build shows "Cottage finished!"; past a cottage and the Warehouse behind it, "Cottage and Warehouse finished! Storage holds 16."; past three cottage builds, "3 buildings finished!";
+  - `catchUp()` past a cottage and the Warehouse behind it shows "Cottage and Warehouse finished! Storage holds 16."; past three cottage builds, "3 buildings finished!";
   - `catchUp()` with nothing due shows no notice and does not rewrite the save file (compare the file's bytes before and after).
 
 - [ ] **Step 7: Run both test suites.** All pass.
@@ -782,7 +792,9 @@ enum BuildTime {
 - [ ] **Step 3: `GameModel`:**
   - `var nextBuildEnd: Date? { state.nextBuildEnd }`.
   - `func timeLeft(on id: Int) -> TimeInterval?`: for a building in `.beingBuilt(let endsAt)`, `max(0, endsAt.timeIntervalSince(clock()))`; otherwise nil.
-  - Add `private func caughtUpNow() -> Date { let now = clock(); catchUp(at: now); return now }` and use it in place of `clock()` in every action that changes the town or spends: `tapTownTile`, `putProducer`, `putPart`, `collect`, `buyPiece`, `moveBuilding`. Reads used while drawing (`amountWaiting`, `price(of:)`, `timeLeft`, `needsRoad`) keep `clock()` and never catch up, so drawing never changes the game. A catch-up banner can be replaced by the action's own banner in the same tap; the timer below normally reports a finish before the player taps.
+  - Add `private func caughtUpNow() -> (now: Date, news: String?) { let now = clock(); return (now, catchUp(at: now)) }` and use its `now` in place of `clock()` in every action that changes the town or spends: `tapTownTile`, `putProducer`, `putPart`, `collect`, `buyPiece`, `moveBuilding`. Reads used while drawing (`amountWaiting`, `price(of:)`, `timeLeft`, `needsRoad`) keep `clock()` and never catch up, so drawing never changes the game.
+  - `putPart` joins: when the catch-up found news and `putPart` then shows its own banner, the banner is the news text followed by the `putPart` text (with the existing `joined(_:_:)`), so milestone news, which is given only once, is never lost. In the other actions an own banner may replace a catch-up banner; the timer below normally reports a finish before the player taps.
+  - Test for the join: with a cottage being built whose end has passed and the last part of the next cottage in storage, putting the part in shows "Cottage finished! The cottage is being built. Ready in 15 min." 
 
 - [ ] **Step 4: `RootView`:**
 
@@ -797,12 +809,15 @@ and on the `TabView`, after the existing `.onChange(of: model.notice?.id)`:
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.catchUp() }
         }
-        // Wakes at the next build end. A new end restarts the wait.
+        // Wakes at the next build end. A new end restarts the task. The loop covers a wake before the end (the clock was
+        // set back): it waits again. The wait is capped at an hour, so a bad saved end cannot overflow the sleep.
         .task(id: model.nextBuildEnd) {
-            guard let end = model.nextBuildEnd else { return }
-            try? await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow) + 0.5))
-            guard !Task.isCancelled else { return }
-            model.catchUp()
+            while let end = model.nextBuildEnd, !Task.isCancelled {
+                let wait = min(max(0, end.timeIntervalSinceNow), 3600) + 0.5
+                try? await Task.sleep(for: .seconds(wait))
+                guard !Task.isCancelled else { return }
+                model.catchUp()
+            }
         }
 ```
 
@@ -849,6 +864,6 @@ Behavior (phase 3 spec section 4.4):
 ## Task 9: Checks (run by the controller, not a subagent)
 
 - Both suites green; counts recorded.
-- A throwaway UI test from seeded saves on the iPhone 17e (never committed; the 2B method in `docs/RELEASING.md` and the 2B plan status): the last part of a second cottage shows the banner and a "15 min" chip; a seed whose build ended an hour ago opens with "Cottage finished!"; a waiting Warehouse shows the "Waiting" chip; screenshots at large, xxxLarge and the largest text size (town tiles stay 44 points, the chip stays inside its building's column).
+- A throwaway UI test from seeded saves on the iPhone 17e (never committed; the 2B method in `docs/RELEASING.md` and the 2B plan status): the last part of a second cottage shows the banner and a "15 min" chip; a seed whose build ended an hour ago opens with "Cottage finished!", and that banner is gone after about 4 seconds; a waiting Warehouse shows the "Waiting" chip; screenshots at large, xxxLarge and the largest text size (town tiles stay 44 points, the chip stays inside its building's column).
 - The owner's save: back it up from the iPhone 17 simulator's data container without installing anything there, decode the copy with the new core in a test, and check it reads unchanged. Installing on the iPhone 17 waits for the 3B tester build.
 - A whole-branch review by a fresh reviewer against the spec's sections 4, 6 and 9 (3A).
