@@ -76,6 +76,26 @@ final class ViewTextTests: XCTestCase {
         )
     }
 
+    // MARK: Level line
+
+    func testTheLevelLineShowsTheLevelAndThePointsToTheNext() {
+        let level1 = town(cottages: 0).townLevel
+        XCTAssertEqual(TownView.levelText(level1), "Level 1 · 0 of 6")
+        XCTAssertEqual(TownView.levelSpoken(level1), "Town level 1, 0 of 6 points to level 2. 0 residents, 0 Charm.")
+        XCTAssertEqual(TownView.levelProgress(level1), 0)
+        let level2 = town(cottages: 3, parkBeds: 1).townLevel
+        XCTAssertEqual(TownView.levelText(level2), "Level 2 · 11 of 16")
+        XCTAssertEqual(TownView.levelSpoken(level2), "Town level 2, 11 of 16 points to level 3. 6 residents, 5 Charm.")
+        XCTAssertEqual(TownView.levelProgress(level2), 11.0 / 16.0)
+    }
+
+    func testAtTheTopLevelTheLineShowsTheLevelOnly() {
+        let top = town(cottages: 4, parkBeds: 2).townLevel
+        XCTAssertEqual(TownView.levelText(top), "Level 3")
+        XCTAssertEqual(TownView.levelSpoken(top), "Town level 3, the top level. 8 residents, 10 Charm.")
+        XCTAssertEqual(TownView.levelProgress(top), 1)
+    }
+
     // MARK: Tool row
 
     private func instruction(_ mode: TownMode, _ state: GameState = GameState.newGame()) -> String {

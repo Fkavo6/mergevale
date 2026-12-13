@@ -37,12 +37,15 @@ struct TownView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            Text("Town")
-                .font(Typeface.scaled(Typeface.extraBold, size: 31, relativeTo: .title))
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Town")
+                    .font(Typeface.scaled(Typeface.extraBold, size: 31, relativeTo: .title))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                levelLine
+            }
             Spacer(minLength: 0)
             CoinCount(coins: model.state.coins)
             Button {
@@ -57,6 +60,50 @@ struct TownView: View {
             .buttonStyle(.plain)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
+    }
+
+    /// The town's level under the title (phase 3 spec section 5.7): "Level 2 · 11 of 16" over a thin bar, "Level 3" at the
+    /// top. It stops growing at the largest standard text size, like the title, and may wrap to a second line there.
+    private var levelLine: some View {
+        let level = model.state.townLevel
+        return VStack(alignment: .leading, spacing: 3) {
+            Text(Self.levelText(level))
+                .font(Typeface.scaled(Typeface.bold, size: 14, relativeTo: .footnote))
+                .foregroundStyle(Palette.hint)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            Capsule()
+                .fill(Palette.hint.opacity(0.18))
+                .frame(width: 96, height: 4)
+                .overlay(alignment: .leading) {
+                    Capsule()
+                        .fill(Palette.bannerBottom)
+                        .frame(width: 96 * Self.levelProgress(level), height: 4)
+                }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.levelSpoken(level))
+    }
+
+    /// "Level 2 · 11 of 16": the level, then the points and the points the next level needs. "Level 3" at the top level.
+    static func levelText(_ level: TownLevel) -> String {
+        guard let next = level.nextLevelPoints else { return "Level \(level.level)" }
+        return "Level \(level.level) · \(level.points) of \(next)"
+    }
+
+    /// What VoiceOver reads for the level line: "Town level 2, 11 of 16 points to level 3. 6 residents, 5 Charm." At the
+    /// top level: "Town level 3, the top level. 8 residents, 10 Charm."
+    static func levelSpoken(_ level: TownLevel) -> String {
+        let people = "\(level.residents) residents, \(level.charm) Charm."
+        guard let next = level.nextLevelPoints else { return "Town level \(level.level), the top level. \(people)" }
+        return "Town level \(level.level), \(level.points) of \(next) points to level \(level.level + 1). \(people)"
+    }
+
+    /// How full the bar is: the points as a share of the next level's points, full at the top level.
+    static func levelProgress(_ level: TownLevel) -> CGFloat {
+        guard let next = level.nextLevelPoints else { return 1 }
+        return min(1, CGFloat(level.points) / CGFloat(next))
     }
 
     /// A stored piece (a building part, the Bakery oven or a Park bed) dragged out of storage and let go at `point` (in
