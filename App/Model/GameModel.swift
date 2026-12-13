@@ -272,9 +272,10 @@ final class GameModel {
         townMode = townMode == .part(index: index) ? .idle : .part(index: index)
     }
 
-    /// A tap on town tile `c`, read according to the mode.
+    /// A tap on town tile `c`, read according to the mode. The town is brought up to now first, once, so a finish that is due
+    /// is reported and the tap works on the town as it is.
     func tapTownTile(_ c: Coord) {
-        let now = clock()
+        let (now, news) = caughtUpNow()
         switch townMode {
         case .road:
             if state.town.roads.contains(c) {
@@ -304,19 +305,19 @@ final class GameModel {
                 show(.notAllowed, "Tap the blueprint to put the part in.")
                 return
             }
-            putPart(index)
+            putPart(index, now: now, news: news)
         case .producer(let index):
             // A tile that does not fit keeps the pick, so the next tap can try another tile.
-            if putProducer(index, at: c) != .doesNotFit {
+            if putProducer(index, at: c, now: now) != .doesNotFit {
                 townMode = .idle
             }
         case .building(let id):
             townMode = .idle
             guard state.town.building(at: c)?.id != id else { return }
-            moveBuilding(id, to: c)
+            moveBuilding(id, to: c, now: now)
         case .idle:
             guard let b = state.town.building(at: c) else { return }
-            if b.isFinished, collect(b.id) { return }
+            if b.isFinished, collect(b.id, now: now) { return }
             townMode = .building(id: b.id)
         }
     }
@@ -330,14 +331,15 @@ final class GameModel {
     /// The end of a drag of building `id` to a new top left tile.
     func dragBuilding(_ id: Int, to origin: Coord) {
         townMode = .idle
-        moveBuilding(id, to: origin)
+        moveBuilding(id, to: origin, now: caughtUpNow().now)
     }
 
     /// The end of a drag of the stored piece at `index` onto tile `c`.
     func dropPart(_ index: Int, on c: Coord) {
         townMode = .idle
+        let (now, news) = caughtUpNow()
         if state.storage.indices.contains(index), Catalog.producerBuilding(for: state.storage[index]) != nil {
-            putProducer(index, at: c)
+            putProducer(index, at: c, now: now)
             return
         }
         guard state.town.blueprint != nil else {
@@ -348,7 +350,7 @@ final class GameModel {
             show(.notAllowed, "Tap the blueprint to put the part in.")
             return
         }
-        putPart(index)
+        putPart(index, now: now, news: news)
     }
 
     func removePickedBlueprint() {
@@ -384,6 +386,23 @@ final class GameModel {
         return text
     }
 
+    /// Brings the town up to now before an action and hands back that same moment, so the action works on the town as it
+    /// is. `news` is the banner text the catch-up showed, nil when nothing happened. Drawing never calls this.
+    private func caughtUpNow() -> (now: Date, news: String?) {
+        let now = clock()
+        return (now, catchUp(at: now))
+    }
+
+    /// The earliest moment a build under way finishes, nil when none is. The app wakes then to catch up.
+    var nextBuildEnd: Date? { state.nextBuildEnd }
+
+    /// The time left on building `id` while a builder is on it, nil for a blueprint, a waiting building and a finished
+    /// one. It is read from the clock and never catches up, so drawing the town never changes the game.
+    func timeLeft(on id: Int) -> TimeInterval? {
+        guard case .beingBuilt(let endsAt)? = state.town.building(id: id)?.buildState else { return nil }
+        return max(0, endsAt.timeIntervalSince(clock()))
+    }
+
     // MARK: Shop
 
     /// Today's price of shop piece `item`, nil for a piece the shop does not sell.
@@ -393,7 +412,8 @@ final class GameModel {
 
     /// Buys shop piece `item` at today's price. It lands on the board in the empty cell nearest the middle.
     func buyPiece(_ item: Item) {
-        switch state.buyPiece(item, now: clock(), calendar: calendar) {
+        let (now, _) = caughtUpNow()
+        switch state.buyPiece(item, now: now, calendar: calendar) {
         case .bought:
             show(.townNews, "\(item.name) went to the board.")
             save()
@@ -417,7 +437,12 @@ final class GameModel {
     /// true whenever the tap was used, so `tapTownTile` does not pick the building for moving.
     @discardableResult
     func collect(_ id: Int) -> Bool {
-        switch state.collect(from: id, now: clock()) {
+        collect(id, now: caughtUpNow().now)
+    }
+
+    /// `collect(_:)` at a moment the town was already brought up to.
+    private func collect(_ id: Int, now: Date) -> Bool {
+        switch state.collect(from: id, now: now) {
         case .collected(let amount):
             flashCount += 1
             collectFlash = CollectFlash(id: flashCount, buildingID: id, amount: amount)
@@ -439,9 +464,9 @@ final class GameModel {
     /// Puts the stored producer piece at `index` on tile `c`, saving when it goes. A tile that does not fit shows the
     /// banner and changes nothing.
     @discardableResult
-    private func putProducer(_ index: Int, at c: Coord) -> PlaceProducerResult {
+    private func putProducer(_ index: Int, at c: Coord, now: Date) -> PlaceProducerResult {
         let kind = state.storage.indices.contains(index) ? Catalog.producerBuilding(for: state.storage[index]) : nil
-        let result = state.placeProducer(fromStorage: index, at: c, now: clock())
+        let result = state.placeProducer(fromStorage: index, at: c, now: now)
         switch result {
         case .placed:
             save()
@@ -454,35 +479,39 @@ final class GameModel {
         return result
     }
 
-    private func putPart(_ index: Int) {
-        let now = clock()
+    /// Puts the stored part at `index` into the blueprint at `now`, a moment the town was already brought up to. `news` is
+    /// what that catch-up showed. When this shows a banner of its own, the banner is that news followed by this text, so a
+    /// finish or a milestone, which are reported only once, are never lost. With no banner of its own (a part that is not
+    /// the last) the catch-up banner stays.
+    private func putPart(_ index: Int, now: Date, news: String?) {
+        func banner(_ text: String) -> String { news.map { joined($0, text) } ?? text }
         switch state.addPart(fromStorage: index, now: now) {
-        case .allPartsIn(let id, let news):
-            if news.finished.contains(id) {
+        case .allPartsIn(let id, let found):
+            if found.finished.contains(id) {
                 // The town's first cottage takes no time, so it is finished already.
-                if let text = newsText(news) { show(.townNews, text) }
+                if let text = newsText(found) { show(.townNews, banner(text)) }
             } else if let spec = state.town.building(id: id)?.spec,
                       case .beingBuilt(let endsAt)? = state.town.building(id: id)?.buildState {
-                show(.townNews, "The \(spec.nameInSentence) is being built. Ready in \(BuildTime.short(endsAt.timeIntervalSince(now))).")
+                show(.townNews, banner("The \(spec.nameInSentence) is being built. Ready in \(BuildTime.short(endsAt.timeIntervalSince(now)))."))
             } else {
                 let name = state.town.building(id: id)?.spec.nameInSentence ?? "building"
-                show(.townNews, "All parts are in. The \(name) waits for a builder.")
+                show(.townNews, banner("All parts are in. The \(name) waits for a builder."))
             }
             save()
         case .added:
             save()
         case .notNeeded(let item):
             let name = state.town.blueprint?.spec.nameInSentence ?? "blueprint"
-            show(.notAllowed, "The \(name) has all its \(item.name)s.")
+            show(.notAllowed, banner("The \(name) has all its \(item.name)s."))
         case .noBlueprint:
-            show(.notAllowed, "Place a blueprint first. Tap Build.")
+            show(.notAllowed, banner("Place a blueprint first. Tap Build."))
         case .noSuchPart:
             break
         }
     }
 
-    private func moveBuilding(_ id: Int, to origin: Coord) {
-        switch state.moveBuilding(id, to: origin, now: clock()) {
+    private func moveBuilding(_ id: Int, to origin: Coord, now: Date) {
+        switch state.moveBuilding(id, to: origin, now: now) {
         case .moved: save()
         case .doesNotFit: show(.notAllowed, "It does not fit there.")
         case .noSuchBuilding: break

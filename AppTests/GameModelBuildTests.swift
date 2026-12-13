@@ -221,6 +221,152 @@ final class GameModelBuildTests: XCTestCase {
         XCTAssertEqual(model.notice?.text, "3 buildings finished!")
     }
 
+    // MARK: Time on the model
+
+    func testNextBuildEndIsTheEndOfTheBuildUnderWayAndNilWithNone() throws {
+        var g = gameWithFirstCottage()
+        let idle = try makeModel(g)
+        XCTAssertNil(idle.nextBuildEnd)
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        XCTAssertEqual(model.nextBuildEnd, clock.now.addingTimeInterval(900))
+    }
+
+    func testTimeLeftIsTheEndMinusTheClockForABuildingBeingBuilt() throws {
+        var g = gameWithFirstCottage()
+        let building = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        XCTAssertEqual(model.timeLeft(on: building), 900)
+        clock.now = clock.now.addingTimeInterval(300)
+        XCTAssertEqual(model.timeLeft(on: building), 600)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        XCTAssertEqual(model.timeLeft(on: building), 0, "past its end it reads zero, never below")
+        XCTAssertFalse(model.state.town.building(id: building)?.isFinished ?? true, "drawing never catches up")
+    }
+
+    func testTimeLeftIsNilForABlueprintAWaitingBuildingAndAFinishedOne() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        g.ownedBlueprints = [.warehouse]
+        let waiting = addBlueprint(.warehouse, at: Coord(0, 0), partsIn: 7, to: &g)
+        let blueprint = addBlueprint(.cottage, at: Coord(4, 0), partsIn: 1, to: &g)
+        let model = try makeModel(g)
+        XCTAssertEqual(model.state.town.building(id: waiting)?.buildState, .waitingForBuilder)
+        XCTAssertNil(model.timeLeft(on: waiting))
+        XCTAssertNil(model.timeLeft(on: blueprint))
+        XCTAssertNil(model.timeLeft(on: 1), "the first cottage is finished")
+        XCTAssertNil(model.timeLeft(on: 999), "no such building")
+    }
+
+    func testDrawingReadsDoNotCatchUp() throws {
+        var g = gameWithFirstCottage()
+        let building = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        let before = model.state
+        _ = model.amountWaiting(in: 1)
+        _ = model.needsRoad(building)
+        _ = model.timeLeft(on: building)
+        _ = model.price(of: Item(chain: .lumber, tier: 1))
+        XCTAssertEqual(model.state, before)
+        XCTAssertNil(model.notice)
+    }
+
+    // MARK: Catching up before an action
+
+    func testCollectingReportsABuildThatEndedFirst() throws {
+        var g = gameWithFirstCottage()
+        let building = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        XCTAssertNil(model.notice)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        XCTAssertTrue(model.collect(1))
+        // Collecting coins shows no banner of its own, so the notice is the finish the action found first.
+        XCTAssertNotNil(model.collectFlash, "the coins were collected")
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Cottage finished!")
+        XCTAssertEqual(model.state.town.building(id: building)?.isFinished, true)
+        XCTAssertEqual(try saved().town.building(id: building)?.isFinished, true)
+    }
+
+    func testTappingABuildingReportsABuildThatEndedFirst() throws {
+        var g = gameWithFirstCottage()
+        let building = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.tapTownTile(Coord(4, 6))
+        XCTAssertEqual(model.notice?.text, "Cottage finished!")
+        XCTAssertEqual(model.state.town.building(id: building)?.isFinished, true)
+        XCTAssertEqual(model.townMode, .idle, "a finished cottage with coins waiting is collected, not picked")
+        XCTAssertNotNil(model.collectFlash)
+    }
+
+    func testBuyingAPieceReportsABuildThatEndedFirst() throws {
+        var g = gameWithFirstCottage()
+        let building = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        g.coins = 1_000
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.buyPiece(Item(chain: .stone, tier: 3))
+        XCTAssertEqual(model.state.town.building(id: building)?.isFinished, true)
+        XCTAssertTrue(try saved().town.building(id: building)?.isFinished ?? false)
+    }
+
+    func testThePartPutInAfterABuildEndedKeepsTheFinishInItsBanner() throws {
+        var g = gameWithFirstCottage()
+        let second = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let third = addBlueprint(.cottage, at: Coord(0, 0), partsIn: 3, to: &g)
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.tapStorage(0)
+        model.tapTownTile(Coord(0, 0))
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Cottage finished! The cottage is being built. Ready in 15 min.")
+        XCTAssertEqual(model.state.town.building(id: second)?.isFinished, true)
+        XCTAssertEqual(model.state.town.building(id: third)?.buildState, .beingBuilt(endsAt: clock.now.addingTimeInterval(900)))
+    }
+
+    func testAPartDraggedInAfterABuildEndedKeepsTheFinishInItsBannerToo() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        addBlueprint(.cottage, at: Coord(0, 0), partsIn: 3, to: &g)
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.dropPart(0, on: Coord(0, 0))
+        XCTAssertEqual(model.notice?.text, "Cottage finished! The cottage is being built. Ready in 15 min.")
+    }
+
+    func testAMilestoneFoundBeforeAPartGoesInIsNotLost() throws {
+        // Two cottages one after the other make three finished cottages, which frees the Warehouse blueprint. That news is
+        // given once, so the banner for the part that goes in next carries it.
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        addBlueprint(.cottage, at: Coord(4, 0), partsIn: 4, to: &g)
+        addBlueprint(.cottage, at: Coord(0, 0), partsIn: 3, to: &g)
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.tapStorage(0)
+        model.tapTownTile(Coord(0, 0))
+        XCTAssertEqual(
+            model.notice?.text,
+            "2 buildings finished! The Warehouse blueprint is free to build. The cottage is being built. Ready in 15 min."
+        )
+    }
+
+    func testAPartRefusedAfterABuildEndedStillReportsTheFinish() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        addBlueprint(.cottage, at: Coord(0, 0), partsIn: 3, to: &g)
+        // A Brick is no part of a cottage, so the blueprint refuses it.
+        g.storage = [Item(chain: .stone, tier: 3)]
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.tapStorage(0)
+        model.tapTownTile(Coord(0, 0))
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertTrue(model.notice?.text.hasPrefix("Cottage finished! ") ?? false, model.notice?.text ?? "no notice")
+    }
+
     // MARK: Reading a save
 
     func testOpeningASaveWhoseBuildEndedWhileClosedReportsItAndSavesIt() throws {
