@@ -14,7 +14,12 @@ final class GameModelNotesTests: XCTestCase {
         var systemAsks = 0
         var scheduled: [[PlannedNote]] = []
         var removals = 0
-        func askSystem() { systemAsks += 1 }
+        /// The system prompt's answer, called by the test when it answers.
+        var answerSystem: (@MainActor @Sendable () -> Void)?
+        func askSystem(then answered: @escaping @MainActor @Sendable () -> Void) {
+            systemAsks += 1
+            answerSystem = answered
+        }
         func scheduleIfAllowed(_ notes: [PlannedNote]) { scheduled.append(notes) }
         func removeAll() { removals += 1 }
     }
@@ -146,7 +151,7 @@ final class GameModelNotesTests: XCTestCase {
         XCTAssertEqual(notes.systemAsks, 1)
     }
 
-    func testNewsThatComesUnderTheCardWaitsAndTheCoveredBannerComesBackAfterIt() throws {
+    func testNewsThatComesUnderTheCardWaitsAndIsToldAloneAfterIt() throws {
         var g = game(energy: 0, countedSecondsAgo: 28)
         let id = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
         if let i = g.town.buildings.firstIndex(where: { $0.id == id }) {
@@ -159,7 +164,40 @@ final class GameModelNotesTests: XCTestCase {
         model.catchUp()
         XCTAssertEqual(model.notice?.text, "Out of energy. 1 more in 1 min 32 s.", "the finish waits under the card")
         model.answerNotesAsk(yes: false)
-        XCTAssertEqual(model.notice?.text, "Cottage finished! Out of energy. 1 more in 1 min 32 s.")
+        XCTAssertEqual(model.notice?.text, "Cottage finished!", "the old countdown is not shown again")
+    }
+
+    func testAfterYesNewsWaitsUntilTheSystemPromptIsAnswered() throws {
+        var g = game(energy: 0, countedSecondsAgo: 28)
+        let id = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        if let i = g.town.buildings.firstIndex(where: { $0.id == id }) {
+            g.town.buildings[i].buildEndsAt = clock.now.addingTimeInterval(30)
+        }
+        let model = try makeModel(g)
+        model.tapCell(GameState.toolShedStart)
+        clock.now = clock.now.addingTimeInterval(31)
+        model.catchUp()
+        model.answerNotesAsk(yes: true)
+        XCTAssertFalse(model.isAskingAboutNotes, "the card goes")
+        XCTAssertNotEqual(model.notice?.text, "Cottage finished!", "the system prompt still covers the screen")
+        notes.answerSystem?()
+        XCTAssertEqual(model.notice?.text, "Cottage finished!")
+    }
+
+    func testAnotherViewUncoveringDoesNotUncoverTheCard() throws {
+        var g = game(energy: 0, countedSecondsAgo: 28)
+        let id = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        if let i = g.town.buildings.firstIndex(where: { $0.id == id }) {
+            g.town.buildings[i].buildEndsAt = clock.now.addingTimeInterval(30)
+        }
+        let model = try makeModel(g)
+        model.tapCell(GameState.toolShedStart)
+        model.setCovered(false)
+        clock.now = clock.now.addingTimeInterval(31)
+        model.catchUp()
+        XCTAssertNotEqual(model.notice?.text, "Cottage finished!", "the finish still waits under the card")
+        model.answerNotesAsk(yes: false)
+        XCTAssertEqual(model.notice?.text, "Cottage finished!")
     }
 
     // MARK: Background and front

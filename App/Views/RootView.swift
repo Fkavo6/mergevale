@@ -14,6 +14,8 @@ struct RootView: View {
             TownView(model: model)
                 .tabItem { Label("Town", systemImage: "house.fill") }
         }
+        // While the notes card asks, VoiceOver cannot reach the screens or the tab bar behind it.
+        .accessibilityHidden(model.isAskingAboutNotes)
         .tint(Palette.newGame)
         // The notes card covers both screens and the tab bar while it asks (phase 4 spec section 5.2).
         .overlay {

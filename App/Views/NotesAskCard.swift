@@ -26,7 +26,11 @@ struct NotesAskCard: View {
             .frame(maxWidth: 420)
             .padding(24)
         }
-        .onAppear { questionFocused = true }
+        // VoiceOver moves to the question once the card has faded in; set at once, the move is often lost.
+        .task {
+            try? await Task.sleep(for: .milliseconds(400))
+            questionFocused = true
+        }
     }
 
     private var card: some View {

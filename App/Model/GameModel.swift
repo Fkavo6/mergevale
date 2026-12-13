@@ -44,8 +44,8 @@ final class GameModel {
     @ObservationIgnored private let settings: KeyValueStore
     /// The settings key for "the notes card has asked".
     static let notesAskedKey = "notes.asked"
-    /// The banner showing when the notes card opened, shown again when it closes so it is not lost under the card.
-    @ObservationIgnored private var noticeAtAsk: Notice?
+    /// True from a yes on the notes card until the system's own prompt is answered: that prompt covers the screen too.
+    @ObservationIgnored private var awaitingSystemAnswer = false
 
     @ObservationIgnored private var noticeCount = 0
     /// What the catch-up at the start of the action now running showed, nil when it found nothing. Any banner the action
@@ -161,6 +161,8 @@ final class GameModel {
     /// the catch-up news that waited meanwhile, so a finish or a level is never told only under a cover: in front of a
     /// banner an action showed under the cover (as it would have read with no cover), or alone.
     func setCovered(_ covered: Bool) {
+        // The notes card and the system prompt after it cover the screen whatever another view says.
+        let covered = covered || isAskingAboutNotes || awaitingSystemAnswer
         if covered, !isCovered {
             noticeIDAtCover = notice?.id
         }
@@ -543,26 +545,28 @@ final class GameModel {
     private func askAboutNotesIfDue() {
         guard notes != nil, !isAskingAboutNotes, !isCovered,
               settings.object(forKey: Self.notesAskedKey) as? Bool != true else { return }
-        noticeAtAsk = notice
         isAskingAboutNotes = true
         setCovered(true)
     }
 
     /// The answer on the notes card: Yes shows the system's prompt, Not now shows nothing more (spec section 5.2). Either
-    /// way the card does not come back. The banner the card covered is shown again when it timed out meanwhile or when news
-    /// waited under the card (the news then comes first), so neither goes unseen.
+    /// way the card does not come back. News that waited under the card is told when the screen is uncovered: at once after
+    /// Not now, and after the system's prompt is answered after Yes. The banner that opened the card is not shown again,
+    /// since the card may have been up long enough for it to be wrong (a countdown, a build since finished).
     func answerNotesAsk(yes: Bool) {
         guard isAskingAboutNotes else { return }
         isAskingAboutNotes = false
         settings.set(true, forKey: Self.notesAskedKey)
-        if yes {
-            notes?.askSystem()
+        guard yes, let notes else {
+            setCovered(false)
+            return
         }
-        if let covered = noticeAtAsk, notice?.id != covered.id || heldNews != nil {
-            show(covered.kind, covered.text)
+        awaitingSystemAnswer = true
+        notes.askSystem { [weak self] in
+            guard let self else { return }
+            self.awaitingSystemAnswer = false
+            self.setCovered(false)
         }
-        noticeAtAsk = nil
-        setCovered(false)
     }
 
     /// The notes to schedule when the app goes to the background (spec section 5.2): "Energy is full." when energy is on
@@ -577,7 +581,8 @@ final class GameModel {
         }
         var copy = state
         copy.catchUp(now: now)
-        // At most one step per building, with room to spare; the loop always ends since each step finishes a build.
+        // Each step finishes at least one build, so the loop always ends. The town has room for fewer than 20 buildings that
+        // are not finished, so the cap only guards the loop and never drops a note.
         var steps = 0
         while let end = copy.nextBuildEnd, steps < 20 {
             steps += 1
