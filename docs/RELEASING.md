@@ -2,7 +2,7 @@
 
 Drafted 2026-12-12, adapted from TileStride's `docs/RELEASING.md` (repo `Fkavo6/wendway`), which uploads to the same Apple team.
 
-Status: 0.3.0 (1) UPLOADED 2026-12-13 from the archive of commit `4c7e764` (phase 3B, merged into `main` as PR #2). No testers added yet. The next build is 0.3.0 (2) or later; raise `CURRENT_PROJECT_VERSION` first. The first build is for 5 testers to try the board, the town, the bakery, builders and town levels together. The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log).
+Status: 0.3.0 (1) UPLOADED 2026-12-13 from the archive of commit `4c7e764` (phase 3B, merged into `main` as PR #2). Processing finished: TestFlight shows build 1 of version 0.3.0 as "Ready to Submit", expiring in 90 days (checked 2026-12-13). No tester groups yet. The next build is 0.3.0 (2) or later; raise `CURRENT_PROJECT_VERSION` first. The first build is for 5 testers to try the board, the town, the bakery, builders and town levels together. The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log).
 
 Rule for Claude: do not run any upload or submit step without Flynn's explicit yes in chat for that step. Registering the App ID, creating the App Store Connect record, adding testers and submitting for Beta App Review each need their own yes.
 
@@ -11,7 +11,7 @@ Identifiers: bundle ID `com.dunewaterstudio.mergevale`. Team `7HGA3RHYGL` (Dune 
 ## 0. One-time setup (Flynn's yes for each)
 
 1. Register the explicit App ID in the Apple Developer portal: Certificates, Identifiers and Profiles, Identifiers, blue plus, App IDs, App. Description Mergevale, Bundle ID explicit `com.dunewaterstudio.mergevale`, no capabilities. TileStride found that `-allowProvisioningUpdates` does not register the App ID; without it the bundle ID is missing from App Store Connect's New App form. Done 2026-12-12.
-2. Create the app record in App Store Connect: Apps, blue plus, New App. Platform iOS, name Mergevale (if taken, ask Flynn for the fallback), primary language English (U.S.), bundle ID Mergevale - com.dunewaterstudio.mergevale, SKU `mergevale` (the SKU cannot be changed later), User Access Full Access. For anyone automating the form: in TileStride's run the Primary Language and Bundle ID menus did not take a scripted value and had to be chosen with the keyboard. Done 2026-12-13 (Flynn finished the form after another Chrome extension's pop-up blocked the browser tools).
+2. Create the app record in App Store Connect: Apps, blue plus, New App. Platform iOS, name Mergevale (if taken, ask Flynn for the fallback), primary language English (U.S.), bundle ID Mergevale - com.dunewaterstudio.mergevale, SKU `mergevale` (the SKU cannot be changed later), User Access Full Access. For anyone automating the form: in TileStride's run the Primary Language and Bundle ID menus did not take a scripted value and had to be chosen with the keyboard. Done 2026-12-13 by Flynn, after another Chrome extension's pop-up blocked the browser tools. Checked afterwards in App Information: SKU `mergevale`, primary language English (U.S.), bundle ID com.dunewaterstudio.mergevale, Apple ID 6846626723.
 3. `build/` and `Mergevale.xcodeproj` are in `.gitignore`. Stage files by explicit path, never `git add -A`.
 
 ## 1. Preflight (all must pass)
@@ -99,7 +99,7 @@ On the next tester build (after phase 3B), also try:
 
 - Flynn created the App Store Connect record (Mergevale, iOS, shows "1.0 Prepare for Submission").
 - `xcodebuild -exportArchive ... -allowProvisioningUpdates` with `build/ExportOptions.plist` (section 4): `Upload succeeded`, `** EXPORT SUCCEEDED **`. Log in `build/upload-0.3.0-1.log`.
-- Processing in App Store Connect and adding testers: not checked yet.
+- Checked later the same day: App Information shows SKU `mergevale` and English (U.S.); TestFlight shows build 1 of 0.3.0 "Ready to Submit", expires in 90 days, no groups or testers.
 
 2026-12-12 (branch `phase-3b`, 0.3.0 (1), not uploaded):
 
