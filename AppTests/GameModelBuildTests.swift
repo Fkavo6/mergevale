@@ -158,4 +158,118 @@ final class GameModelBuildTests: XCTestCase {
         XCTAssertEqual(reloaded?.isFinished, true)
         XCTAssertNil(reloaded?.buildEndsAt)
     }
+
+    func testCatchUpWithNothingDueShowsNothingAndDoesNotRewriteTheSave() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        XCTAssertNil(model.notice)
+        let bytes = try Data(contentsOf: saveURL)
+        try FileManager.default.removeItem(at: saveURL)
+        clock.now = clock.now.addingTimeInterval(600)
+        model.catchUp()
+        XCTAssertNil(model.notice, "ten minutes in, the 15 minute build is not due")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: saveURL.path), "nothing changed, so nothing was written")
+        try bytes.write(to: saveURL)
+    }
+
+    func testCatchUpPastACottageAndTheWarehouseBehindItSaysBoth() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        g.ownedBlueprints = [.warehouse]
+        addBlueprint(.warehouse, at: Coord(0, 0), partsIn: 7, to: &g)
+        let model = try makeModel(g)
+        XCTAssertNil(model.notice)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.catchUp()
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Cottage and Warehouse finished! Storage holds 16.")
+        XCTAssertEqual(try saved().storageCapacity, 16)
+    }
+
+    func testTheNamesFollowTheOrderTheBuildsFinished() throws {
+        var g = gameWithFirstCottage()
+        g.ownedBlueprints = [.warehouse]
+        addBlueprint(.warehouse, at: Coord(0, 0), partsIn: 7, to: &g)
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.catchUp()
+        XCTAssertEqual(model.notice?.text, "Warehouse and Cottage finished! Storage holds 16.")
+    }
+
+    func testCatchUpPastTwoBuildsOfTheSameKindCountsThem() throws {
+        var g = gameWithFirstCottage()
+        g.ownedBlueprints = [.warehouse]  // already owned, so no milestone sentence follows
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        addBlueprint(.cottage, at: Coord(0, 0), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.catchUp()
+        XCTAssertEqual(model.notice?.text, "2 buildings finished!")
+    }
+
+    func testCatchUpPastThreeBuildsCountsThem() throws {
+        var g = gameWithFirstCottage()
+        g.ownedBlueprints = [.warehouse]
+        for origin in [Coord(4, 6), Coord(0, 0), Coord(4, 0)] {
+            addBlueprint(.cottage, at: origin, partsIn: 4, to: &g)
+        }
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.catchUp()
+        XCTAssertEqual(model.notice?.text, "3 buildings finished!")
+    }
+
+    // MARK: Reading a save
+
+    func testOpeningASaveWhoseBuildEndedWhileClosedReportsItAndSavesIt() throws {
+        var g = gameWithFirstCottage()
+        let id = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        clock.now = clock.now.addingTimeInterval(3600)
+        let model = try makeModel(g)
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Cottage finished!")
+        XCTAssertEqual(model.state.town.building(id: id)?.isFinished, true)
+        let reloaded = try saved().town.building(id: id)
+        XCTAssertEqual(reloaded?.isFinished, true)
+        XCTAssertNil(reloaded?.buildEndsAt)
+    }
+
+    func testOpeningAVersion2SaveWithAFinishedCottageBringsTheFlourSackWithABanner() throws {
+        var g = GameState.newGame()
+        var cottage = Building(id: 1, kind: .cottage, origin: Coord(1, 6))
+        cottage.parts = parts(.cottage)
+        cottage.isFinished = true
+        cottage.earningSince = clock.now
+        g.town.buildings = [cottage]
+        g.town.nextBuildingID = 2
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(g)) as? [String: Any])
+        object["version"] = 2
+        try JSONSerialization.data(withJSONObject: object).write(to: saveURL)
+        let clock = self.clock
+        let model = GameModel(saveURL: saveURL, clock: { clock.now })
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "The Flour sack has arrived.")
+        XCTAssertTrue(model.state.hasGenerator(.bakery))
+        XCTAssertEqual(model.state.board[Coord(2, 7)], .generator(Generator(chain: .bakery)))
+        XCTAssertTrue(try saved().hasGenerator(.bakery), "the new state was saved")
+    }
+
+    func testOpeningASaveWithABuildingOffTheGridStartsANewGameAndKeepsTheFile() throws {
+        var g = GameState.newGame()
+        var cottage = Building(id: 1, kind: .cottage, origin: Coord(7, 9))
+        cottage.parts = parts(.cottage)
+        cottage.isFinished = true
+        g.town.buildings = [cottage]
+        g.town.nextBuildingID = 2
+        let bad = try JSONEncoder().encode(g)
+        try bad.write(to: saveURL)
+        let clock = self.clock
+        let model = GameModel(saveURL: saveURL, clock: { clock.now })
+        XCTAssertEqual(model.state, GameState.newGame())
+        XCTAssertNil(model.notice)
+        let corrupt = saveURL.appendingPathExtension("corrupt")
+        XCTAssertEqual(try Data(contentsOf: corrupt), bad, "the unreadable save is kept as it was")
+    }
 }

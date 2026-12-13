@@ -286,6 +286,7 @@ final class GameModelBakeryTests: XCTestCase {
 
     private func finished(_ kind: BuildingKind, id: Int, at origin: Coord) -> Building {
         var b = Building(id: id, kind: kind, origin: origin)
+        b.parts = Catalog.building(kind).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
         b.isFinished = true
         b.earningSince = clock.now
         return b

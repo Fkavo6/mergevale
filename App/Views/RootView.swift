@@ -12,8 +12,9 @@ struct RootView: View {
                 .tabItem { Label("Town", systemImage: "house.fill") }
         }
         .tint(Palette.newGame)
-        // One announcement per notice, whichever screen is showing it.
-        .onChange(of: model.notice?.id) {
+        // One announcement per notice, whichever screen is showing it. `initial` also reads out a banner set while the model
+        // was made, before any view existed (builds that ended while the app was closed).
+        .onChange(of: model.notice?.id, initial: true) {
             if let notice = model.notice {
                 AccessibilityNotification.Announcement(notice.text).post()
             }

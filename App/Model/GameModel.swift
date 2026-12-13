@@ -42,6 +42,9 @@ final class GameModel {
         self.calendar = calendar
         rng = SeededRNG(seed: UInt64.random(in: 0...UInt64.max))
         state = GameModel.loadOrStartNew(from: saveURL)
+        // Builds that ended while the app was closed finish now, and milestones that reading a save no longer hands out
+        // are handed out (phase 3 spec section 4.3). The banner is the first thing the player sees.
+        catchUp()
     }
 
     /// The saved game, or a new one. A file that exists but cannot be read is kept beside it as `.corrupt`

@@ -16,6 +16,40 @@ public struct Building: Hashable, Codable, Sendable, Identifiable {
     /// finished.
     public var buildEndsAt: Date?
 
+    private enum CodingKeys: String, CodingKey {
+        case id, kind, origin, parts, isFinished, bubble, earningSince, buildEndsAt
+    }
+
+    /// Reads a building and checks it (phase 3 spec section 6): every tile on the grid, the bubble between 0 and its cap,
+    /// no part it does not take or more than it needs, and all parts in when it is finished or being built. A building
+    /// that fails makes the whole save unreadable, so the app keeps it as `.corrupt` and starts a new game.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        kind = try c.decode(BuildingKind.self, forKey: .kind)
+        origin = try c.decode(Coord.self, forKey: .origin)
+        parts = try c.decode([Item].self, forKey: .parts)
+        isFinished = try c.decode(Bool.self, forKey: .isFinished)
+        bubble = try c.decode(Int.self, forKey: .bubble)
+        earningSince = try c.decodeIfPresent(Date.self, forKey: .earningSince)
+        buildEndsAt = try c.decodeIfPresent(Date.self, forKey: .buildEndsAt)
+        if let problem {
+            throw DecodingError.dataCorruptedError(forKey: .id, in: c, debugDescription: "Building \(id): \(problem)")
+        }
+    }
+
+    /// Why this building cannot be right, nil when it can.
+    private var problem: String? {
+        // The origin first, so working out the other tiles cannot overflow.
+        guard Town.contains(origin), tiles.allSatisfy(Town.contains) else { return "not on the grid" }
+        guard (0...spec.bubbleCap).contains(bubble) else { return "bubble out of range" }
+        guard parts.allSatisfy({ spec.needed($0) > 0 }), spec.parts.allSatisfy({ stillNeeds($0.item) >= 0 }) else {
+            return "parts it does not take"
+        }
+        if (isFinished || buildEndsAt != nil) && !hasAllParts { return "finished or being built without all its parts" }
+        return nil
+    }
+
     /// A new, empty blueprint.
     public init(id: Int, kind: BuildingKind, origin: Coord) {
         self.id = id
