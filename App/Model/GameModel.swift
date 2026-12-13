@@ -28,6 +28,10 @@ final class GameModel {
     @ObservationIgnored private let calendar: Calendar
 
     @ObservationIgnored private var noticeCount = 0
+    /// What the catch-up at the start of the action now running showed, nil when it found nothing. Any banner the action
+    /// then shows follows this text (see `show`), so news that is told only once is never replaced. It is set by
+    /// `caughtUpNow()` and cleared when the action ends, so it never reaches a later, unrelated banner.
+    @ObservationIgnored private var catchUpText: String?
 
     @ObservationIgnored private var rng: SeededRNG
     private let saveURL: URL
@@ -139,6 +143,9 @@ final class GameModel {
     func sendSelectedToTown() {
         guard let c = selected else { return }
         selected = nil
+        // Storage room depends on a finished Warehouse, so a build that ended while the app was closed counts.
+        defer { catchUpText = nil }
+        caughtUpNow()
         switch state.sendToTown(from: c) {
         case .sent(let item):
             show(.townNews, joined("\(item.name) went to the town.", landWaitingGenerators()))
@@ -173,8 +180,8 @@ final class GameModel {
     }
 
     /// What to tell the player about what a catch-up found (phase 3 spec section 4.3), nil when nothing happened. First the
-    /// buildings that finished ("Cottage finished!", "Cottage and Warehouse finished!", "3 buildings finished!", with
-    /// "Storage holds 16." when a Warehouse is among them), then the milestone sentences.
+    /// buildings that finished ("Cottage finished!", "Cottage and Warehouse finished!", "Warehouse and cottage finished!",
+    /// "3 buildings finished!", with "Storage holds 16." when a Warehouse is among them), then the milestone sentences.
     private func newsText(_ news: TownNews) -> String? {
         joinedOptional(finishedText(news.finished), milestoneText(news.milestones))
     }
@@ -186,7 +193,7 @@ final class GameModel {
         if kinds.count == 1 {
             text = "\(Catalog.building(first).name) finished!"
         } else if kinds.count == 2, kinds[0] != kinds[1] {
-            text = "\(Catalog.building(kinds[0]).name) and \(Catalog.building(kinds[1]).name) finished!"
+            text = "\(Catalog.building(kinds[0]).name) and \(Catalog.building(kinds[1]).nameInSentence) finished!"
         } else {
             text = "\(kinds.count) buildings finished!"
         }
@@ -225,19 +232,29 @@ final class GameModel {
         return !state.town.touchesRoad(b)
     }
 
-    /// Starts choosing a place for blueprint `kind`, if the Build menu would offer it: owned, and not in the town yet.
+    /// Starts choosing a place for blueprint `kind`, if the Build menu would offer it: owned, and not in the town yet. The
+    /// town catches up first, because what the menu offers depends on the milestones reached.
     func startPlacing(_ kind: BuildingKind) {
+        defer { catchUpText = nil }
+        caughtUpNow()
+        beginPlacing(kind)
+    }
+
+    /// `startPlacing(_:)` for a town that was just brought up to now.
+    private func beginPlacing(_ kind: BuildingKind) {
         guard state.town.blueprint == nil, state.blueprintStatus(kind) == .ready else { return }
         townMode = .placing(kind)
     }
 
     /// Buys blueprint `kind` and goes straight to choosing where it goes. With too few coins nothing is spent and the
-    /// banner says the price.
+    /// banner says the price. The town catches up first, so a blueprint a finished build just made free is not bought.
     func buyBlueprint(_ kind: BuildingKind) {
+        defer { catchUpText = nil }
+        caughtUpNow()
         switch state.buyBlueprint(kind) {
         case .bought:
             save()
-            startPlacing(kind)
+            beginPlacing(kind)
         case .notEnoughCoins(let price):
             show(.notAllowed, "The \(Catalog.building(kind).name) blueprint costs \(price) coins.")
         case .alreadyOwned:
@@ -275,7 +292,8 @@ final class GameModel {
     /// A tap on town tile `c`, read according to the mode. The town is brought up to now first, once, so a finish that is due
     /// is reported and the tap works on the town as it is.
     func tapTownTile(_ c: Coord) {
-        let (now, news) = caughtUpNow()
+        defer { catchUpText = nil }
+        let now = caughtUpNow()
         switch townMode {
         case .road:
             if state.town.roads.contains(c) {
@@ -305,7 +323,7 @@ final class GameModel {
                 show(.notAllowed, "Tap the blueprint to put the part in.")
                 return
             }
-            putPart(index, now: now, news: news)
+            putPart(index, now: now)
         case .producer(let index):
             // A tile that does not fit keeps the pick, so the next tap can try another tile.
             if putProducer(index, at: c, now: now) != .doesNotFit {
@@ -330,14 +348,16 @@ final class GameModel {
 
     /// The end of a drag of building `id` to a new top left tile.
     func dragBuilding(_ id: Int, to origin: Coord) {
+        defer { catchUpText = nil }
         townMode = .idle
-        moveBuilding(id, to: origin, now: caughtUpNow().now)
+        moveBuilding(id, to: origin, now: caughtUpNow())
     }
 
     /// The end of a drag of the stored piece at `index` onto tile `c`.
     func dropPart(_ index: Int, on c: Coord) {
+        defer { catchUpText = nil }
         townMode = .idle
-        let (now, news) = caughtUpNow()
+        let now = caughtUpNow()
         if state.storage.indices.contains(index), Catalog.producerBuilding(for: state.storage[index]) != nil {
             putProducer(index, at: c, now: now)
             return
@@ -350,7 +370,7 @@ final class GameModel {
             show(.notAllowed, "Tap the blueprint to put the part in.")
             return
         }
-        putPart(index, now: now, news: news)
+        putPart(index, now: now)
     }
 
     func removePickedBlueprint() {
@@ -387,10 +407,13 @@ final class GameModel {
     }
 
     /// Brings the town up to now before an action and hands back that same moment, so the action works on the town as it
-    /// is. `news` is the banner text the catch-up showed, nil when nothing happened. Drawing never calls this.
-    private func caughtUpNow() -> (now: Date, news: String?) {
+    /// is. What the catch-up showed is kept in `catchUpText` for the action's own banner to follow. Drawing never calls
+    /// this.
+    @discardableResult
+    private func caughtUpNow() -> Date {
         let now = clock()
-        return (now, catchUp(at: now))
+        catchUpText = catchUp(at: now)
+        return now
     }
 
     /// The earliest moment a build under way finishes, nil when none is. The app wakes then to catch up.
@@ -412,7 +435,8 @@ final class GameModel {
 
     /// Buys shop piece `item` at today's price. It lands on the board in the empty cell nearest the middle.
     func buyPiece(_ item: Item) {
-        let (now, _) = caughtUpNow()
+        defer { catchUpText = nil }
+        let now = caughtUpNow()
         switch state.buyPiece(item, now: now, calendar: calendar) {
         case .bought:
             show(.townNews, "\(item.name) went to the board.")
@@ -437,7 +461,8 @@ final class GameModel {
     /// true whenever the tap was used, so `tapTownTile` does not pick the building for moving.
     @discardableResult
     func collect(_ id: Int) -> Bool {
-        collect(id, now: caughtUpNow().now)
+        defer { catchUpText = nil }
+        return collect(id, now: caughtUpNow())
     }
 
     /// `collect(_:)` at a moment the town was already brought up to.
@@ -479,32 +504,30 @@ final class GameModel {
         return result
     }
 
-    /// Puts the stored part at `index` into the blueprint at `now`, a moment the town was already brought up to. `news` is
-    /// what that catch-up showed. When this shows a banner of its own, the banner is that news followed by this text, so a
-    /// finish or a milestone, which are reported only once, are never lost. With no banner of its own (a part that is not
-    /// the last) the catch-up banner stays.
-    private func putPart(_ index: Int, now: Date, news: String?) {
-        func banner(_ text: String) -> String { news.map { joined($0, text) } ?? text }
+    /// Puts the stored part at `index` into the blueprint at `now`, a moment the town was already brought up to. Its banner
+    /// follows what that catch-up showed (see `show`). With no banner of its own (a part that is not the last) the
+    /// catch-up banner stays.
+    private func putPart(_ index: Int, now: Date) {
         switch state.addPart(fromStorage: index, now: now) {
         case .allPartsIn(let id, let found):
             if found.finished.contains(id) {
                 // The town's first cottage takes no time, so it is finished already.
-                if let text = newsText(found) { show(.townNews, banner(text)) }
+                if let text = newsText(found) { show(.townNews, text) }
             } else if let spec = state.town.building(id: id)?.spec,
                       case .beingBuilt(let endsAt)? = state.town.building(id: id)?.buildState {
-                show(.townNews, banner("The \(spec.nameInSentence) is being built. Ready in \(BuildTime.short(endsAt.timeIntervalSince(now)))."))
+                show(.townNews, "The \(spec.nameInSentence) is being built. Ready in \(BuildTime.short(endsAt.timeIntervalSince(now))).")
             } else {
                 let name = state.town.building(id: id)?.spec.nameInSentence ?? "building"
-                show(.townNews, banner("All parts are in. The \(name) waits for a builder."))
+                show(.townNews, "All parts are in. The \(name) waits for a builder.")
             }
             save()
         case .added:
             save()
         case .notNeeded(let item):
             let name = state.town.blueprint?.spec.nameInSentence ?? "blueprint"
-            show(.notAllowed, banner("The \(name) has all its \(item.name)s."))
+            show(.notAllowed, "The \(name) has all its \(item.name)s.")
         case .noBlueprint:
-            show(.notAllowed, banner("Place a blueprint first. Tap Build."))
+            show(.notAllowed, "Place a blueprint first. Tap Build.")
         case .noSuchPart:
             break
         }
@@ -518,9 +541,14 @@ final class GameModel {
         }
     }
 
+    /// Shows a banner. While an action runs, the text the action's catch-up showed comes first, joined with a space, and is
+    /// then used up: a finish or a milestone is told once, so a later banner of the action must not drop it, and a second
+    /// banner must not repeat it. The kind is the banner's own, so a refusal stays `.notAllowed`.
     private func show(_ kind: Notice.Kind, _ text: String) {
+        let full = catchUpText.map { "\($0) \(text)" } ?? text
+        catchUpText = nil
         noticeCount += 1
-        notice = Notice(id: noticeCount, kind: kind, text: text)
+        notice = Notice(id: noticeCount, kind: kind, text: full)
     }
 
     private func report(_ result: MoveResult) {

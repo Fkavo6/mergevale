@@ -195,7 +195,7 @@ final class GameModelBuildTests: XCTestCase {
         let model = try makeModel(g)
         clock.now = clock.now.addingTimeInterval(86_400)
         model.catchUp()
-        XCTAssertEqual(model.notice?.text, "Warehouse and Cottage finished! Storage holds 16.")
+        XCTAssertEqual(model.notice?.text, "Warehouse and cottage finished! Storage holds 16.", "the second name reads inside a sentence")
     }
 
     func testCatchUpPastTwoBuildsOfTheSameKindCountsThem() throws {
@@ -379,6 +379,94 @@ final class GameModelBuildTests: XCTestCase {
         model.tapTownTile(Coord(0, 0))
         XCTAssertEqual(model.notice?.kind, .notAllowed)
         XCTAssertTrue(model.notice?.text.hasPrefix("Cottage finished! ") ?? false, model.notice?.text ?? "no notice")
+    }
+
+    func testBuyingAPieceAfterABuildEndedShowsTheFinishThenTheBuyBanner() throws {
+        var g = gameWithFirstCottage()
+        let building = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        g.coins = 1_000
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.buyPiece(Item(chain: .stone, tier: 3))
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Cottage finished! Brick went to the board.")
+        XCTAssertEqual(model.state.town.building(id: building)?.isFinished, true)
+    }
+
+    func testARefusedActionKeepsItsKindAndFollowsTheFinishItFound() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        model.startPlacing(.cottage)
+        XCTAssertEqual(model.townMode, .placing(.cottage))
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.tapTownTile(Coord(3, 8))  // a road tile: the blueprint does not fit
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "Cottage finished! The cottage does not fit there.")
+    }
+
+    func testSendingToTownUsesAWarehouseWhoseBuildEndedUnseen() throws {
+        var g = gameWithFirstCottage()
+        g.ownedBlueprints = [.warehouse]
+        let warehouse = addBlueprint(.warehouse, at: Coord(0, 0), partsIn: 7, to: &g)
+        g.storage = Array(repeating: Item(chain: .stone, tier: 3), count: Economy.storageSize)
+        let topTier = Item(chain: .lumber, tier: 6)
+        g.board[Coord(5, 1)] = .item(topTier)
+        let model = try makeModel(g)
+        XCTAssertEqual(model.state.town.building(id: warehouse)?.isFinished, false)
+        XCTAssertEqual(model.state.storage.count, 6, "storage is full until the Warehouse is finished")
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.sendToTown(from: Coord(5, 1))
+        XCTAssertEqual(model.state.storage.count, 7)
+        XCTAssertEqual(model.state.storage.last, topTier)
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertTrue(model.notice?.text.hasPrefix("Warehouse finished! Storage holds 16.") ?? false, model.notice?.text ?? "no notice")
+    }
+
+    /// Three cottages in all, the last two with builds that end unseen, so the Warehouse blueprint is free once the town
+    /// catches up. The model is made at the clock's time; the clock then moves a day on.
+    private func modelWhoseThirdCottageEndedUnseen(coins: Int = 0) throws -> GameModel {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        addBlueprint(.cottage, at: Coord(4, 0), partsIn: 4, to: &g)
+        g.coins = coins
+        let model = try makeModel(g)
+        XCTAssertFalse(model.state.owns(.warehouse))
+        clock.now = clock.now.addingTimeInterval(86_400)
+        return model
+    }
+
+    func testStartingToPlaceTheWarehouseSeesTheBlueprintTheLastCottageFreed() throws {
+        let model = try modelWhoseThirdCottageEndedUnseen()
+        model.startPlacing(.warehouse)
+        XCTAssertEqual(model.townMode, .placing(.warehouse))
+        XCTAssertTrue(model.state.owns(.warehouse))
+    }
+
+    func testBuyingTheWarehouseBlueprintSpendsNothingWhenTheLastCottageFreedIt() throws {
+        let model = try modelWhoseThirdCottageEndedUnseen(coins: 500)
+        model.buyBlueprint(.warehouse)
+        XCTAssertEqual(model.state.coins, 500, "it was free by then")
+        XCTAssertTrue(model.state.owns(.warehouse))
+        XCTAssertEqual(model.notice?.text, "2 buildings finished! The Warehouse blueprint is free to build.")
+    }
+
+    func testNewsFoundByOneActionIsNotRepeatedBySomethingLater() throws {
+        var g = gameWithFirstCottage()
+        let building = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        g.storage = [wall]
+        g.coins = 100  // enough for the buy below whatever the cottage pays
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        XCTAssertTrue(model.collect(building))
+        XCTAssertEqual(model.notice?.text, "Cottage finished!", "collecting coins has no banner of its own, so the news stays")
+        // Something that does not catch up shows a banner of its own: it carries nothing from the action before.
+        model.tapStorage(0)
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "Place a blueprint first. Tap Build.")
+        // An action that catches up and finds nothing carries nothing either.
+        model.buyPiece(Item(chain: .stone, tier: 4))
+        XCTAssertEqual(model.notice?.text, "Brick stack went to the board.")
     }
 
     // MARK: Reading a save
