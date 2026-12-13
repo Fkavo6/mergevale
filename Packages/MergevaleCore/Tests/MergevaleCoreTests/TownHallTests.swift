@@ -181,4 +181,20 @@ final class TownHallTests: XCTestCase {
         XCTAssertEqual(g.storage.count, g.storageCapacity + 1)
         XCTAssertEqual(g.sendToTown(from: Coord(1, 0)), .storageFull, "storage already holds the one it needs")
     }
+
+    /// The exception lets storage go one over its size, never more: the next needed part waits until the first goes in.
+    func testAFullStorageTakesOnlyOneNeededPieceOverItsSize() {
+        let oven = Item(chain: .bakery, tier: 6)
+        var hall = Building(id: 2, kind: .townhall, origin: Coord(0, 0))
+        hall.parts = [wall]
+        var g = game([hall])
+        g.storage = Array(repeating: oven, count: g.storageCapacity)
+        g.board[Coord(0, 0)] = .item(wall)
+        g.board[Coord(1, 0)] = .item(foundation)
+        XCTAssertEqual(g.sendToTown(from: Coord(0, 0)), .sent(wall))
+        XCTAssertEqual(g.storage.count, g.storageCapacity + 1)
+        XCTAssertEqual(g.sendToTown(from: Coord(1, 0)), .storageFull, "already one over")
+        _ = g.addPart(fromStorage: g.storage.count - 1, now: t0)
+        XCTAssertEqual(g.sendToTown(from: Coord(1, 0)), .sent(foundation), "room for one over again")
+    }
 }
