@@ -200,13 +200,13 @@ final class GameModelBuildTests: XCTestCase {
 
     func testCatchUpPastTwoBuildsOfTheSameKindCountsThem() throws {
         var g = gameWithFirstCottage()
-        g.ownedBlueprints = [.warehouse]  // already owned, so no milestone sentence follows
+        g.ownedBlueprints = [.warehouse]  // already owned, so only the level and the Flower basket follow
         addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
         addBlueprint(.cottage, at: Coord(0, 0), partsIn: 4, to: &g)
         let model = try makeModel(g)
         clock.now = clock.now.addingTimeInterval(86_400)
         model.catchUp()
-        XCTAssertEqual(model.notice?.text, "2 buildings finished!")
+        XCTAssertEqual(model.notice?.text, "2 buildings finished! Town level 2! The Flower basket has arrived.")
     }
 
     func testCatchUpPastThreeBuildsCountsThem() throws {
@@ -218,7 +218,7 @@ final class GameModelBuildTests: XCTestCase {
         let model = try makeModel(g)
         clock.now = clock.now.addingTimeInterval(86_400)
         model.catchUp()
-        XCTAssertEqual(model.notice?.text, "3 buildings finished!")
+        XCTAssertEqual(model.notice?.text, "3 buildings finished! Town level 2! The Flower basket has arrived.")
     }
 
     func testABuildingThatIsNotFinishedNeverNeedsARoad() throws {
@@ -351,8 +351,8 @@ final class GameModelBuildTests: XCTestCase {
     }
 
     func testAMilestoneFoundBeforeAPartGoesInIsNotLost() throws {
-        // Two cottages one after the other make three finished cottages, which frees the Warehouse blueprint. That news is
-        // given once, so the banner for the part that goes in next carries it.
+        // Two cottages one after the other make three finished cottages: town level 2, which frees the Warehouse blueprint
+        // and brings the Flower basket. That news is given once, so the banner for the part that goes in next carries it.
         var g = gameWithFirstCottage()
         addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
         addBlueprint(.cottage, at: Coord(4, 0), partsIn: 4, to: &g)
@@ -363,7 +363,7 @@ final class GameModelBuildTests: XCTestCase {
         model.tapTownTile(Coord(0, 0))
         XCTAssertEqual(
             model.notice?.text,
-            "2 buildings finished! The Warehouse blueprint is free to build. The cottage is being built. Ready in 15 min."
+            "2 buildings finished! Town level 2! The Warehouse blueprint is free to build. The Flower basket has arrived. The cottage is being built. Ready in 15 min."
         )
     }
 
@@ -448,7 +448,10 @@ final class GameModelBuildTests: XCTestCase {
         model.buyBlueprint(.warehouse)
         XCTAssertEqual(model.state.coins, 500, "it was free by then")
         XCTAssertTrue(model.state.owns(.warehouse))
-        XCTAssertEqual(model.notice?.text, "2 buildings finished! The Warehouse blueprint is free to build.")
+        XCTAssertEqual(
+            model.notice?.text,
+            "2 buildings finished! Town level 2! The Warehouse blueprint is free to build. The Flower basket has arrived."
+        )
         XCTAssertEqual(model.townMode, .placing(.warehouse), "a free blueprint goes to placing like a bought one")
     }
 
@@ -536,6 +539,38 @@ final class GameModelBuildTests: XCTestCase {
         }
         g.town.nextBuildingID = 4
         let model = try makeModel(g)
-        XCTAssertEqual(model.notice?.text, "The Warehouse blueprint is free to build. The Flour sack has arrived.")
+        XCTAssertEqual(
+            model.notice?.text,
+            "Town level 2! The Warehouse blueprint is free to build. The Flour sack has arrived. The Flower basket has arrived."
+        )
+    }
+
+    // MARK: Saves from 3A
+
+    func testAVersion4SaveTellsItsTownLevelOnce() throws {
+        // Three finished cottages with their milestones handed out in 3A: the Flour sack is on the board and the Warehouse
+        // is owned, but 3A had no levels.
+        var g = GameState.newGame()
+        for (i, origin) in [Coord(0, 0), Coord(2, 0), Coord(4, 0)].enumerated() {
+            var b = Building(id: i + 1, kind: .cottage, origin: origin)
+            b.parts = parts(.cottage)
+            b.isFinished = true
+            b.earningSince = clock.now
+            g.town.buildings.append(b)
+        }
+        g.town.nextBuildingID = 4
+        g.board[Coord(2, 7)] = .generator(Generator(chain: .bakery))
+        g.ownedBlueprints = [.warehouse]
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(g)) as? [String: Any])
+        object["version"] = 4
+        object["levelReached"] = nil
+        try JSONSerialization.data(withJSONObject: object).write(to: saveURL)
+        let clock = self.clock
+        let first = GameModel(saveURL: saveURL, clock: { clock.now })
+        XCTAssertEqual(first.notice?.text, "Town level 2! The Flower basket has arrived.", "the Warehouse is owned already")
+        XCTAssertEqual(try saved().version, 5)
+        XCTAssertEqual(try saved().levelReached, 2)
+        let second = GameModel(saveURL: saveURL, clock: { clock.now })
+        XCTAssertNil(second.notice, "told once")
     }
 }

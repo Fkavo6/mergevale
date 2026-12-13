@@ -30,8 +30,8 @@ public struct GeneratorLanding: Equatable, Sendable {
 /// Everything the game saves (spec section 5).
 public struct GameState: Hashable, Codable, Sendable {
     /// The save format: 1 was phase 1 (written without this key), 2 was phase 2A (the town), 3 was phase 2B (bakery,
-    /// blueprints, shop). 4 is phase 3A (build timers).
-    public static let currentVersion = 4
+    /// blueprints, shop), 4 was phase 3A (build timers). 5 is phase 3B (town levels and the daily gift).
+    public static let currentVersion = 5
 
     public private(set) var version: Int
     public var board: Board
@@ -47,6 +47,9 @@ public struct GameState: Hashable, Codable, Sendable {
     public var ownedBlueprints: Set<BuildingKind>
     /// The shop's buy counts for the date they were made on, for the rising prices.
     public var shop: ShopLedger
+    /// The highest town level whose news was given (phase 3 spec sections 5.3 and 6). The level itself is worked out from
+    /// the town (`townLevel`); this only remembers what the player was told, so each level's news comes once.
+    public var levelReached: Int
 
     public init(
         board: Board = Board(),
@@ -56,7 +59,8 @@ public struct GameState: Hashable, Codable, Sendable {
         coins: Int = 0,
         pendingGenerators: [ChainID] = [],
         ownedBlueprints: Set<BuildingKind> = [],
-        shop: ShopLedger = ShopLedger()
+        shop: ShopLedger = ShopLedger(),
+        levelReached: Int = 1
     ) {
         version = GameState.currentVersion
         self.board = board
@@ -67,10 +71,11 @@ public struct GameState: Hashable, Codable, Sendable {
         self.pendingGenerators = pendingGenerators
         self.ownedBlueprints = ownedBlueprints
         self.shop = shop
+        self.levelReached = levelReached
     }
 
     private enum CodingKeys: String, CodingKey {
-        case version, board, discovered, town, storage, coins, pendingGenerators, ownedBlueprints, shop
+        case version, board, discovered, town, storage, coins, pendingGenerators, ownedBlueprints, shop, levelReached
     }
 
     /// The most coins a save may hold. More reads as this many, and a negative count as 0: an amount is a number to
@@ -78,8 +83,10 @@ public struct GameState: Hashable, Codable, Sendable {
     static let maxCoins = 1_000_000_000
 
     /// Reads saves from every phase (spec section 5). A phase 1 save has no version, town, storage or coins. It loads
-    /// with its board and discovered pieces unchanged, a new town, and the Clay pit added to the board. Milestones (the
-    /// Flour sack, the Warehouse blueprint) are not handed out here: the app runs `catchUp(now:)` after reading a save and
+    /// with its board and discovered pieces unchanged, a new town, and the Clay pit added to the board. A save before
+    /// version 5 has no `levelReached` and reads it as 1, so a town that already has the points hears its level news once,
+    /// from the first catch-up. A saved level outside 1 to the top level is held in range. Milestones (the Flour sack, the
+    /// Flower basket, levels, blueprints) are not handed out here: the app runs `catchUp(now:)` after reading a save and
     /// shows what it finds.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -92,6 +99,8 @@ public struct GameState: Hashable, Codable, Sendable {
         pendingGenerators = try container.decodeIfPresent([ChainID].self, forKey: .pendingGenerators) ?? []
         ownedBlueprints = try container.decodeIfPresent(Set<BuildingKind>.self, forKey: .ownedBlueprints) ?? []
         shop = try container.decodeIfPresent(ShopLedger.self, forKey: .shop) ?? ShopLedger()
+        let savedLevel = try container.decodeIfPresent(Int.self, forKey: .levelReached) ?? 1
+        levelReached = min(max(savedLevel, 1), TownLevel.topLevel)
         version = GameState.currentVersion
         if savedVersion < 2 {
             pendingGenerators.append(.roofing)
@@ -110,6 +119,7 @@ public struct GameState: Hashable, Codable, Sendable {
         try container.encode(pendingGenerators, forKey: .pendingGenerators)
         try container.encode(ownedBlueprints, forKey: .ownedBlueprints)
         try container.encode(shop, forKey: .shop)
+        try container.encode(levelReached, forKey: .levelReached)
     }
 
     /// Where the starting generators sit: the bottom row, either side of the middle.

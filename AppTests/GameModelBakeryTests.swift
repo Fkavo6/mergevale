@@ -418,7 +418,10 @@ final class GameModelBakeryTests: XCTestCase {
         clock.now = clock.now.addingTimeInterval(86_400)
         model.catchUp()
         XCTAssertEqual(model.notice?.kind, .townNews)
-        XCTAssertEqual(model.notice?.text, "Cottage finished! The Warehouse blueprint is free to build.")
+        XCTAssertEqual(
+            model.notice?.text,
+            "Cottage finished! Town level 2! The Warehouse blueprint is free to build. The Flower basket has arrived."
+        )
         XCTAssertTrue(model.state.ownedBlueprints.contains(.warehouse))
         XCTAssertTrue(try saved().ownedBlueprints.contains(.warehouse))
     }

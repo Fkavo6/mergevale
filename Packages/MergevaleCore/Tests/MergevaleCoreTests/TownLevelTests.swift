@@ -79,4 +79,66 @@ final class TownLevelTests: XCTestCase {
         XCTAssertEqual(g.townLevel.level, 2)
         XCTAssertEqual(g.townLevel, TownLevel(town: g.town))
     }
+
+    // MARK: Level news
+
+    let t0 = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    let flowerBasket = Occupant.generator(Generator(chain: .garden))
+
+    /// A new game with the Flour sack already on the board at (2,7) and `cottages` finished cottages along the top rows.
+    func game(cottages: Int) -> GameState {
+        var g = GameState.newGame()
+        g.board[Coord(2, 7)] = .generator(Generator(chain: .bakery))
+        g.town = town(cottages: cottages)
+        g.town.roads = Economy.startingRoad
+        return g
+    }
+
+    func testReachingLevel2IsToldOnceAndBringsTheFlowerBasket() {
+        var g = game(cottages: 3)
+        XCTAssertEqual(g.levelReached, 1)
+        let news = g.catchUp(now: t0)
+        XCTAssertEqual(news.milestones.levels, [2])
+        XCTAssertEqual(g.levelReached, 2)
+        XCTAssertEqual(news.milestones.landed, [GeneratorLanding(chain: .garden, at: Coord(3, 7))],
+                       "nearest (3,8), which holds the Clay pit; (2,7) holds the Flour sack")
+        XCTAssertEqual(g.board[Coord(3, 7)], flowerBasket)
+        XCTAssertTrue(g.catchUp(now: t0).isEmpty, "only once")
+    }
+
+    func testBelowLevel2ThereIsNoLevelNewsAndNoFlowerBasket() {
+        var g = game(cottages: 2)
+        XCTAssertTrue(g.catchUp(now: t0).isEmpty)
+        XCTAssertFalse(g.hasGenerator(.garden))
+        XCTAssertEqual(g.levelReached, 1)
+    }
+
+    func testOneCatchUpCanCrossTwoLevels() {
+        var g = game(cottages: 8)
+        let news = g.catchUp(now: t0)
+        XCTAssertEqual(news.milestones.levels, [2, 3], "each level crossed, lowest first")
+        XCTAssertEqual(g.levelReached, 3)
+        XCTAssertEqual(news.milestones.landed.map(\.chain), [.garden])
+    }
+
+    func testOnAFullBoardTheFlowerBasketWaits() {
+        var g = game(cottages: 3)
+        for c in Board.allCoords where g.board[c] == nil { g.board[c] = .item(Item(chain: .stone, tier: 1)) }
+        let news = g.catchUp(now: t0)
+        XCTAssertEqual(news.milestones.levels, [2])
+        XCTAssertEqual(news.milestones.landed, [])
+        XCTAssertEqual(news.milestones.waiting, [.garden])
+        XCTAssertEqual(g.pendingGenerators, [.garden])
+        XCTAssertTrue(g.catchUp(now: t0).isEmpty, "waiting counts as having it")
+    }
+
+    func testTheFlourSackAndTheFlowerBasketCanArriveTogether() {
+        var g = game(cottages: 3)
+        g.board[Coord(2, 7)] = nil  // like a 2A save: finished cottages and no Flour sack yet
+        let news = g.catchUp(now: t0)
+        XCTAssertEqual(news.milestones.landed, [
+            GeneratorLanding(chain: .bakery, at: Coord(2, 7)),
+            GeneratorLanding(chain: .garden, at: Coord(3, 7)),
+        ])
+    }
 }
