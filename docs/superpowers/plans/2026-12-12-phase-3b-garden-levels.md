@@ -3941,10 +3941,45 @@ In `App/Views/NoticeBanner.swift`, replace:
 with:
 
 ```swift
-    /// Three lines of bold text and their padding, since a catch-up's news joined with a level and an arrival runs long.
-    /// The text grows with the reader's text size up to the largest standard size, shrinking to fit; past that VoiceOver
-    /// and the accessibility label carry the whole text.
-    static let height: CGFloat = 72
+    /// The room the board keeps for the banner: two lines of bold text and their padding. A longer banner (up to three
+    /// lines, since a catch-up's news joined with a level and an arrival runs long) grows past this room, centered on it,
+    /// over the top of the board for its few seconds; it takes no taps, so the board under it still works. The text grows with
+    /// the reader's text size up to the largest standard size, shrinking to fit; past that VoiceOver and the
+    /// accessibility label carry the whole text.
+    static let height: CGFloat = 52
+```
+
+In `App/Views/NoticeBanner.swift`, replace:
+
+```swift
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(
+```
+
+with:
+
+```swift
+        .frame(maxWidth: .infinity)
+        // Its own height, so a three line banner is not squeezed into the two line room the screens keep.
+        .fixedSize(horizontal: false, vertical: true)
+        .animation(
+```
+
+In `App/Views/BoardView.swift`, replace:
+
+```swift
+                .frame(height: NoticeBanner.height)
+                grid(side: side)
+```
+
+with:
+
+```swift
+                .frame(height: NoticeBanner.height)
+                // Drawn over the grid, so a banner taller than its room (centered on it) shows over the top row instead of
+                // under it. One and two line banners sit as before.
+                .zIndex(1)
+                grid(side: side)
 ```
 
 In `App/Views/NoticeBanner.swift`, replace:
@@ -4256,7 +4291,7 @@ with:
   - With two full blueprints after the Town Hall is finished, both chips count down at once.
   - Held news: open the Shop on a seed whose build ends a few seconds later, wait past the end, close the Shop: the finish banner shows then. Also open the Build menu and pick a blueprint while a build ends under it: the banner after the menu closes reads as with no menu. This checks the order SwiftUI runs a dialog button's action and its closing, which is not checked by any unit test; whichever order it is, the join in `setCovered` should give the same banner.
   - Banner timing: a 153 character banner stays about 5 seconds (3 + 2), a short one about 3.
-  - Screenshots of the Board and Town screens at large, xxxLarge and the largest accessibility text size: town tiles stay 44 points (as checked in 2B), the level line wraps cleanly to a second line at most and does not push the tiles under 44 (fallback in Task 10 if it does), the longest seeded banner fits in 3 lines (it may shrink to 70 percent), the board's cells still fit with the banner 20 points taller than before, storage with 5 kinds (Timber wall, Stone foundation, Roof, Bakery oven, Park bed) stays one row, and the Build menu shows three blueprints.
+  - Screenshots of the Board and Town screens at large, xxxLarge and the largest accessibility text size: town tiles stay 44 points (as checked in 2B), the level line wraps cleanly to a second line at most and does not push the tiles under 44 (fallback in Task 10 if it does), the longest seeded banner fits in 3 lines (it may shrink to 70 percent), a three line banner shows whole over the top of the board and the town grid, and the board's cells are the same size as on 3A, storage with 5 kinds (Timber wall, Stone foundation, Roof, Bakery oven, Park bed) stays one row, and the Build menu shows three blueprints.
 - A 3A save (version 4): take a version 4 save with 3 finished cottages (made by the 3A build, or by encoding with the 3A core) and check that the 3B app opens with "Town level 2! The Flower basket has arrived." once, and that a second launch shows nothing. The owner's backup `build/saves/flynn-iphone17-save-2026-12-12.json` (a phase 1 board) also decodes with the 3B core unchanged and its first catch-up finds nothing. Nothing is installed on the iPhone 17 simulator.
 - The Release archive builds: the preflight in `docs/RELEASING.md` section 1 (Release compile check and `plutil`), then the archive command in section 3. No upload: that waits for Flynn's yes in chat. Record the result in the `docs/RELEASING.md` run log and in this plan's Status, then commit `Docs: phase 3B checks`.
 - A whole-branch review by a fresh reviewer against the spec's sections 5, 6, 8 and 9 (3B).
@@ -4317,7 +4352,7 @@ with:
 - The Start over question also holds news (beyond the Shop and the Build menu), since it covers the board the same way.
 - Tapping the Town Hall itself (not only its bubble) collects a ready gift, so VoiceOver's activate on the tile collects it too.
 - The spec's code layout puts "unlocks by level" in `TownLevel.swift`; this plan keeps the unlock numbers in `Catalog.unlock` and the freeing in `reachMilestones`, where the 2B code already had them.
-- The banner is 20 points taller (52 to 72), which the board and town lose; Task 12 checks the board's cells and the town tiles still fit.
+- The banner keeps its 52 point room (changed by the controller from the 72 first written here, so the board does not lose 20 points for a rare long banner); a three line banner grows down over the top of the board or town for its few seconds and takes no taps. Task 12 checks it at the largest text size.
 - Spec section 6 used to say the level is not saved; it now records `levelReached` (commit 14d96d4), which matches this plan.
 - The board's resting hint still names only the Tool shed, Clay pit and Quarry cart (it did not name the Flour sack in 2B either). Left as is; a wording change is the controller's call.
 
