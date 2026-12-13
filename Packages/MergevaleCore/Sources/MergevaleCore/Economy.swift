@@ -20,7 +20,7 @@ public enum Economy {
     public static let shopTier4StartPrice = 30
     /// Coins that buy the Warehouse blueprint before its level is reached.
     public static let warehouseBlueprintPrice = 120
-    /// Builders a town has from the start (phase 3 spec section 3). The Town Hall adds one in 3B.
+    /// Builders a town has from the start (phase 3 spec section 3). A finished Town Hall adds `townHallBuilders`.
     public static let startingBuilders = 1
     /// Seconds a builder takes for a cottage. The town's first cottage takes none (phase 3 spec section 4.2).
     public static let cottageBuildSeconds: TimeInterval = 15 * 60

@@ -123,4 +123,25 @@ final class GameModelGardenTests: XCTestCase {
         XCTAssertFalse(model.state.owns(.townhall))
         XCTAssertEqual(model.townMode, .idle)
     }
+
+    // MARK: The Town Hall
+
+    func testTheTownHallFinishingSaysThereIsASecondBuilder() throws {
+        var g = town(cottages: 3)
+        addBlueprint(.townhall, at: hallTile, to: &g)  // all parts in: 4 hours
+        let model = try makeModel(g)
+        XCTAssertEqual(model.state.builderCount, 1)
+        clock.now = clock.now.addingTimeInterval(4 * 3600 + 1)
+        model.catchUp()
+        XCTAssertEqual(model.notice?.text, "Town Hall finished! You have a second builder.")
+        XCTAssertEqual(model.state.builderCount, 2)
+    }
+
+    func testTheSceneIsTheMeadowWhileTheTownHallNeedsItsParkBed() throws {
+        var g = town(cottages: 3)
+        addBlueprint(.townhall, at: hallTile, missing: [parkBed], to: &g)
+        let model = try makeModel(g)
+        XCTAssertEqual(model.state.nextNeededPart, parkBed)
+        XCTAssertEqual(model.scene, .meadow)
+    }
 }

@@ -13,8 +13,13 @@ public struct TownNews: Equatable, Sendable {
 }
 
 extension GameState {
-    /// How many buildings can be built at the same time. The Town Hall adds one in 3B.
-    public var builderCount: Int { Economy.startingBuilders }
+    /// How many buildings can be built at the same time: one, and one more once the Town Hall is finished (phase 3 spec
+    /// section 5.5). `catchUp(now:)` reads it again after each finish, so the second builder starts work at the moment the
+    /// Town Hall finished, even when the app was closed then.
+    public var builderCount: Int {
+        let hasTownHall = town.buildings.contains { $0.kind == .townhall && $0.isFinished }
+        return Economy.startingBuilders + (hasTownHall ? Economy.townHallBuilders : 0)
+    }
 
     /// Buildings a builder is on now.
     public var buildersBusy: Int {

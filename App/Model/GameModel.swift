@@ -203,6 +203,9 @@ final class GameModel {
         if kinds.contains(.warehouse) {
             text += " Storage holds \(state.storageCapacity)."
         }
+        if kinds.contains(.townhall) {
+            text += " You have a second builder."
+        }
         return text
     }
 
