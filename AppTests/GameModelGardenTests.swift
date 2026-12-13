@@ -231,4 +231,53 @@ final class GameModelGardenTests: XCTestCase {
         XCTAssertEqual(model.notice?.text, "The Park bed does not fit there.", "off the grid")
         XCTAssertEqual(model.state.storage, [parkBed])
     }
+
+    // MARK: The daily gift (spec 5.5)
+
+    func testAFinishedTownHallHasAGiftThatGives25CoinsAndABreadBasket() throws {
+        var (g, _) = townWithFinishedHall()
+        g.coins = 10
+        let model = try makeModel(g)
+        XCTAssertTrue(model.giftIsReady)
+        model.collectGift()
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Gift: 25 coins and a bread basket.")
+        XCTAssertEqual(model.state.coins, 35)
+        XCTAssertEqual(model.state.board[Economy.boardMiddle], .basket(Basket()))
+        XCTAssertFalse(model.giftIsReady)
+        XCTAssertEqual(try saved().coins, 35)
+        XCTAssertNotNil(try saved().lastGiftDay)
+    }
+
+    func testTappingTheTownHallCollectsTheGiftThenPicksItUp() throws {
+        let (g, id) = townWithFinishedHall()
+        let model = try makeModel(g)
+        model.tapTownTile(Coord(1, 5))
+        XCTAssertEqual(model.notice?.text, "Gift: 25 coins and a bread basket.")
+        XCTAssertEqual(model.townMode, .idle)
+        model.tapTownTile(Coord(1, 5))
+        XCTAssertEqual(model.townMode, .building(id: id), "no gift now, so a tap picks it for moving")
+    }
+
+    func testOnAFullBoardTheGiftWaits() throws {
+        var (g, _) = townWithFinishedHall()
+        for c in Board.allCoords where g.board[c] == nil {
+            g.board[c] = .item(Item(chain: .lumber, tier: 1))
+        }
+        let model = try makeModel(g)
+        model.collectGift()
+        XCTAssertEqual(model.notice?.kind, .boardFull)
+        XCTAssertEqual(model.notice?.text, "The board is full. Make room for the gift.")
+        XCTAssertEqual(model.state.coins, 0)
+        XCTAssertTrue(model.giftIsReady)
+    }
+
+    func testTheNextGiftIsReadyAfterMidnightOnTheModelsCalendar() throws {
+        let model = try makeModel(townWithFinishedHall().0)
+        model.collectGift()
+        clock.now = Date(timeIntervalSince1970: 3_060_000 - 60)
+        XCTAssertFalse(model.giftIsReady, "a minute before local midnight is still today")
+        clock.now = Date(timeIntervalSince1970: 3_060_000 + 60)
+        XCTAssertTrue(model.giftIsReady, "a minute after local midnight is a new day")
+    }
 }

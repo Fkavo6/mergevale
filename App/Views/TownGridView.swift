@@ -76,6 +76,7 @@ struct TownGridView: View {
         let waiting = b.isFinished ? model.amountWaiting(in: b.id) : 0
         let compact = b.spec.width == 1
         let chip = buildChip(for: b)
+        let gift = b.kind == .townhall && b.isFinished && model.giftIsReady
         return ZStack(alignment: .bottom) {
             switch b.buildState {
             case .finished:
@@ -114,6 +115,13 @@ struct TownGridView: View {
                 bubble(waiting, icon: bubbleIcon(b))
                     .offset(y: -side * 0.55)
                     .onTapGesture { model.collect(b.id) }
+                    // Only a tap in the idle mode collects; otherwise the tap goes to the tile under the bubble.
+                    .allowsHitTesting(model.townMode == .idle)
+            }
+            if gift {
+                giftBubble
+                    .offset(y: -side * 0.55)
+                    .onTapGesture { model.collectGift() }
                     // Only a tap in the idle mode collects; otherwise the tap goes to the tile under the bubble.
                     .allowsHitTesting(model.townMode == .idle)
             }
@@ -216,6 +224,27 @@ struct TownGridView: View {
         .contentShape(Rectangle())
     }
 
+    /// The gift bubble on a finished Town Hall with today's gift: a gift symbol and "Gift", in the coin bubble's style.
+    private var giftBubble: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "gift.fill")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(Palette.newGame)
+                .frame(width: 18, height: 18)
+            Text("Gift")
+                .font(Typeface.fixed(Typeface.bold, size: 14))
+                .foregroundStyle(Palette.ink)
+        }
+        .fixedSize()
+        .padding(.vertical, 3)
+        .padding(.leading, 5)
+        .padding(.trailing, 8)
+        .background(Capsule().fill(.white).shadow(color: .black.opacity(0.22), radius: 3, y: 2))
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
     // MARK: VoiceOver
 
     /// One invisible element per tile, row by row, doing what a tap does. A building speaks from its top left tile and
@@ -256,7 +285,11 @@ struct TownGridView: View {
             return Self.buildLabel(b, timeLeft: model.timeLeft(on: b.id) ?? 0, place: place)
         case .finished:
             return Self.finishedLabel(
-                b, waiting: model.amountWaiting(in: b.id), needsRoad: model.needsRoad(b.id), place: place
+                b,
+                waiting: model.amountWaiting(in: b.id),
+                needsRoad: model.needsRoad(b.id),
+                place: place,
+                giftReady: b.kind == .townhall && model.giftIsReady
             )
         }
     }
@@ -271,8 +304,8 @@ struct TownGridView: View {
     }
 
     /// What VoiceOver reads for a finished building: the cottage's coins, the oven's bread baskets, the Warehouse's
-    /// storage, a Park bed's Charm, or the Town Hall.
-    static func finishedLabel(_ b: Building, waiting: Int, needsRoad: Bool, place: String) -> String {
+    /// storage, a Park bed's Charm, or the Town Hall's gift when one is ready (`giftReady`).
+    static func finishedLabel(_ b: Building, waiting: Int, needsRoad: Bool, place: String, giftReady: Bool = false) -> String {
         switch b.kind {
         case .cottage:
             let road = needsRoad ? ", no road, not earning" : ""
@@ -286,7 +319,7 @@ struct TownGridView: View {
         case .parkbed:
             return "\(b.spec.name), \(Economy.charmPerParkBed) Charm, \(place)"
         case .townhall:
-            return "\(b.spec.name), \(place)"
+            return giftReady ? "\(b.spec.name), gift ready to collect, \(place)" : "\(b.spec.name), \(place)"
         }
     }
 }

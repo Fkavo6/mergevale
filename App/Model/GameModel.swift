@@ -350,6 +350,7 @@ final class GameModel {
         case .idle:
             guard let b = state.town.building(at: c) else { return }
             if b.isFinished, collect(b.id, now: now) { return }
+            if b.kind == .townhall, b.isFinished, collectGift(now: now) { return }
             townMode = .building(id: b.id)
         }
     }
@@ -567,6 +568,37 @@ final class GameModel {
             show(.notAllowed, "Place a blueprint first. Tap Build.")
         case .noSuchPart:
             break
+        }
+    }
+
+    // MARK: Gift
+
+    /// True when the finished Town Hall has today's gift (phase 3 spec section 5.5), so it shows the gift bubble. Read from
+    /// the clock without catching up, so drawing the town never changes the game.
+    var giftIsReady: Bool {
+        state.giftIsReady(now: clock(), calendar: calendar)
+    }
+
+    /// Collects the Town Hall's gift: 25 coins, and a bread basket on the board nearest the middle.
+    func collectGift() {
+        defer { catchUpText = nil }
+        collectGift(now: caughtUpNow())
+    }
+
+    /// `collectGift()` at a moment the town was already brought up to. False when no gift was ready, so a tap on the Town
+    /// Hall picks it for moving instead.
+    @discardableResult
+    private func collectGift(now: Date) -> Bool {
+        switch state.collectGift(now: now, calendar: calendar) {
+        case .collected:
+            show(.townNews, "Gift: \(Economy.giftCoins) coins and a bread basket.")
+            save()
+            return true
+        case .boardFull:
+            show(.boardFull, "The board is full. Make room for the gift.")
+            return true
+        case .notReady:
+            return false
         }
     }
 

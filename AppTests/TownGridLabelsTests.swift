@@ -46,6 +46,13 @@ final class TownGridLabelsTests: XCTestCase {
         XCTAssertEqual(label(.townhall, waiting: 0), "Town Hall, column 3, row 8")
     }
 
+    func testTheTownHallSaysWhenItsGiftIsReady() {
+        XCTAssertEqual(
+            TownGridView.finishedLabel(finished(.townhall), waiting: 0, needsRoad: false, place: place, giftReady: true),
+            "Town Hall, gift ready to collect, column 3, row 8"
+        )
+    }
+
     // MARK: Buildings under way
 
     private func underWay(_ kind: BuildingKind) -> Building {
