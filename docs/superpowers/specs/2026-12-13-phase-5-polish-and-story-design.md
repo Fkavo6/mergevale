@@ -27,6 +27,17 @@ The idle layer (phase 6), the server (phase 7) and the store and Gems (phase 8) 
 4. The story cast and chapter 1 outline (approve, or ask for changes). Nothing of the story is drawn or coded before that yes. 2026-12-13: Flynn asked for a new story after the first draft's premise (coming home to a childhood valley with a stopped mill) turned out close to a live merge game's; the new draft replaces `docs/story/chapter-1-draft.md` and is checked for originality before he sees it.
 5. Music: one calm loop made with ElevenLabs, at Flynn's yes for that batch. ElevenLabs allows sounds and music in a sold game only when they are made on a paid plan, and its music only while the game stays an "Indie Game": under 500,000 dollars of lifetime revenue for the game and under 1,000,000 dollars of revenue from all of the studio's games in its last financial year, both after Apple's cut (with 60 days to move to a higher plan if the game outgrows that). Its Free to Pro plans say "for individual use", so a plan held by the LLC may need to be Scale. If Flynn prefers to avoid those conditions, the fallback is a CC0 loop or no music at first. Sound effects come from Kenney's CC0 packs either way. Approved 2026-12-13 ("4a"); the batch itself still needs his yes, after a balance check, and 5A can ship before the loop is made.
 
+### 2.1 Proposed changes from the 5A planning (2026-12-13, waiting for Flynn)
+
+Reading the code for the 5A plan turned up places where the approved rules in section 4 cannot work as written, or need a choice. Recommended option first; nothing in 5A is built before Flynn answers.
+
+1. Settings gear and Start over. A fifth 44 point button in the board header squeezes "Mergevale" below half size on smaller phones and at large text sizes (measured from the bundled fonts). Recommended: the gear takes the New game button's place, and "Start over" moves into the Settings sheet as a red row with today's confirmation question. Other choice: the gear on the Town header only (Settings could not be reached from the board).
+2. Music switch. No music loop exists until the ElevenLabs batch (decision 5). Recommended: the Music switch stays hidden until a loop is in the app, so testers never see a switch that does nothing. Other choice: show it from the start.
+3. Send to town. The system tab bar cannot bounce and gives no position to fly to. Recommended: the piece flies toward the Town tab's usual spot and fades, and the Town tab shows a number badge (how many pieces arrived since you last looked) instead of a dot, cleared when you open Town. A real bounce comes with the custom tab bar in 5C (section 6.2).
+4. Buildings that finish while the app is closed. Recommended: the dust puff and settle play only for buildings that finish while you watch the town; ones that finished while you were away just show finished, with the banner, sound and haptic as usual. Other choice: hold the puff until you next open the Town tab.
+5. New town level card. Recommended: the card is a full screen moment that holds the "Town level N!" banner until you close it (the order section 5.2 asks for). This changes 10 existing app tests, which then close the card first.
+6. Refused taps. A generator tap refused because the game clock is waiting (phase 4B) also shakes, like a full board or no energy.
+
 ## 3. Numbers and smaller choices (starting values to tune)
 
 | What | Value |
