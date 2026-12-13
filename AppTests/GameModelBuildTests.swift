@@ -221,6 +221,20 @@ final class GameModelBuildTests: XCTestCase {
         XCTAssertEqual(model.notice?.text, "3 buildings finished!")
     }
 
+    func testABuildingThatIsNotFinishedNeverNeedsARoad() throws {
+        var g = gameWithFirstCottage()
+        let building = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        g.ownedBlueprints = [.warehouse]
+        let waiting = addBlueprint(.warehouse, at: Coord(0, 0), partsIn: 7, to: &g)
+        let blueprint = addBlueprint(.cottage, at: Coord(4, 0), partsIn: 1, to: &g)
+        g.town.roads = []
+        let model = try makeModel(g)
+        XCTAssertTrue(model.needsRoad(1), "the finished cottage off the road does")
+        XCTAssertFalse(model.needsRoad(building), "being built")
+        XCTAssertFalse(model.needsRoad(waiting), "waiting")
+        XCTAssertFalse(model.needsRoad(blueprint), "still a blueprint")
+    }
+
     // MARK: Time on the model
 
     func testNextBuildEndIsTheEndOfTheBuildUnderWayAndNilWithNone() throws {
