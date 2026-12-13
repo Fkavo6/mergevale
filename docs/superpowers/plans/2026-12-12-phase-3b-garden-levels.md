@@ -4359,3 +4359,27 @@ with:
 ### How this plan was checked
 
 Every edit in Tasks 1 to 11 was applied in order to a scratch clone of `phase-3b` at 14d96d4 by a script that reads this file: each "replace" text matched exactly once, each "see them fail" step failed (a compile error, or the named assertions: 1 in Task 3 Step 2, 7 in Task 3 Step 12, 10 assertions in 5 tests in Task 5 Step 2, 1 in Task 5 Step 5), and each passing step gave the counts written here, ending at core 245 and app 203 (iPhone 17e simulator, a spare one, not the iPhone 17). The existing tests whose lines the diff changes are exactly the ones each task names.
+
+---
+
+## Status
+
+Built on `phase-3b`, 2026-12-12. Core tests 245 (191 before 3B), app tests 203 (168 before), all passing after each task. Task 12 (the controller's checks, the Release archive and the whole-branch review) is recorded separately when it is done.
+
+What was built:
+- The Garden chain (Bud, Flower, Bouquet, Planter, Flower bed, Park bed), the Flower basket, the Park bed and Town Hall buildings with their pictures, and the meadow scene while the Town Hall needs its Park bed.
+- `TownLevel` (residents, Charm, points, level, never saved) and `GameState.levelReached` (saved), so each "Town level N!" is told once. Saves are version 5, and older saves still load.
+- Blueprints earned by level (the Warehouse at 2, the Town Hall at 3, or bought sooner), a Build menu for three blueprints, and a Park bed that goes on the town as decor or into the Town Hall as its last part.
+- A finished Town Hall gives a second builder ("Town Hall finished! You have a second builder.") and a daily gift of 25 coins and a bread basket, once per calendar date on the phone's clock, with a gift bubble on the town. The gift date `lastGiftDay` is saved as an `Int?` (the shop's date key, 20261212); the spec says only "the gift date", and the plan's decision 9 had a `String?`.
+- Banners of up to 3 lines that stay 3 to 8 seconds by length, and catch-up news held while the Shop, the Build menu or the Start over question is open.
+- The town's level and points under the Town title, with a thin bar and VoiceOver text.
+
+What changed from this plan (Tasks 7 to 11):
+- Every edit in Tasks 7 to 11 matched the plan's text exactly once and each step gave the counts the plan gives (core 245 and app 191 after Task 7, 196 after Task 8, 201 after Task 9, 203 after Task 10). No test other than the ones the plan names was changed.
+- Task 9's step 6 also edits `App/Views/BoardView.swift` (`.zIndex(1)` on the banner), which the task's file list does not name. The banner keeps its 52 point room, and grows to its own height with `.fixedSize(horizontal: false, vertical: true)` instead of filling the room.
+- Task 11 also corrects three doc comments that the previous builder noticed were out of date: `owns(_:)` and `BlueprintBuyResult.alreadyOwned` now say the oven and the Park bed are not blueprints, and the `GameModel.newsText` comment now names "You have a second builder." beside "Storage holds 16.".
+
+Left for later:
+- Held catch-up news lives only in memory. If the app is closed while a sheet or dialog is open, the game is already saved with the new level or finished building, but the news that waited is not told.
+- The board's resting hint still names only the Tool shed, Clay pit and Quarry cart.
+- Tapping the Town Hall while its gift waits and the board is full shows the full board banner each time, so the tap never picks the Town Hall up for moving. Long press, or VoiceOver's "Pick up to move", still does.

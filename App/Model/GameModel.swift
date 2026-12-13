@@ -220,7 +220,8 @@ final class GameModel {
 
     /// What to tell the player about what a catch-up found (phase 3 spec section 4.3), nil when nothing happened. First the
     /// buildings that finished ("Cottage finished!", "Cottage and Warehouse finished!", "Warehouse and cottage finished!",
-    /// "3 buildings finished!", with "Storage holds 16." when a Warehouse is among them), then the milestone sentences.
+    /// "3 buildings finished!", with "Storage holds 16." when a Warehouse is among them and "You have a second builder."
+    /// when a Town Hall is), then the milestone sentences.
     private func newsText(_ news: TownNews) -> String? {
         joinedOptional(finishedText(news.finished), milestoneText(news.milestones))
     }

@@ -13,8 +13,8 @@ public enum BlueprintStatus: Equatable, Sendable {
 
 public enum BlueprintBuyResult: Equatable, Sendable {
     case bought
-    /// Owned already, or a kind that is never bought: the cottage, and the oven, which is not a blueprint. Nothing
-    /// changed.
+    /// Owned already, or a kind that is never bought: the cottage, and the oven and the Park bed, which are not
+    /// blueprints. Nothing changed.
     case alreadyOwned
     case notEnoughCoins(price: Int)
     /// The town is below the level from which it can be bought (the Town Hall before level 2). Nothing changed.
@@ -23,7 +23,7 @@ public enum BlueprintBuyResult: Equatable, Sendable {
 
 extension GameState {
     /// True when the player may use the blueprint: the cottage always, others once earned or bought. False for a kind
-    /// that is not a blueprint (the oven).
+    /// that is not a blueprint (the oven and the Park bed).
     public func owns(_ kind: BuildingKind) -> Bool {
         Catalog.blueprintKinds.contains(kind) && (Catalog.unlock(kind) == nil || ownedBlueprints.contains(kind))
     }
