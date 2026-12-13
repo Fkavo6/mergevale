@@ -30,6 +30,8 @@ cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && xcodegen generate -q && x
 - `Mergevale.xcodeproj` and `App/Info.plist` are generated. Never commit them, and never commit anything under `build/` or `.build/`.
 - No em dashes or en dashes in code comments or docs. Comments say what the code does in plain words, like the ones around them.
 - When a rule change makes an existing test's expected value wrong (for example a banner that now ends with the energy sentence), update the expected value to what the new rule gives and say so in your report. Never change a rule to keep an old expected value.
+- Where an old test expects no news (for example `XCTAssertTrue(g.reachMilestones(now: ...).isEmpty)` in `BakeryTests`, or a check that opening the app shows no banner) and now gets the energy news only because its town has a finished cottage, give that test's seed energy first (`g.energy = Energy.full(at: <the test's moment>)`) so the assert keeps its meaning. Never loosen or delete such an assert.
+- Every changed line in an existing test must be one of: the `now:` argument, a version 5 that becomes 6, an energy sentence in its planned place, or a seed given energy as above. Anything else needs a reason in your report.
 
 ## Files
 
@@ -1266,8 +1268,11 @@ git commit -m "App: the energy count beside the coins on the board"
   - the first cottage finishing: the banner "Cottage finished! The Flour sack has arrived. Energy is on: ..." shows whole within 3 lines, and the count appears at 100;
   - energy at 0: a generator tap shows "Out of energy. 1 more in ..."; a bread basket tap still drops a piece;
   - a tap on the count shows "Energy N of 100. Full in ...";
-  - the header holds the title, the energy count, the coins and New game on one line, each button with 44 points of tap room, and the board cells stay the size they were before 4A.
-  If the header does not fit at the largest sizes, first lower `EnergyCount`'s `dynamicTypeSize` cap to `.xLarge`; if that is not enough, let the title's `minimumScaleFactor` go to 0.5. Record what was done.
+  - three finished cottages reaching level 2: "Cottage finished! Town level 2! Energy refilled. The Warehouse blueprint is free to build. The Flower basket has arrived." (about 120 characters, the longest banner now) shows whole at all three sizes, and the count reads 100. If it does not fit, the fallback is dropping "Energy refilled." from a banner that already has 3 sentences or more (the count shows 100 anyway); record it;
+  - a count seeded about 115 seconds after its last point ticks up by 1 on its own within 10 seconds, with no tap;
+  - the header holds the title, the energy count, the coins and New game on one line, each button with 44 points of tap room, and the board cells stay the size they were before 4A;
+  - on a new game (no energy), the header looks the same as in a 3B screenshot: if the gap before the coins grew, the empty `TimelineView` takes spacing, so move the `if let` outside the `TimelineView`.
+  If the header does not fit at the largest sizes, the fallbacks in order: remove `.layoutPriority(-1)` from `EnergyCount` in `ContentView` (it squeezes the count before the title shrinks); lower `EnergyCount`'s `dynamicTypeSize` cap to `.xLarge`; let the title's `minimumScaleFactor` go to 0.5. Record what was done.
 - [ ] **Step 3: The owner's backup** `build/saves/flynn-iphone17-save-2026-12-12.json` still decodes with the 4A core (version 6, energy off since it has no finished cottage).
 - [ ] **Step 4: README:** add energy to what the game does now, in one line.
 - [ ] **Step 5: Plan Status:** what changed from this plan, the checks and their results, what was left for later.
