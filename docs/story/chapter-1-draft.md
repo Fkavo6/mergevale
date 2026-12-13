@@ -1,4 +1,6 @@
-# Mergevale: cast and chapter 1 (draft for Flynn's approval)
+# Mergevale: cast and chapter 1 (superseded draft)
+
+> Superseded 2026-12-13: Flynn asked for a new story ("revamp the story") after this draft's premise (coming home to a childhood valley with a stopped mill) turned out close to Family Farm Merge's store listing. Kept only as a record; do not build from it. The replacement is checked for originality at the premise stage before any cast is written.
 
 Status: draft, 2026-12-13. Nothing here is drawn or coded until Flynn approves it (phase 5 spec, section 2, decision 4). Written from the approved direction in `docs/HANDOFF.md` section 10 (coming home plus the traveling builders, no grandmother): three independent drafts (character first, gameplay first, mystery first), scored by three judges (originality, fit to the game, tone), merged, then checked on the web against existing games' names and premises (section 9). Player facing text uses U.S. spelling.
 
