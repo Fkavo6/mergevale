@@ -1,8 +1,9 @@
 import MergevaleCore
 import SwiftUI
 
-/// The 7 by 9 board. Pieces move by drag, or by tapping one cell and then another. A generator spawns on a tap, so it is
-/// picked up with a long press or the VoiceOver action "Pick up to move" instead (so no move needs dragging).
+/// The 7 by 9 board, with the notice banner just above it. Pieces move by drag, or by tapping one cell and then
+/// another. A generator or a bread basket spawns on a tap, so it is picked up with a long press or the VoiceOver action
+/// "Pick up to move" instead (so no move needs dragging).
 struct BoardView: View {
     let model: GameModel
 
@@ -14,24 +15,48 @@ struct BoardView: View {
     /// Resets by itself when the gesture ends or is cancelled (a call, the app leaving), so a piece never stays lifted.
     @GestureState private var drag: DragInfo?
     private let gap: CGFloat = 6
+    private let bannerGap: CGFloat = 8
+    /// Space between the grid and the edge of the tray.
+    private let trayPadding: CGFloat = 8
 
     var body: some View {
         GeometryReader { geo in
-            let side = cellSide(for: geo.size)
-            ZStack(alignment: .topLeading) {
-                ForEach(Board.allCoords, id: \.self) { c in
-                    cell(c, side: side)
+            let trayInset = trayPadding * 2
+            let side = cellSide(for: CGSize(
+                width: geo.size.width - trayInset,
+                height: geo.size.height - NoticeBanner.height - bannerGap - trayInset
+            ))
+            VStack(spacing: bannerGap) {
+                NoticeBanner(notice: model.notice) { id in
+                    model.dismissNotice(id: id)
                 }
+                .frame(height: NoticeBanner.height)
+                grid(side: side)
+                    .padding(trayPadding)
+                    .background { FrostedPanel(cornerRadius: 22) }
             }
-            .frame(width: length(Board.width, side), height: length(Board.height, side), alignment: .topLeading)
-            .coordinateSpace(name: "board")
             .frame(width: geo.size.width, height: geo.size.height)
         }
     }
 
+    private func grid(side: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(Board.allCoords, id: \.self) { c in
+                cell(c, side: side)
+            }
+        }
+        .frame(width: length(Board.width, side), height: length(Board.height, side), alignment: .topLeading)
+        .coordinateSpace(name: "board")
+    }
+
+    /// What a bread basket would drop now: the next part's chain at tier 2. Nil with no blueprint waiting.
+    private var basketGives: Item? {
+        model.state.nextNeededPart.map { Item(chain: $0.chain, tier: 2) }
+    }
+
     private func cell(_ c: Coord, side: CGFloat) -> some View {
         let dragged = drag?.from == c
-        return CellView(occupant: model.state.board[c], isSelected: model.selected == c)
+        return CellView(occupant: model.state.board[c], isSelected: model.selected == c, basketGives: basketGives)
             .frame(width: side, height: side)
             .scaleEffect(dragged ? 1.1 : 1)
             .offset(dragged ? (drag?.offset ?? .zero) : .zero)
@@ -54,6 +79,11 @@ struct BoardView: View {
             )
             .accessibilityAction(named: "Pick up to move") {
                 model.pick(c)
+            }
+            .accessibilityActions {
+                if case .item(let item)? = model.state.board[c], item.isTopTier {
+                    Button("Send to town") { model.sendToTown(from: c) }
+                }
             }
             .position(x: center(c.x, side), y: center(c.y, side))
             .zIndex(dragged ? 1 : 0)

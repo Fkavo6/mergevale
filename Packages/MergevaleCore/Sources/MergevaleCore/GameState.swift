@@ -11,31 +11,116 @@ public enum MoveResult: Equatable, Sendable {
 /// What a tap on a cell did.
 public enum TapResult: Equatable, Sendable {
     case notAGenerator
-    /// The generator had no empty cell to drop into. Nothing changed.
+    /// The generator or bread basket had no empty cell to drop into. Nothing changed.
     case boardFull
     case spawned(at: Coord, item: Item)
 }
 
-/// Everything the game saves. Phase 1: the board and the items ever made.
+/// A waiting generator that found a cell.
+public struct GeneratorLanding: Equatable, Sendable {
+    public let chain: ChainID
+    public let at: Coord
+
+    public init(chain: ChainID, at: Coord) {
+        self.chain = chain
+        self.at = at
+    }
+}
+
+/// Everything the game saves (spec section 5).
 public struct GameState: Hashable, Codable, Sendable {
+    /// The save format: 1 was phase 1 (written without this key), 2 was phase 2A (the town), 3 is phase 2B (bakery,
+    /// blueprints, shop).
+    public static let currentVersion = 3
+
+    public private(set) var version: Int
     public var board: Board
     /// Every item that has ever been on this board, for "new piece" moments.
     public var discovered: Set<Item>
+    public var town: Town
+    /// Town pieces sent from the board, oldest first. At most `storageCapacity`.
+    public var storage: [Item]
+    public var coins: Int
+    /// Generators that could not land because the board was full. They land in the next freed cell.
+    public var pendingGenerators: [ChainID]
+    /// Blueprints earned or bought. The cottage is always available and never listed.
+    public var ownedBlueprints: Set<BuildingKind>
+    /// The shop's buy counts for the date they were made on, for the rising prices.
+    public var shop: ShopLedger
 
-    public init(board: Board = Board(), discovered: Set<Item> = []) {
+    public init(
+        board: Board = Board(),
+        discovered: Set<Item> = [],
+        town: Town = Town(),
+        storage: [Item] = [],
+        coins: Int = 0,
+        pendingGenerators: [ChainID] = [],
+        ownedBlueprints: Set<BuildingKind> = [],
+        shop: ShopLedger = ShopLedger()
+    ) {
+        version = GameState.currentVersion
         self.board = board
         self.discovered = discovered
+        self.town = town
+        self.storage = storage
+        self.coins = coins
+        self.pendingGenerators = pendingGenerators
+        self.ownedBlueprints = ownedBlueprints
+        self.shop = shop
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case version, board, discovered, town, storage, coins, pendingGenerators, ownedBlueprints, shop
+    }
+
+    /// Reads saves from every phase (spec section 5). A phase 1 save has no version, town, storage or coins. It loads
+    /// with its board and discovered pieces unchanged, a new town, and the Clay pit added to the board. A 2A save gains
+    /// the Flour sack if it has a finished cottage, and the Warehouse if it has 3 (milestones are checked after every
+    /// read).
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let savedVersion = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        board = try container.decode(Board.self, forKey: .board)
+        discovered = try container.decode(Set<Item>.self, forKey: .discovered)
+        town = try container.decodeIfPresent(Town.self, forKey: .town) ?? Town()
+        storage = try container.decodeIfPresent([Item].self, forKey: .storage) ?? []
+        coins = try container.decodeIfPresent(Int.self, forKey: .coins) ?? 0
+        pendingGenerators = try container.decodeIfPresent([ChainID].self, forKey: .pendingGenerators) ?? []
+        ownedBlueprints = try container.decodeIfPresent(Set<BuildingKind>.self, forKey: .ownedBlueprints) ?? []
+        shop = try container.decodeIfPresent(ShopLedger.self, forKey: .shop) ?? ShopLedger()
+        version = GameState.currentVersion
+        if savedVersion < 2 {
+            pendingGenerators.append(.roofing)
+            landPendingGenerators()
+        }
+        reachMilestones()
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(version, forKey: .version)
+        try container.encode(board, forKey: .board)
+        try container.encode(discovered, forKey: .discovered)
+        try container.encode(town, forKey: .town)
+        try container.encode(storage, forKey: .storage)
+        try container.encode(coins, forKey: .coins)
+        try container.encode(pendingGenerators, forKey: .pendingGenerators)
+        try container.encode(ownedBlueprints, forKey: .ownedBlueprints)
+        try container.encode(shop, forKey: .shop)
     }
 
     /// Where the starting generators sit: the bottom row, either side of the middle.
     public static let toolShedStart = Coord(2, 8)
     public static let quarryCartStart = Coord(4, 8)
+    /// The Clay pit sits between the other two. Old saves get it in the empty cell nearest this spot.
+    public static let clayPitStart = Coord(3, 8)
 
-    /// A new game: both generators on the bottom row and two Twigs to show the first merge.
+    /// A new game: all three generators on the bottom row and two Twigs to show the first merge.
     public static func newGame() -> GameState {
         var board = Board()
         board[toolShedStart] = .generator(Generator(chain: .lumber))
         board[quarryCartStart] = .generator(Generator(chain: .stone))
+        board[clayPitStart] = .generator(Generator(chain: .roofing))
         let twig = Item(chain: .lumber, tier: 1)
         board[Coord(2, 4)] = .item(twig)
         board[Coord(4, 4)] = .item(twig)
@@ -64,19 +149,52 @@ public struct GameState: Hashable, Codable, Sendable {
         return .swapped(a, b)
     }
 
-    /// Taps the cell `c`. A generator drops one item into the nearest empty cell.
+    /// The chains a bread basket picks from when no blueprint is waiting.
+    public static let basketChains: [ChainID] = [.lumber, .stone, .roofing]
+
+    /// Taps the cell `c`. A generator drops one item into the nearest empty cell. A bread basket drops one tier 2
+    /// piece of the next part's chain (random among the building chains with no blueprint); its last piece lands in
+    /// its own cell.
     @discardableResult
     public mutating func tap(_ c: Coord, rng: inout SeededRNG) -> TapResult {
-        guard Board.contains(c), case .generator(let generator)? = board[c] else {
+        guard Board.contains(c) else { return .notAGenerator }
+        switch board[c] {
+        case .generator(let generator)?:
+            guard let spot = board.nearestEmpty(to: c) else { return .boardFull }
+            let weights = Catalog.generator(generator.chain).dropWeights
+            let item = Item(chain: generator.chain, tier: rng.pickWeighted(weights) + 1)
+            board[spot] = .item(item)
+            discovered.insert(item)
+            return .spawned(at: spot, item: item)
+        case .basket(let basket)?:
+            let spot: Coord
+            if basket.pieces == 1 {
+                spot = c
+            } else {
+                guard let empty = board.nearestEmpty(to: c) else { return .boardFull }
+                spot = empty
+                board[c] = .basket(Basket(pieces: basket.pieces - 1))
+            }
+            let chain = nextNeededPart?.chain ?? (rng.pick(GameState.basketChains) ?? .lumber)
+            let item = Item(chain: chain, tier: 2)
+            board[spot] = .item(item)
+            discovered.insert(item)
+            return .spawned(at: spot, item: item)
+        default:
             return .notAGenerator
         }
-        guard let spot = board.nearestEmpty(to: c) else {
-            return .boardFull
+    }
+
+    /// Puts waiting generators, oldest first, in the empty cells nearest the Clay pit's start. Returns where each landed;
+    /// empty when nothing was waiting or the board is full.
+    @discardableResult
+    public mutating func landPendingGenerators() -> [GeneratorLanding] {
+        var landed: [GeneratorLanding] = []
+        while let chain = pendingGenerators.first, let spot = board.nearestEmpty(to: GameState.clayPitStart) {
+            board[spot] = .generator(Generator(chain: chain))
+            pendingGenerators.removeFirst()
+            landed.append(GeneratorLanding(chain: chain, at: spot))
         }
-        let weights = Catalog.generator(generator.chain).dropWeights
-        let item = Item(chain: generator.chain, tier: rng.pickWeighted(weights) + 1)
-        board[spot] = .item(item)
-        discovered.insert(item)
-        return .spawned(at: spot, item: item)
+        return landed
     }
 }

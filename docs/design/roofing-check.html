@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mergevale Roofing, Clay pit, cottage and coin check</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1f3326; color: #eef3ea; font: 15px/1.4 system-ui, -apple-system; }
+  .page { padding: 22px 28px 28px; width: 1000px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 22px 0 8px; color: #b8c9b4; font-weight: 600; }
+  .tag { font-size: 12px; color: #b8c9b4; margin: 6px 0 4px; }
+  .row { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+  .tile { background: #f3e5c6; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+  .t46 { width: 46px; height: 46px; }
+  .t104 { width: 104px; height: 104px; border-radius: 14px; }
+  .t176 { width: 176px; height: 176px; border-radius: 18px; }
+  .big { gap: 16px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .name { font-size: 13px; color: #eef3ea; }
+  .gap { width: 22px; flex: none; }
+  .grass { background: #A9D47E; border-radius: 12px; padding: 14px 18px 4px; display: inline-flex; align-items: flex-end; gap: 28px; }
+  .grid46 { background-image: linear-gradient(#0000001a 1px, transparent 1px), linear-gradient(90deg, #0000001a 1px, transparent 1px); background-size: 46px 46px; }
+  .soft .art use { stroke: none; filter: url(#soft); }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+
+    <filter id="soft" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dx="-1.3" dy="-1.9" result="o1"/>
+      <feGaussianBlur in="o1" stdDeviation="1.3" result="b1"/>
+      <feComposite in="SourceAlpha" in2="b1" operator="out" result="rimShade"/>
+      <feFlood flood-color="#3a2414" flood-opacity="0.32" result="c1"/>
+      <feComposite in="c1" in2="rimShade" operator="in" result="shade"/>
+      <feOffset in="SourceAlpha" dx="1.1" dy="1.7" result="o2"/>
+      <feGaussianBlur in="o2" stdDeviation="1.1" result="b2"/>
+      <feComposite in="SourceAlpha" in2="b2" operator="out" result="rimLight"/>
+      <feFlood flood-color="#ffffff" flood-opacity="0.6" result="c2"/>
+      <feComposite in="c2" in2="rimLight" operator="in" result="light"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="sb"/>
+      <feOffset in="sb" dx="0" dy="2.4" result="so"/>
+      <feFlood flood-color="#2b1a0d" flood-opacity="0.32" result="c3"/>
+      <feComposite in="c3" in2="so" operator="in" result="drop"/>
+      <feMerge><feMergeNode in="drop"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="light"/></feMerge>
+    </filter>
+
+    <!-- Tier 1: Twig -->
+    <symbol id="twig" viewBox="0 0 64 64">
+      <path d="M40 24.5 C46 24 51.5 27.5 53.5 33 C47 34 42 30 40 24.5 Z" fill="#79BD4B"/>
+      <path d="M41.6 25.8 C45.6 27.2 49 29.8 51.4 32.4" fill="none" stroke="#4E8A2C" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M28 33.9 L21.7 18.6 Q22.2 16 24.3 17.4 L32 32.1 Z" fill="#A86C35"/>
+      <path d="M9.4 49.3 L48.3 13.3 Q52.5 12 51.7 16.7 L14.7 54.7 Q8.5 55.5 9.4 49.3 Z" fill="#B97A3E"/>
+      <path d="M12.8 49 L47.2 17" fill="none" stroke="#E0A564" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M23 18 C16.5 17.5 12 12.8 12.2 6.6 C18.5 6.6 23.3 11 23 18 Z" fill="#8ACB57"/>
+      <path d="M22.2 16.6 C19.6 13.8 16.8 11 14.4 8.6" fill="none" stroke="#4E8A2C" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M50.5 14.5 C52.5 8.5 57 5.6 61.5 6.2 C60.8 11.4 56 15.4 50.5 14.5 Z" fill="#8ACB57"/>
+      <path d="M52 13 C54.6 10.8 57.4 8.8 59.8 7.7" fill="none" stroke="#4E8A2C" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Tier 2: Plank (one board) -->
+    <symbol id="plank" viewBox="0 0 64 64">
+      <path d="M6 47 L50 13 L58 19 L14 53 Z" fill="#F0C27A"/>
+      <path d="M14 53 L58 19 L58 25.5 L14 59.5 Z" fill="#D49A52"/>
+      <path d="M6 47 L14 53 L14 59.5 L6 53.5 Z" fill="#C0803F"/>
+      <ellipse cx="10" cy="53.2" rx="2" ry="2.6" fill="none" stroke="#8E5424" stroke-width="1"/>
+      <path d="M9 48.6 C20 40.4 30 32.6 40 25 C44 22 48 19 52.6 15.4" fill="none" stroke="#C98A45" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M12.6 51.2 C22 44 31 37.2 41 29.4 C45 26.4 50 22.6 55.4 18.4" fill="none" stroke="#C98A45" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse cx="30" cy="34.6" rx="3" ry="1.4" transform="rotate(-37.7 30 34.6)" fill="#B57A3C"/>
+      <path d="M8.6 46 L49.6 14.4" fill="none" stroke="#FFE3AA" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Tier 3: Board stack (three boards and a strap) -->
+    <symbol id="boards" viewBox="0 0 64 64">
+      <path d="M3 50 H47 V57 H3 Z" fill="#D49A52"/><path d="M3 50 L12 43 L56 43 L47 50 Z" fill="#F0C27A"/><path d="M47 50 L56 43 L56 50 L47 57 Z" fill="#B97A3E"/>
+      <path d="M7 42 H51 V49 H7 Z" fill="#CC914B"/><path d="M7 42 L16 35 L60 35 L51 42 Z" fill="#EBB970"/><path d="M51 42 L60 35 L60 42 L51 49 Z" fill="#B3743A"/>
+      <path d="M2 34 H46 V41 H2 Z" fill="#D49A52"/><path d="M2 34 L11 27 L55 27 L46 34 Z" fill="#F2C67F"/><path d="M46 34 L55 27 L55 34 L46 41 Z" fill="#B97A3E"/>
+      <path d="M6 37.6 H40 M10 45.6 H45 M6 53.6 H41" fill="none" stroke="#B9783C" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M5 33 L45 33 M9 41 L50 41 M5 49 L46 49" fill="none" stroke="#FFE3AA" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M21 34 L25.5 34 L34.5 27 L30 27 Z" fill="#8E3B2F"/>
+      <path d="M21 34 H25.5 V57 H21 Z" fill="#A4453A"/>
+    </symbol>
+
+    <!-- Tier 4: Beam (one thick squared timber) -->
+    <symbol id="beam" viewBox="0 0 64 64">
+      <path d="M4 32 L26 32 L59 14 L37 14 Z" fill="#DDA45E"/>
+      <path d="M26 32 L59 14 L59 37 L26 55 Z" fill="#B97A3E"/>
+      <path d="M4 32 L26 32 L26 55 L4 55 Z" fill="#EDB772"/>
+      <circle cx="15" cy="43.5" r="7.6" fill="none" stroke="#B5763A" stroke-width="1.2"/>
+      <circle cx="15" cy="43.5" r="4.3" fill="none" stroke="#B5763A" stroke-width="1.2"/>
+      <circle cx="15" cy="43.5" r="1.4" fill="#B5763A"/>
+      <path d="M15 43.5 L22 49.5" fill="none" stroke="#9A5B2A" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M30 39.5 L55 25.8 M30 47 L55 33.3" fill="none" stroke="#9A5B2A" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M7 31 L25 31 L56.5 14.8" fill="none" stroke="#FFE3AA" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- Tier 5: Frame (house skeleton) -->
+    <symbol id="frame" viewBox="0 0 64 64">
+      <path d="M15.5 47 L29 30.5 L32.5 33.5 L19 50 Z" fill="#C98A45"/>
+      <path d="M29 30 H35 V51 H29 Z" fill="#D49A52"/>
+      <path d="M9 29 H15 V51 H9 Z" fill="#D49A52"/>
+      <path d="M49 29 H55 V51 H49 Z" fill="#D49A52"/>
+      <path d="M6 50 H58 V56 H6 Z" fill="#C0803F"/>
+      <path d="M6 26 H58 V31 H6 Z" fill="#DDA866"/>
+      <path d="M4 27.5 L30.5 6.5 L34 10.5 L8.5 31 Z" fill="#C98A45"/>
+      <path d="M60 27.5 L33.5 6.5 L30 10.5 L55.5 31 Z" fill="#D49A52"/>
+      <circle cx="32" cy="9.2" r="2.6" fill="#9A5B2A"/>
+      <g fill="#6B4423">
+        <circle cx="12" cy="28.5" r="0.9"/><circle cx="32" cy="28.5" r="0.9"/><circle cx="52" cy="28.5" r="0.9"/>
+        <circle cx="12" cy="53" r="0.9"/><circle cx="32" cy="53" r="0.9"/><circle cx="52" cy="53" r="0.9"/>
+      </g>
+    </symbol>
+
+    <!-- Tier 6: Timber wall (log wall with a window, the town piece) -->
+    <symbol id="timberwall" viewBox="0 0 64 64">
+      <path d="M6 19 H58 A5 5 0 0 1 58 29 H6 A5 5 0 0 1 6 19 Z" fill="#C98A45"/>
+      <path d="M6 29 H58 A5 5 0 0 1 58 39 H6 A5 5 0 0 1 6 29 Z" fill="#BD7F3C"/>
+      <path d="M6 39 H58 A5 5 0 0 1 58 49 H6 A5 5 0 0 1 6 39 Z" fill="#C98A45"/>
+      <path d="M6 49 H58 A5 5 0 0 1 58 59 H6 A5 5 0 0 1 6 49 Z" fill="#BD7F3C"/>
+      <g fill="#EDB772">
+        <circle cx="6.5" cy="24" r="4"/><circle cx="6.5" cy="34" r="4"/><circle cx="6.5" cy="44" r="4"/><circle cx="6.5" cy="54" r="4"/>
+        <circle cx="57.5" cy="24" r="4"/><circle cx="57.5" cy="34" r="4"/><circle cx="57.5" cy="44" r="4"/><circle cx="57.5" cy="54" r="4"/>
+      </g>
+      <g fill="none" stroke="#B5763A" stroke-width="0.9">
+        <circle cx="6.5" cy="24" r="1.8"/><circle cx="6.5" cy="34" r="1.8"/><circle cx="6.5" cy="44" r="1.8"/><circle cx="6.5" cy="54" r="1.8"/>
+        <circle cx="57.5" cy="24" r="1.8"/><circle cx="57.5" cy="34" r="1.8"/><circle cx="57.5" cy="44" r="1.8"/><circle cx="57.5" cy="54" r="1.8"/>
+      </g>
+      <path d="M3 19.5 L61 19.5 L55 10 L9 10 Z" fill="#9A5B2A"/>
+      <path d="M23 25 H41 V43 H23 Z" fill="#9ED8F0"/>
+      <path d="M31.1 25 H32.9 V43 H31.1 Z M23 33.1 H41 V34.9 H23 Z" fill="#6B4423"/>
+      <path d="M25 27 H29.5 L25 31.5 Z" fill="#ffffff" fill-opacity="0.75"/>
+      <path d="M20.5 43 H43.5 V47 H20.5 Z" fill="#9A5B2A"/>
+      <path d="M22 47 H42 V52 H22 Z" fill="#C4553C"/>
+      <g stroke="none">
+        <circle cx="26" cy="46" r="2.2" fill="#F6D04D"/><circle cx="32" cy="45.4" r="2.2" fill="#F28AA0"/><circle cx="38" cy="46" r="2.2" fill="#F6D04D"/>
+      </g>
+    </symbol>
+
+    <!-- Generator: Tool shed -->
+    <symbol id="toolshed" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="58.5" rx="28" ry="3.2" fill="#000" fill-opacity="0.12" stroke="none"/>
+      <path d="M11 29 H53 V57 H11 Z" fill="#C98A45"/>
+      <path d="M18 31 V57 M25 31 V57 M39 31 V57 M46 31 V57" fill="none" stroke="#A86B33" stroke-width="1.2"/>
+      <path d="M25 37 H39 V57 H25 Z" fill="#8A5428"/>
+      <path d="M32 37 V57" fill="none" stroke="#6B3F1E" stroke-width="1.1"/>
+      <circle cx="36.4" cy="47.5" r="1.3" fill="#F2C14E" stroke="none"/>
+      <path d="M5 31 L32 9 L59 31 Z" fill="#C4553C"/>
+      <path d="M9.5 29.4 L32 11.6 L54.5 29.4" fill="none" stroke="#E68262" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="32" cy="22.5" r="3.6" fill="#9ED8F0"/>
+      <path d="M50.2 58.6 L56.8 38.2 L59.2 39 L52.6 59.4 Z" fill="#EBC07E"/>
+      <path d="M55.2 36.6 L62 35.2 L62.6 42.4 L57.4 41.3 Z" fill="#A3AEBA"/>
+    </symbol>
+
+    <!-- Generator: Quarry cart -->
+    <symbol id="quarrycart" viewBox="0 0 64 64">
+      <path d="M2 57.5 H62 V60.5 H2 Z" fill="#6B4F3A"/>
+      <ellipse cx="21" cy="26.5" rx="9.5" ry="7" fill="#B3BAC3"/>
+      <ellipse cx="42" cy="26.5" rx="9.5" ry="7.5" fill="#9EA7B1"/>
+      <ellipse cx="31.5" cy="21" rx="8.5" ry="7.2" fill="#C6CCD3"/>
+      <path d="M28 17.5 Q31 15.6 34 17" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.8"/>
+      <path d="M8 29 H56 L51 49 H13 Z" fill="#6F7F8F"/>
+      <path d="M6 26.5 H58 V31.5 H6 Z" fill="#8E9DAC"/>
+      <path d="M29 31.5 H35 V49 H29 Z" fill="#5E6D7C"/>
+      <g fill="#CFD8E0" stroke="none">
+        <circle cx="15" cy="36" r="1.2"/><circle cx="16.5" cy="43" r="1.2"/><circle cx="49" cy="36" r="1.2"/><circle cx="47.5" cy="43" r="1.2"/>
+      </g>
+      <circle cx="20" cy="51.5" r="6.4" fill="#4A3B30"/>
+      <circle cx="44" cy="51.5" r="6.4" fill="#4A3B30"/>
+      <circle cx="20" cy="51.5" r="2.2" fill="#D8C7A8"/>
+      <circle cx="44" cy="51.5" r="2.2" fill="#D8C7A8"/>
+    </symbol>
+
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="M12 2.5 L14.9 8.6 L21.5 9.4 L16.6 13.9 L17.9 20.5 L12 17.2 L6.1 20.5 L7.4 13.9 L2.5 9.4 L9.1 8.6 Z" fill="#fff6d8" stroke="#3a2414" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+  
+
+    <!-- Tier 1: Pebble (three small smooth pebbles) -->
+    <symbol id="pebble" viewBox="0 0 64 64">
+      <g transform="rotate(-6 32 25)">
+        <ellipse cx="32" cy="25" rx="13.5" ry="11" fill="#C6CCD3"/>
+        <path d="M42.5 21.2 A11.6 9.1 0 0 1 25.3 32.5 Q40.1 34.4 42.5 21.2 Z" fill="#B3BAC3" stroke="none"/>
+        <ellipse cx="26" cy="19.5" rx="4.6" ry="2.3" transform="rotate(-28 26 19.5)" fill="#FFFFFF" fill-opacity="0.75" stroke="none"/>
+      </g>
+      <g transform="rotate(-5 20 43.5)">
+        <ellipse cx="20" cy="43.5" rx="14.5" ry="11" fill="#B3BAC3"/>
+        <path d="M31.4 39.7 A12.6 9.1 0 0 1 12.8 51 Q28.7 52.9 31.4 39.7 Z" fill="#9EA7B1" stroke="none"/>
+        <ellipse cx="13.6" cy="38.4" rx="4.4" ry="2.2" transform="rotate(-28 13.6 38.4)" fill="#FFFFFF" fill-opacity="0.7" stroke="none"/>
+        <circle cx="25" cy="44" r="1" fill="#8A939E" stroke="none"/>
+      </g>
+      <g transform="rotate(5 43.5 45)">
+        <ellipse cx="43.5" cy="45" rx="14.5" ry="11" fill="#A7AFB8"/>
+        <path d="M54.9 41.2 A12.6 9.1 0 0 1 36.3 52.5 Q52.2 54.4 54.9 41.2 Z" fill="#8A939E" stroke="none"/>
+        <ellipse cx="36.4" cy="39.4" rx="4.4" ry="2.2" transform="rotate(-28 36.4 39.4)" fill="#FFFFFF" fill-opacity="0.65" stroke="none"/>
+        <circle cx="46" cy="40" r="1" fill="#6E7782" stroke="none"/><circle cx="49.5" cy="44.5" r="0.9" fill="#6E7782" stroke="none"/>
+      </g>
+    </symbol>
+
+    <!-- Tier 2: Stone (one big rough faceted rock) -->
+    <symbol id="stone" viewBox="0 0 64 64">
+      <path d="M9 24 L18 14 L32 8.5 L47 11 L57 21 L46 31 L33 35 L21 31 Z" fill="#C6CCD3"/>
+      <path d="M9 24 L21 31 L33 35 L24 44 L5 40 Z" fill="#A7AFB8"/>
+      <path d="M5 40 L24 44 L33 35 L31 57.8 L23 58 L10 53 Z" fill="#A7AFB8"/>
+      <path d="M57 21 L60 36 L55 51 L43 57.5 L31 57.8 L33 35 L46 31 Z" fill="#8A939E"/>
+      <path d="M12.5 45.5 L15.5 47.5 L14.5 50.5 L17.5 54" fill="none" stroke="#6E7782" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M50 36.5 L47 40 L49.5 42.5 L46 47.5" fill="none" stroke="#6E7782" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 24.5 L19.5 16.5 L31 12.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g stroke="none">
+        <circle cx="35" cy="21" r="1" fill="#A7AFB8"/><circle cx="43" cy="17" r="0.9" fill="#A7AFB8"/><circle cx="25" cy="23" r="0.9" fill="#A7AFB8"/>
+        <circle cx="52" cy="40" r="1" fill="#6E7782"/><circle cx="40" cy="50" r="1" fill="#6E7782"/><circle cx="54" cy="29" r="0.9" fill="#6E7782"/>
+      </g>
+    </symbol>
+
+    <!-- Tier 3: Brick (one flat brick, lighter top, darker end, two holes) -->
+    <symbol id="brick" viewBox="0 0 64 64">
+      <path d="M4 39 H46 V58 H4 Z" fill="#D2693C"/>
+      <path d="M4 39 L18 28 L60 28 L46 39 Z" fill="#E07A4A"/>
+      <path d="M46 39 L60 28 L60 47 L46 58 Z" fill="#B5512B"/>
+      <g stroke="none">
+        <ellipse cx="25" cy="33.6" rx="4.6" ry="1.9" transform="rotate(-18 25 33.6)" fill="#3a2414" fill-opacity="0.5"/>
+        <ellipse cx="41" cy="33.6" rx="4.6" ry="1.9" transform="rotate(-18 41 33.6)" fill="#3a2414" fill-opacity="0.5"/>
+        <circle cx="11" cy="47" r="1" fill="#B5512B"/><circle cx="20" cy="54" r="1" fill="#B5512B"/><circle cx="30" cy="46" r="1" fill="#B5512B"/><circle cx="38" cy="53" r="1" fill="#B5512B"/>
+        <circle cx="16" cy="44" r="0.9" fill="#E07A4A"/><circle cx="27" cy="52" r="0.9" fill="#E07A4A"/><circle cx="40" cy="45" r="0.9" fill="#E07A4A"/>
+      </g>
+      <path d="M8 42.6 H40" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Tier 4: Brick stack (three staggered courses on a small pallet) -->
+    <symbol id="brickstack" viewBox="0 0 64 64">
+      <path d="M4 49 H45 V58 H38 V53.5 H29 V58 H20 V53.5 H11 V58 H4 Z" fill="#D49A52"/>
+      <path d="M45 49 L59 39 V48 L45 58 Z" fill="#B97A3E"/>
+      <path d="M6 19 H45 V49 H6 Z" fill="#D2693C"/>
+      <path d="M6 19 L20 9 L59 9 L45 19 Z" fill="#E07A4A"/>
+      <path d="M45 19 L59 9 L59 39 L45 49 Z" fill="#B5512B"/>
+      <path d="M8.5 29 H42.5 M8.5 39 H42.5 M19 21.5 V29 M32 21.5 V29 M12.5 29 V39 M25.5 29 V39 M38.5 29 V39 M19 39 V46.5 M32 39 V46.5 M47.5 27.2 L56.5 20.8 M47.5 37.2 L56.5 30.8 M21.8 17 L30.2 11 M34.8 17 L43.2 11" fill="none" stroke="#E9DCC6" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M9 22.6 H29" fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Tier 5: Arch (two block pillars, wedge arch, keystone; a dark underlay shows as joints in the Soft style) -->
+    <symbol id="arch" viewBox="0 0 64 64">
+      <path d="M7 58 V36 A25 25 0 0 1 57 36 V58 Z" fill="#6E7782"/>
+      <path d="M7 36.6 H20 V46.4 H7 Z" fill="#A7AFB8"/>
+      <path d="M7 47.6 H20 V58 H7 Z" fill="#B3BAC3"/>
+      <path d="M44 36.6 H57 V46.4 H44 Z" fill="#9EA7B1"/>
+      <path d="M44 47.6 H57 V58 H44 Z" fill="#A7AFB8"/>
+      <path d="M7 35.4 A25 25 0 0 1 11.2 22.2 L21.8 29.6 A12 12 0 0 0 20 35.4 Z" fill="#B3BAC3"/>
+      <path d="M11.9 21.2 A25 25 0 0 1 22.9 12.7 L27.3 24.9 A12 12 0 0 0 22.5 28.6 Z" fill="#A7AFB8"/>
+      <path d="M41.1 12.7 A25 25 0 0 1 52.1 21.2 L41.5 28.6 A12 12 0 0 0 36.7 24.9 Z" fill="#9EA7B1"/>
+      <path d="M52.8 22.2 A25 25 0 0 1 57 35.4 L44 35.4 A12 12 0 0 0 42.2 29.6 Z" fill="#A7AFB8"/>
+      <path d="M23 9.5 A28 28 0 0 1 41 9.5 L35.5 24.5 A12 12 0 0 0 28.5 24.5 Z" fill="#C6CCD3"/>
+      <path d="M10.5 33.4 A21.5 21.5 0 0 1 24 15.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M10 39.5 V43.5 M10 50.5 V54.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Tier 6: Stone foundation (the town piece). The footprint of a house in cut stone, seen from above at an angle:
+         low walls around a grassy floor, a doorway gap at the front, a carved star on the cornerstone, flowers at its foot. -->
+    <symbol id="foundation" viewBox="0 0 64 64">
+      <clipPath id="foundation-hole"><path d="M15.4 39.3 L43.4 39.3 L50.6 22.7 L22.6 22.7 Z M21.6 47.0 L31.3 47.0 L34.6 39.3 L25.0 39.3 Z"/></clipPath>
+      <g clip-path="url(#foundation-hole)" stroke="none">
+        <path d="M0 0 H64 V64 H0 Z" fill="#8CC36A"/>
+        <path d="M22.6 22.7 L50.6 22.7 L50.6 33.7 L22.6 33.7 Z" fill="#6A737E"/>
+        <path d="M15.4 39.3 L22.6 22.7 L22.6 33.7 L15.4 50.3 Z" fill="#808994"/>
+        <path d="M21.6 47.0 L25.0 39.3 L25.0 50.3 L21.6 58.0 Z" fill="#808994"/>
+        <path d="M33.6 39.2 Q34.6 34.2 37.1 38.2 Q38.6 33.2 40.1 38.2 Q42.6 34.7 43.6 39.2 Z" fill="#6FAE4F"/>
+        <circle cx="36.1" cy="35.7" r="1.6" fill="#F6D04D"/><circle cx="41.6" cy="36.4" r="1.5" fill="#F28AA0"/>
+      </g>
+      <path d="M4.0 47.0 L21.6 47.0 L25.0 39.3 L15.4 39.3 L22.6 22.7 L50.6 22.7 L43.4 39.3 L34.6 39.3 L31.3 47.0 L48.0 47.0 L62.0 15.0 L18.0 15.0 Z" fill="#B9C0C8"/>
+      <path d="M4.0 47.0 L21.6 47.0 L21.6 58.0 L4.0 58.0 Z" fill="#99A2AD"/>
+      <path d="M31.3 47.0 L48.0 47.0 L48.0 58.0 L31.3 58.0 Z" fill="#99A2AD"/>
+      <path d="M48.0 47.0 L62.0 15.0 L62.0 26.0 L48.0 58.0 Z" fill="#7F8893"/>
+      <path d="M4.0 52.5 H21.6 M31.3 52.5 H48.0 M12.8 47.0 V52.5 M8.4 52.5 V58.0 M17.2 52.5 V58.0 M40.1 47.0 V52.5 M35.7 52.5 V58.0 M44.5 52.5 V58.0 M48.0 52.5 L62.0 20.5 M55.0 31.0 V36.5 M8.6 36.4 H16.6 M44.6 36.4 H52.6 M13.2 25.9 H21.2 M49.2 25.9 H57.2" fill="none" stroke="#6E7782" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M8.4 52.8 L9.0 54.2 L10.5 54.4 L9.3 55.3 L9.7 56.8 L8.4 56.0 L7.1 56.8 L7.5 55.3 L6.3 54.4 L7.8 54.2 Z" fill="#6E7782" stroke="none"/>
+      <path d="M6.0 47.9 H20.1 M32.8 47.9 H46.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M1.5 58.5 Q3 52.0 5.5 57.0 Q7 50.5 9 57.0 Q11 52.5 12.5 58.5 Z" fill="#6FAE4F"/>
+      <g stroke="none"><circle cx="5.2" cy="53.4" r="1.7" fill="#F6D04D"/><circle cx="10.4" cy="54.6" r="1.4" fill="#F28AA0"/></g>
+    </symbol>
+  
+
+    <!-- Tier 1: Clay (a soft lump of orange clay with a thumb dent and a shine) -->
+    <symbol id="clay" viewBox="0 0 64 64">
+      <path d="M8 40 C5 29 14 18 29 16.5 C44 15 57 21 58 35 C59 48 49 55 33 55 C19 56 10 50 8 40 Z" fill="#B9653E"/>
+      <path d="M12 36 C11 27 18 20.5 29 19.2 C38 18.2 46 20.5 50.5 25.5 C42 24.5 34 26.5 28.5 31 C23.5 35 21 41 21.5 47.5 C16.5 45.5 12.7 41.5 12 36 Z" fill="#D98A5F"/>
+      <path d="M54 33 C57.5 41 52 50 41 53.5 C32 56 22 55 15.5 50.5 C28 52 47 49.5 54 33 Z" fill="#9E5330"/>
+      <ellipse cx="36" cy="32" rx="8.4" ry="5.2" transform="rotate(-18 36 32)" fill="#9C5230"/>
+      <ellipse cx="37.2" cy="33.4" rx="6.2" ry="3.5" transform="rotate(-18 37.2 33.4)" fill="#C0703F"/>
+      <path d="M30.5 36.2 Q37.5 41 45.2 34.8" fill="none" stroke="#EDA67A" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M45 43.5 Q49 41 52.5 42.5" fill="none" stroke="#9A4E2D" stroke-width="1.3" stroke-linecap="round"/>
+      <g stroke="none">
+        <ellipse cx="21.5" cy="26" rx="5.2" ry="2.4" transform="rotate(-38 21.5 26)" fill="#FFFFFF" fill-opacity="0.8"/>
+        <circle cx="28" cy="21.4" r="1.1" fill="#FFFFFF" fill-opacity="0.75"/>
+      </g>
+    </symbol>
+
+    <!-- Tier 2: Tile (one curved roof tile: arched end with a dark hollow, a body that tapers away to the upper right) -->
+    <symbol id="tile" viewBox="0 0 64 64">
+      <path d="M2 57 A17 21 0 0 1 9.87 39.29 L42.31 25.18 A9 11.5 0 0 1 56 35 L36 57 Z" fill="#C4553C"/>
+      <path d="M9.87 39.29 L42.31 25.18 C44 24.3 46 23.7 48.5 23.9 L37 33 L17 41.5 Z" fill="#D2634A"/>
+      <path d="M36 57 L56 35 C56 30 53.5 26.5 50.5 24.8 L45 32 L40 44 Z" fill="#A8442F"/>
+      <path d="M21.95 36.3 L48.56 23.7 M28.75 39.8 L52.2 25.6" fill="none" stroke="#A8442F" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.65"/>
+      <path d="M2 57 A17 21 0 0 1 36 57 Z" fill="#E07A5A"/>
+      <path d="M8.5 57 A10.5 15 0 0 1 29.5 57 Z" fill="#7E3322"/>
+      <path d="M13.5 57 A5.5 9.5 0 0 1 24.5 57 Z" fill="#A24A33"/>
+      <path d="M20.5 38 L44 26" fill="none" stroke="#F6B79F" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Tier 3: Tile stack (four nested tiles seen end on, a pale twine band with a knot; no box faces, no pallet) -->
+    <symbol id="tilestack" viewBox="0 0 64 64">
+      <path d="M2 57 A19 23 0 0 1 10.65 37.7 L24.65 26.7 A19 23 0 0 1 54 46 L40 57 Z" fill="#D2634A"/>
+      <path d="M40 57 L54 46 C54 38 50 31 44 27 L40 40 Z" fill="#A8442F"/>
+      <path d="M12 38.6 L25 28.4" fill="none" stroke="#F0A58B" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M9.7 50.95 A19 23 0 0 1 47.7 50.95" fill="none" stroke="#A98B58" stroke-width="4.6"/>
+      <path d="M9.7 50.95 A19 23 0 0 1 47.7 50.95" fill="none" stroke="#EAD9B8" stroke-width="3"/>
+      <circle cx="28.7" cy="28.6" r="3.4" fill="#EAD9B8"/>
+      <path d="M29 29 L24.2 35 M29.6 29 L34 35" fill="none" stroke="#EAD9B8" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M2 57 A19 23 0 0 1 40 57 Z" fill="#E8896A"/>
+      <path d="M5.8 57 A15.2 19.2 0 0 1 36.2 57 Z" fill="#C4553C"/>
+      <path d="M9.6 57 A11.4 15.4 0 0 1 32.4 57 Z" fill="#E07A5A"/>
+      <path d="M13.4 57 A7.6 11.6 0 0 1 28.6 57 Z" fill="#A8442F"/>
+      <path d="M17.2 57 A3.8 7.8 0 0 1 24.8 57 Z" fill="#6F2B1D"/>
+    </symbol>
+
+    <!-- Tier 4: Gutter (a short copper half pipe seen end on: light U ring, dark open channel, a steel hanger strap with ears and rivets, a blue drip) -->
+    <symbol id="gutter" viewBox="0 0 64 64">
+      <path d="M52.5 24 A14.5 14.5 0 0 1 32.99 37.6 L13.99 30.6 A14.5 14.5 0 0 1 4.5 17 L33.5 17 Z" fill="#C77B3B"/>
+      <path d="M23.5 24 L52.5 24 L33.5 17 L4.5 17 Z" fill="#7C4520"/>
+      <path d="M32.99 37.6 L13.99 30.6 A14.5 14.5 0 0 1 11 27.5 L31 34.8 Z" fill="#A5602A"/>
+      <path d="M20.6 24 A17.4 17.4 0 0 0 55.4 24 Z" fill="#7F8E9D"/>
+      <path d="M15.6 22.2 H22 V26 H15.6 Z M54 22.2 H60.4 V26 H54 Z" fill="#7F8E9D"/>
+      <path d="M23.5 24 A14.5 14.5 0 0 0 52.5 24 Z" fill="#E3A066"/>
+      <path d="M27.4 24 A10.6 10.6 0 0 0 48.6 24 Z" fill="#7C4520"/>
+      <path d="M52.5 24 L33.5 17 M23.5 24 L4.5 17" fill="none" stroke="#F1BE85" stroke-width="1.8" stroke-linecap="round"/>
+      <g stroke="none">
+        <circle cx="18.4" cy="24.1" r="1.3" fill="#CFD8E0"/><circle cx="57.6" cy="24.1" r="1.3" fill="#CFD8E0"/>
+        <path d="M38 42.4 C41 46.4 43 49.4 43 51.4 A5 5 0 1 1 33 51.4 C33 49.4 35 46.4 38 42.4 Z" fill="#9ED8F0"/>
+        <ellipse cx="36" cy="51" rx="1.2" ry="2" transform="rotate(12 36 51)" fill="#FFFFFF" fill-opacity="0.85"/>
+      </g>
+    </symbol>
+
+    <!-- Tier 5: Roof frame (wooden A rafters with a collar tie, the lower part already laid with two rows of tiles) -->
+    <symbol id="roofframe" viewBox="0 0 64 64">
+      <path d="M32 7 L3.5 52 H10 L32 17.3 Z" fill="#C98A45"/>
+      <path d="M32 7 L60.5 52 H54 L32 17.3 Z" fill="#D49A52"/>
+      <path d="M14 31 H50 V37 H14 Z" fill="#DDA866"/>
+      <circle cx="32" cy="12.4" r="2.2" fill="#9A5B2A"/>
+      <g fill="#6B4423" stroke="none"><circle cx="17.2" cy="34" r="1"/><circle cx="46.8" cy="34" r="1"/></g>
+      <clipPath id="roofframe-tiles-clip"><path d="M11.6 37 L52.4 37 L64.94 56.8 L-0.94 56.8 Z"/></clipPath>
+      <g clip-path="url(#roofframe-tiles-clip)">
+        <path d="M-7.37 44.4 L69.43 44.4 L69.43 51.8 A3.2 3 0 0 1 63.03 51.8 A3.2 3 0 0 1 56.63 51.8 A3.2 3 0 0 1 50.23 51.8 A3.2 3 0 0 1 43.83 51.8 A3.2 3 0 0 1 37.43 51.8 A3.2 3 0 0 1 31.03 51.8 A3.2 3 0 0 1 24.63 51.8 A3.2 3 0 0 1 18.23 51.8 A3.2 3 0 0 1 11.83 51.8 A3.2 3 0 0 1 5.43 51.8 A3.2 3 0 0 1 -0.97 51.8 A3.2 3 0 0 1 -7.37 51.8 Z" fill="#8A3726" transform="translate(0 1.6)"/>
+        <path d="M-7.37 44.4 L69.43 44.4 L69.43 51.8 A3.2 3 0 0 1 63.03 51.8 A3.2 3 0 0 1 56.63 51.8 A3.2 3 0 0 1 50.23 51.8 A3.2 3 0 0 1 43.83 51.8 A3.2 3 0 0 1 37.43 51.8 A3.2 3 0 0 1 31.03 51.8 A3.2 3 0 0 1 24.63 51.8 A3.2 3 0 0 1 18.23 51.8 A3.2 3 0 0 1 11.83 51.8 A3.2 3 0 0 1 5.43 51.8 A3.2 3 0 0 1 -0.97 51.8 A3.2 3 0 0 1 -7.37 51.8 Z" fill="#D1634A"/>
+        <path d="M-0.97 51.8 V45.9 M5.43 51.8 V45.9 M11.83 51.8 V45.9 M18.23 51.8 V45.9 M24.63 51.8 V45.9 M31.03 51.8 V45.9 M37.43 51.8 V45.9 M43.83 51.8 V45.9 M50.23 51.8 V45.9 M56.63 51.8 V45.9 M63.03 51.8 V45.9" fill="none" stroke="#A8442F" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.75"/>
+        <path d="M-5.89 37 L64.51 37 L64.51 44.4 A3.2 3 0 0 1 58.11 44.4 A3.2 3 0 0 1 51.71 44.4 A3.2 3 0 0 1 45.31 44.4 A3.2 3 0 0 1 38.91 44.4 A3.2 3 0 0 1 32.51 44.4 A3.2 3 0 0 1 26.11 44.4 A3.2 3 0 0 1 19.71 44.4 A3.2 3 0 0 1 13.31 44.4 A3.2 3 0 0 1 6.91 44.4 A3.2 3 0 0 1 0.51 44.4 A3.2 3 0 0 1 -5.89 44.4 Z" fill="#8A3726" transform="translate(0 1.6)"/>
+        <path d="M-5.89 37 L64.51 37 L64.51 44.4 A3.2 3 0 0 1 58.11 44.4 A3.2 3 0 0 1 51.71 44.4 A3.2 3 0 0 1 45.31 44.4 A3.2 3 0 0 1 38.91 44.4 A3.2 3 0 0 1 32.51 44.4 A3.2 3 0 0 1 26.11 44.4 A3.2 3 0 0 1 19.71 44.4 A3.2 3 0 0 1 13.31 44.4 A3.2 3 0 0 1 6.91 44.4 A3.2 3 0 0 1 0.51 44.4 A3.2 3 0 0 1 -5.89 44.4 Z" fill="#C4553C"/>
+        <path d="M0.51 44.4 V38.5 M6.91 44.4 V38.5 M13.31 44.4 V38.5 M19.71 44.4 V38.5 M26.11 44.4 V38.5 M32.51 44.4 V38.5 M38.91 44.4 V38.5 M45.31 44.4 V38.5 M51.71 44.4 V38.5 M58.11 44.4 V38.5" fill="none" stroke="#A8442F" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.75"/>
+      </g>
+    </symbol>
+
+    <!-- Tier 6: Roof (the town piece: a tiled gable roof section, the tiled slope the biggest face, with a stone chimney) -->
+    <symbol id="roof" viewBox="0 0 64 64">
+      <path d="M47 51 L59 45 L53 22 Z" fill="#A8442F"/>
+      <clipPath id="roof-slope-clip"><path d="M11 22 L53 22 L45.76 57 L3.76 57 Z"/></clipPath>
+      <g clip-path="url(#roof-slope-clip)">
+        <path d="M-5.5 43.75 L57.5 43.75 L57.5 51 A3.5 3.3 0 0 1 50.5 51 A3.5 3.3 0 0 1 43.5 51 A3.5 3.3 0 0 1 36.5 51 A3.5 3.3 0 0 1 29.5 51 A3.5 3.3 0 0 1 22.5 51 A3.5 3.3 0 0 1 15.5 51 A3.5 3.3 0 0 1 8.5 51 A3.5 3.3 0 0 1 1.5 51 A3.5 3.3 0 0 1 -5.5 51 Z" fill="#8A3726" transform="translate(0 1.6)"/>
+        <path d="M-5.5 43.75 L57.5 43.75 L57.5 51 A3.5 3.3 0 0 1 50.5 51 A3.5 3.3 0 0 1 43.5 51 A3.5 3.3 0 0 1 36.5 51 A3.5 3.3 0 0 1 29.5 51 A3.5 3.3 0 0 1 22.5 51 A3.5 3.3 0 0 1 15.5 51 A3.5 3.3 0 0 1 8.5 51 A3.5 3.3 0 0 1 1.5 51 A3.5 3.3 0 0 1 -5.5 51 Z" fill="#D1634A"/>
+        <path d="M1.5 51 V45.25 M8.5 51 V45.25 M15.5 51 V45.25 M22.5 51 V45.25 M29.5 51 V45.25 M36.5 51 V45.25 M43.5 51 V45.25 M50.5 51 V45.25" fill="none" stroke="#A8442F" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.75"/>
+        <path d="M-7.5 36.5 L55.5 36.5 L55.5 43.75 A3.5 3.3 0 0 1 48.5 43.75 A3.5 3.3 0 0 1 41.5 43.75 A3.5 3.3 0 0 1 34.5 43.75 A3.5 3.3 0 0 1 27.5 43.75 A3.5 3.3 0 0 1 20.5 43.75 A3.5 3.3 0 0 1 13.5 43.75 A3.5 3.3 0 0 1 6.5 43.75 A3.5 3.3 0 0 1 -0.5 43.75 A3.5 3.3 0 0 1 -7.5 43.75 Z" fill="#8A3726" transform="translate(0 1.6)"/>
+        <path d="M-7.5 36.5 L55.5 36.5 L55.5 43.75 A3.5 3.3 0 0 1 48.5 43.75 A3.5 3.3 0 0 1 41.5 43.75 A3.5 3.3 0 0 1 34.5 43.75 A3.5 3.3 0 0 1 27.5 43.75 A3.5 3.3 0 0 1 20.5 43.75 A3.5 3.3 0 0 1 13.5 43.75 A3.5 3.3 0 0 1 6.5 43.75 A3.5 3.3 0 0 1 -0.5 43.75 A3.5 3.3 0 0 1 -7.5 43.75 Z" fill="#C4553C"/>
+        <path d="M-0.5 43.75 V38 M6.5 43.75 V38 M13.5 43.75 V38 M20.5 43.75 V38 M27.5 43.75 V38 M34.5 43.75 V38 M41.5 43.75 V38 M48.5 43.75 V38" fill="none" stroke="#A8442F" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.75"/>
+        <path d="M-2.5 29.25 L60.5 29.25 L60.5 36.5 A3.5 3.3 0 0 1 53.5 36.5 A3.5 3.3 0 0 1 46.5 36.5 A3.5 3.3 0 0 1 39.5 36.5 A3.5 3.3 0 0 1 32.5 36.5 A3.5 3.3 0 0 1 25.5 36.5 A3.5 3.3 0 0 1 18.5 36.5 A3.5 3.3 0 0 1 11.5 36.5 A3.5 3.3 0 0 1 4.5 36.5 A3.5 3.3 0 0 1 -2.5 36.5 Z" fill="#8A3726" transform="translate(0 1.6)"/>
+        <path d="M-2.5 29.25 L60.5 29.25 L60.5 36.5 A3.5 3.3 0 0 1 53.5 36.5 A3.5 3.3 0 0 1 46.5 36.5 A3.5 3.3 0 0 1 39.5 36.5 A3.5 3.3 0 0 1 32.5 36.5 A3.5 3.3 0 0 1 25.5 36.5 A3.5 3.3 0 0 1 18.5 36.5 A3.5 3.3 0 0 1 11.5 36.5 A3.5 3.3 0 0 1 4.5 36.5 A3.5 3.3 0 0 1 -2.5 36.5 Z" fill="#D1634A"/>
+        <path d="M4.5 36.5 V30.75 M11.5 36.5 V30.75 M18.5 36.5 V30.75 M25.5 36.5 V30.75 M32.5 36.5 V30.75 M39.5 36.5 V30.75 M46.5 36.5 V30.75 M53.5 36.5 V30.75" fill="none" stroke="#A8442F" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.75"/>
+        <path d="M-4.5 22 L58.5 22 L58.5 29.25 A3.5 3.3 0 0 1 51.5 29.25 A3.5 3.3 0 0 1 44.5 29.25 A3.5 3.3 0 0 1 37.5 29.25 A3.5 3.3 0 0 1 30.5 29.25 A3.5 3.3 0 0 1 23.5 29.25 A3.5 3.3 0 0 1 16.5 29.25 A3.5 3.3 0 0 1 9.5 29.25 A3.5 3.3 0 0 1 2.5 29.25 A3.5 3.3 0 0 1 -4.5 29.25 Z" fill="#8A3726" transform="translate(0 1.6)"/>
+        <path d="M-4.5 22 L58.5 22 L58.5 29.25 A3.5 3.3 0 0 1 51.5 29.25 A3.5 3.3 0 0 1 44.5 29.25 A3.5 3.3 0 0 1 37.5 29.25 A3.5 3.3 0 0 1 30.5 29.25 A3.5 3.3 0 0 1 23.5 29.25 A3.5 3.3 0 0 1 16.5 29.25 A3.5 3.3 0 0 1 9.5 29.25 A3.5 3.3 0 0 1 2.5 29.25 A3.5 3.3 0 0 1 -4.5 29.25 Z" fill="#C4553C"/>
+        <path d="M2.5 29.25 V23.5 M9.5 29.25 V23.5 M16.5 29.25 V23.5 M23.5 29.25 V23.5 M30.5 29.25 V23.5 M37.5 29.25 V23.5 M44.5 29.25 V23.5 M51.5 29.25 V23.5" fill="none" stroke="#A8442F" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.75"/>
+      </g>
+      <path d="M11 22 H53" fill="none" stroke="#A8442F" stroke-width="4.6" stroke-linecap="round"/>
+      <path d="M11.6 20.6 H52.4" fill="none" stroke="#E07A5A" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M25 30 L29 27.7 V6.7 L25 9 Z" fill="#8A939E"/>
+      <path d="M15 9 H25 V30 H15 Z" fill="#A7AFB8"/>
+      <path d="M15 17 H25 M15 24 H25 M20 9.5 V17 M18 17 V24 M23 17 V24" fill="none" stroke="#6E7782" stroke-width="1" stroke-linecap="round"/>
+      <path d="M26.5 9 L30.5 6.7 V3.2 L26.5 5.5 Z" fill="#8A939E"/>
+      <path d="M13.5 5.5 H26.5 V9 H13.5 Z" fill="#B9C0C8"/>
+      <path d="M13.5 5.5 L17.5 3.2 H30.5 L26.5 5.5 Z" fill="#CFD6DC"/>
+    </symbol>
+
+    <!-- Generator: Clay pit (a dug bank of orange clay, a shovel stuck in it, a bucket of clay) -->
+    <symbol id="claypit" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="58.5" rx="28" ry="3.2" fill="#000" fill-opacity="0.12" stroke="none"/>
+      <path d="M5 38 C3 28 11 20.5 21 21.5 C25 15 36 14.5 41 20 C50 18 58 24 59 38 C52 41 46 37 40 40 C34 43 28 38 22 40 C16 42 10 39 5 38 Z" fill="#D98A5F"/>
+      <path d="M5 38 C10 39 16 42 22 40 C28 38 34 43 40 40 C46 37 52 41 59 38 V54 Q59 57 55 57 H9 Q5 57 5 54 Z" fill="#AD5C37"/>
+      <path d="M9 47 Q17 43.5 27 47.5 M30 52 Q39 48.5 47 52" fill="none" stroke="#86431F" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M9 24 Q14 20 21 21.4" fill="none" stroke="#F0AE86" stroke-width="1.5" stroke-linecap="round"/>
+      <g stroke="none">
+        <ellipse cx="9" cy="55" rx="4" ry="2.8" fill="#D98A5F"/>
+        <ellipse cx="14.5" cy="56.2" rx="3" ry="2" fill="#B9653E"/>
+      </g>
+      <path d="M20.4 23.2 L23.6 25.2 L33.6 8 L30.4 6 Z" fill="#C98A45"/>
+      <path d="M22 23.4 L31.6 7.4" fill="none" stroke="#EDB772" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M28.1 4.7 L35.9 9.3" fill="none" stroke="#9A5B2A" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M15.5 24.5 Q22 20.8 28.5 24.5 L27.5 31 Q22 33.5 16.5 31 Z" fill="#A3AEBA"/>
+      <path d="M17.5 25.4 Q22 23 26.5 25.4" fill="none" stroke="#E4EAF0" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M12 31.5 Q22 27.5 32 31.5 Q27 36 22 34.4 Q16 36 12 31.5 Z" fill="#D98A5F"/>
+      <path d="M39.5 41 L42.5 55 Q47 57.6 51.5 55 L54.5 41 Z" fill="#8E9DAC"/>
+      <path d="M40.4 46 H53.6 L53.1 49.6 H40.9 Z" fill="#6F7F8F"/>
+      <ellipse cx="47" cy="41" rx="7.5" ry="2.6" fill="#CFD8E0"/>
+      <ellipse cx="47" cy="41.2" rx="5.8" ry="1.7" fill="#D98A5F"/>
+      <path d="M40 40.6 Q47 28.5 54 40.6" fill="none" stroke="#5E6D7C" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+  
+
+    <!-- Cottage: stone foundation, log wall with a window, flower box and door, terracotta tile roof with a chimney -->
+    <symbol id="cottage" viewBox="0 0 128 144">
+      <ellipse cx="64" cy="134" rx="58" ry="5" fill="#000" fill-opacity="0.12" stroke="none"/>
+      <g transform="translate(4 0)">
+      <!-- foundation -->
+      <path d="M99 134 L113 125 V108 L99 117 Z" fill="#6E7782"/>
+      <path d="M99.42 117.43 L106 113.2 L106 120.7 L99.42 124.93 Z" fill="#8A939E"/>
+      <path d="M106.42 112.93 L112.58 108.97 L112.58 116.47 L106.42 120.43 Z" fill="#99A2AD"/>
+      <path d="M99.42 125.53 L107.68 120.22 L107.68 127.72 L99.42 133.03 Z" fill="#99A2AD"/>
+      <path d="M108.1 119.95 L112.58 117.07 L112.58 124.57 L108.1 127.45 Z" fill="#8A939E"/>
+      <path d="M11 117 H99 V134 H11 Z" fill="#6E7782"/>
+      <rect x="11.7" y="117.7" width="13.6" height="7.1" rx="1.4" fill="#B9C0C8"/><rect x="26.7" y="117.7" width="14.6" height="7.1" rx="1.4" fill="#A7AFB8"/><rect x="42.7" y="117.7" width="13.6" height="7.1" rx="1.4" fill="#C6CCD3"/><rect x="57.7" y="117.7" width="14.6" height="7.1" rx="1.4" fill="#B3BAC3"/><rect x="73.7" y="117.7" width="13.6" height="7.1" rx="1.4" fill="#9EA7B1"/><rect x="88.7" y="117.7" width="9.6" height="7.1" rx="1.4" fill="#B9C0C8"/>
+      <rect x="11.7" y="126.2" width="6.6" height="7.1" rx="1.4" fill="#C6CCD3"/><rect x="19.7" y="126.2" width="13.6" height="7.1" rx="1.4" fill="#B3BAC3"/><rect x="34.7" y="126.2" width="14.6" height="7.1" rx="1.4" fill="#9EA7B1"/><rect x="50.7" y="126.2" width="13.6" height="7.1" rx="1.4" fill="#B9C0C8"/><rect x="65.7" y="126.2" width="14.6" height="7.1" rx="1.4" fill="#A7AFB8"/><rect x="81.7" y="126.2" width="16.6" height="7.1" rx="1.4" fill="#C6CCD3"/>
+      <path d="M13 118.4 H97" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- log wall: right side, then the front -->
+      <path d="M95 117 L109 108 V63 L95 72 Z" fill="#A86B33"/>
+      <path d="M95 72 L109 63 L109 72 L95 81 Z" fill="#A86B33"/>
+      <path d="M95 81 L109 72 L109 81 L95 90 Z" fill="#9A5B2A"/>
+      <path d="M95 90 L109 81 L109 90 L95 99 Z" fill="#A86B33"/>
+      <path d="M95 99 L109 90 L109 99 L95 108 Z" fill="#9A5B2A"/>
+      <path d="M95 108 L109 99 L109 108 L95 117 Z" fill="#A86B33"/>
+      <path d="M95 81 L109 72 M95 90 L109 81 M95 99 L109 90 M95 108 L109 99" fill="none" stroke="#7F4A21" stroke-width="1" stroke-linecap="round"/>
+      <path d="M99 75 L113 66 L106 33 Z" fill="#8E5424"/>
+      <path d="M103 62 L107 59.6 M104 55 L108.6 52 M105 48 L109.2 45.4" fill="none" stroke="#6B3F1E" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M15 72 H94.5 A4.5 4.5 0 0 1 94.5 81 H15 A4.5 4.5 0 0 1 15 72 Z" fill="#C98A45"/>
+      <path d="M15 81 H94.5 A4.5 4.5 0 0 1 94.5 90 H15 A4.5 4.5 0 0 1 15 81 Z" fill="#BD7F3C"/>
+      <path d="M15 90 H94.5 A4.5 4.5 0 0 1 94.5 99 H15 A4.5 4.5 0 0 1 15 90 Z" fill="#C98A45"/>
+      <path d="M15 99 H94.5 A4.5 4.5 0 0 1 94.5 108 H15 A4.5 4.5 0 0 1 15 99 Z" fill="#BD7F3C"/>
+      <path d="M15 108 H94.5 A4.5 4.5 0 0 1 94.5 117 H15 A4.5 4.5 0 0 1 15 108 Z" fill="#C98A45"/>
+      <g fill="#EDB772" stroke="none"><circle cx="15" cy="76.5" r="3.7"/><circle cx="94.5" cy="76.5" r="3.7"/><circle cx="15" cy="85.5" r="3.7"/><circle cx="94.5" cy="85.5" r="3.7"/><circle cx="15" cy="94.5" r="3.7"/><circle cx="94.5" cy="94.5" r="3.7"/><circle cx="15" cy="103.5" r="3.7"/><circle cx="94.5" cy="103.5" r="3.7"/><circle cx="15" cy="112.5" r="3.7"/><circle cx="94.5" cy="112.5" r="3.7"/></g>
+      <g fill="none" stroke="#B5763A" stroke-width="0.9"><circle cx="15" cy="76.5" r="1.7"/><circle cx="94.5" cy="76.5" r="1.7"/><circle cx="15" cy="85.5" r="1.7"/><circle cx="94.5" cy="85.5" r="1.7"/><circle cx="15" cy="94.5" r="1.7"/><circle cx="94.5" cy="94.5" r="1.7"/><circle cx="15" cy="103.5" r="1.7"/><circle cx="94.5" cy="103.5" r="1.7"/><circle cx="15" cy="112.5" r="1.7"/><circle cx="94.5" cy="112.5" r="1.7"/></g>
+      <!-- door with a step, window with a flower box -->
+      <path d="M20 117 H46 L47 121 H19 Z" fill="#C6CCD3"/>
+      <path d="M22 117 V96 Q22 87 33 87 Q44 87 44 96 V117 Z" fill="#8A5428"/>
+      <path d="M33 88 V117 M27.5 91 V117 M38.5 91 V117" fill="none" stroke="#6B3F1E" stroke-width="1.1"/>
+      <circle cx="40" cy="104" r="1.9" fill="#F2C14E" stroke="none"/>
+      <path d="M58 82 H86 V103 H58 Z" fill="#9ED8F0"/>
+      <path d="M71.1 82 H72.9 V103 H71.1 Z M58 91.6 H86 V93.4 H58 Z" fill="#6B4423"/>
+      <path d="M61 85 H67.5 L61 91.5 Z" fill="#FFFFFF" fill-opacity="0.75"/>
+      <path d="M54 103 H90 V107 H54 Z" fill="#9A5B2A"/>
+      <path d="M56 107 H88 V114 H56 Z" fill="#C4553C"/>
+      <g stroke="none">
+        <circle cx="63" cy="105.2" r="3.2" fill="#F6D04D"/><circle cx="72" cy="104.4" r="3.2" fill="#F28AA0"/><circle cx="81" cy="105.2" r="3.2" fill="#F6D04D"/>
+      </g>
+      <!-- roof: tiled front slope, ridge cap, stone chimney -->
+      <clipPath id="cottage-slope-clip"><path d="M14 33 L106 33 L98 81 L6 81 Z"/></clipPath>
+      <g clip-path="url(#cottage-slope-clip)">
+        <path d="M-16 66.6 L110.5 66.6 L110.5 75 A5.75 4.6 0 0 1 99 75 A5.75 4.6 0 0 1 87.5 75 A5.75 4.6 0 0 1 76 75 A5.75 4.6 0 0 1 64.5 75 A5.75 4.6 0 0 1 53 75 A5.75 4.6 0 0 1 41.5 75 A5.75 4.6 0 0 1 30 75 A5.75 4.6 0 0 1 18.5 75 A5.75 4.6 0 0 1 7 75 A5.75 4.6 0 0 1 -4.5 75 A5.75 4.6 0 0 1 -16 75 Z" fill="#8A3726" transform="translate(0 1.6)"/>
+        <path d="M-16 66.6 L110.5 66.6 L110.5 75 A5.75 4.6 0 0 1 99 75 A5.75 4.6 0 0 1 87.5 75 A5.75 4.6 0 0 1 76 75 A5.75 4.6 0 0 1 64.5 75 A5.75 4.6 0 0 1 53 75 A5.75 4.6 0 0 1 41.5 75 A5.75 4.6 0 0 1 30 75 A5.75 4.6 0 0 1 18.5 75 A5.75 4.6 0 0 1 7 75 A5.75 4.6 0 0 1 -4.5 75 A5.75 4.6 0 0 1 -16 75 Z" fill="#C4553C"/>
+        <path d="M-4.5 75 V68.1 M7 75 V68.1 M18.5 75 V68.1 M30 75 V68.1 M41.5 75 V68.1 M53 75 V68.1 M64.5 75 V68.1 M76 75 V68.1 M87.5 75 V68.1 M99 75 V68.1" fill="none" stroke="#A8442F" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.75"/>
+        <path d="M-8.85 58.2 L117.65 58.2 L117.65 66.6 A5.75 4.6 0 0 1 106.15 66.6 A5.75 4.6 0 0 1 94.65 66.6 A5.75 4.6 0 0 1 83.15 66.6 A5.75 4.6 0 0 1 71.65 66.6 A5.75 4.6 0 0 1 60.15 66.6 A5.75 4.6 0 0 1 48.65 66.6 A5.75 4.6 0 0 1 37.15 66.6 A5.75 4.6 0 0 1 25.65 66.6 A5.75 4.6 0 0 1 14.15 66.6 A5.75 4.6 0 0 1 2.65 66.6 A5.75 4.6 0 0 1 -8.85 66.6 Z" fill="#8A3726" transform="translate(0 1.6)"/>
+        <path d="M-8.85 58.2 L117.65 58.2 L117.65 66.6 A5.75 4.6 0 0 1 106.15 66.6 A5.75 4.6 0 0 1 94.65 66.6 A5.75 4.6 0 0 1 83.15 66.6 A5.75 4.6 0 0 1 71.65 66.6 A5.75 4.6 0 0 1 60.15 66.6 A5.75 4.6 0 0 1 48.65 66.6 A5.75 4.6 0 0 1 37.15 66.6 A5.75 4.6 0 0 1 25.65 66.6 A5.75 4.6 0 0 1 14.15 66.6 A5.75 4.6 0 0 1 2.65 66.6 A5.75 4.6 0 0 1 -8.85 66.6 Z" fill="#D1634A"/>
+        <path d="M2.65 66.6 V59.7 M14.15 66.6 V59.7 M25.65 66.6 V59.7 M37.15 66.6 V59.7 M48.65 66.6 V59.7 M60.15 66.6 V59.7 M71.65 66.6 V59.7 M83.15 66.6 V59.7 M94.65 66.6 V59.7 M106.15 66.6 V59.7" fill="none" stroke="#A8442F" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.75"/>
+        <path d="M-13.2 49.8 L113.3 49.8 L113.3 58.2 A5.75 4.6 0 0 1 101.8 58.2 A5.75 4.6 0 0 1 90.3 58.2 A5.75 4.6 0 0 1 78.8 58.2 A5.75 4.6 0 0 1 67.3 58.2 A5.75 4.6 0 0 1 55.8 58.2 A5.75 4.6 0 0 1 44.3 58.2 A5.75 4.6 0 0 1 32.8 58.2 A5.75 4.6 0 0 1 21.3 58.2 A5.75 4.6 0 0 1 9.8 58.2 A5.75 4.6 0 0 1 -1.7 58.2 A5.75 4.6 0 0 1 -13.2 58.2 Z" fill="#8A3726" transform="translate(0 1.6)"/>
+        <path d="M-13.2 49.8 L113.3 49.8 L113.3 58.2 A5.75 4.6 0 0 1 101.8 58.2 A5.75 4.6 0 0 1 90.3 58.2 A5.75 4.6 0 0 1 78.8 58.2 A5.75 4.6 0 0 1 67.3 58.2 A5.75 4.6 0 0 1 55.8 58.2 A5.75 4.6 0 0 1 44.3 58.2 A5.75 4.6 0 0 1 32.8 58.2 A5.75 4.6 0 0 1 21.3 58.2 A5.75 4.6 0 0 1 9.8 58.2 A5.75 4.6 0 0 1 -1.7 58.2 A5.75 4.6 0 0 1 -13.2 58.2 Z" fill="#C4553C"/>
+        <path d="M-1.7 58.2 V51.3 M9.8 58.2 V51.3 M21.3 58.2 V51.3 M32.8 58.2 V51.3 M44.3 58.2 V51.3 M55.8 58.2 V51.3 M67.3 58.2 V51.3 M78.8 58.2 V51.3 M90.3 58.2 V51.3 M101.8 58.2 V51.3" fill="none" stroke="#A8442F" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.75"/>
+        <path d="M-6.05 41.4 L120.45 41.4 L120.45 49.8 A5.75 4.6 0 0 1 108.95 49.8 A5.75 4.6 0 0 1 97.45 49.8 A5.75 4.6 0 0 1 85.95 49.8 A5.75 4.6 0 0 1 74.45 49.8 A5.75 4.6 0 0 1 62.95 49.8 A5.75 4.6 0 0 1 51.45 49.8 A5.75 4.6 0 0 1 39.95 49.8 A5.75 4.6 0 0 1 28.45 49.8 A5.75 4.6 0 0 1 16.95 49.8 A5.75 4.6 0 0 1 5.45 49.8 A5.75 4.6 0 0 1 -6.05 49.8 Z" fill="#8A3726" transform="translate(0 1.6)"/>
+        <path d="M-6.05 41.4 L120.45 41.4 L120.45 49.8 A5.75 4.6 0 0 1 108.95 49.8 A5.75 4.6 0 0 1 97.45 49.8 A5.75 4.6 0 0 1 85.95 49.8 A5.75 4.6 0 0 1 74.45 49.8 A5.75 4.6 0 0 1 62.95 49.8 A5.75 4.6 0 0 1 51.45 49.8 A5.75 4.6 0 0 1 39.95 49.8 A5.75 4.6 0 0 1 28.45 49.8 A5.75 4.6 0 0 1 16.95 49.8 A5.75 4.6 0 0 1 5.45 49.8 A5.75 4.6 0 0 1 -6.05 49.8 Z" fill="#D1634A"/>
+        <path d="M5.45 49.8 V42.9 M16.95 49.8 V42.9 M28.45 49.8 V42.9 M39.95 49.8 V42.9 M51.45 49.8 V42.9 M62.95 49.8 V42.9 M74.45 49.8 V42.9 M85.95 49.8 V42.9 M97.45 49.8 V42.9 M108.95 49.8 V42.9" fill="none" stroke="#A8442F" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.75"/>
+        <path d="M-10.4 33 L116.1 33 L116.1 41.4 A5.75 4.6 0 0 1 104.6 41.4 A5.75 4.6 0 0 1 93.1 41.4 A5.75 4.6 0 0 1 81.6 41.4 A5.75 4.6 0 0 1 70.1 41.4 A5.75 4.6 0 0 1 58.6 41.4 A5.75 4.6 0 0 1 47.1 41.4 A5.75 4.6 0 0 1 35.6 41.4 A5.75 4.6 0 0 1 24.1 41.4 A5.75 4.6 0 0 1 12.6 41.4 A5.75 4.6 0 0 1 1.1 41.4 A5.75 4.6 0 0 1 -10.4 41.4 Z" fill="#8A3726" transform="translate(0 1.6)"/>
+        <path d="M-10.4 33 L116.1 33 L116.1 41.4 A5.75 4.6 0 0 1 104.6 41.4 A5.75 4.6 0 0 1 93.1 41.4 A5.75 4.6 0 0 1 81.6 41.4 A5.75 4.6 0 0 1 70.1 41.4 A5.75 4.6 0 0 1 58.6 41.4 A5.75 4.6 0 0 1 47.1 41.4 A5.75 4.6 0 0 1 35.6 41.4 A5.75 4.6 0 0 1 24.1 41.4 A5.75 4.6 0 0 1 12.6 41.4 A5.75 4.6 0 0 1 1.1 41.4 A5.75 4.6 0 0 1 -10.4 41.4 Z" fill="#C4553C"/>
+        <path d="M1.1 41.4 V34.5 M12.6 41.4 V34.5 M24.1 41.4 V34.5 M35.6 41.4 V34.5 M47.1 41.4 V34.5 M58.6 41.4 V34.5 M70.1 41.4 V34.5 M81.6 41.4 V34.5 M93.1 41.4 V34.5 M104.6 41.4 V34.5" fill="none" stroke="#A8442F" stroke-width="0.9" stroke-linecap="round" stroke-opacity="0.75"/>
+      </g>
+      <path d="M13.5 33 H106" fill="none" stroke="#A8442F" stroke-width="5.2" stroke-linecap="round"/>
+      <path d="M14.1 31.4 H105.4" fill="none" stroke="#E07A5A" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M42 46 L49 41.5 V15.5 L42 20 Z" fill="#8A939E"/>
+      <path d="M28 20 H42 V46 H28 Z" fill="#A7AFB8"/>
+      <path d="M28 28.7 H42 M28 37.3 H42 M35 20.6 V28.7 M31.5 28.7 V37.3 M38.5 28.7 V37.3 M35 37.3 V46 M31.5 37.3 V46" fill="none" stroke="#6E7782" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M44 20.5 L51 16.2 V11.7 L44 16 Z" fill="#8A939E"/>
+      <path d="M26 16 H44 V20.5 H26 Z" fill="#B9C0C8"/>
+      <path d="M26 16 L33 11.7 H51 L44 16 Z" fill="#CFD6DC"/>
+      <!-- flower patch at the front left corner -->
+      <path d="M3 134.5 Q2 127 8 127.5 Q10 121.5 15 125 Q22 122.5 22.5 130 Q23.5 134.5 18 134.5 Z" fill="#6FAE4F"/>
+      <path d="M5 128.5 Q6 125 10 125.5 Q11 123 14 124.6" fill="none" stroke="#9AD070" stroke-width="1.3" stroke-linecap="round"/>
+      <g stroke="none"><circle cx="8" cy="130.2" r="2.2" fill="#F6D04D"/><circle cx="15" cy="128" r="2" fill="#F28AA0"/><circle cx="18.5" cy="132.4" r="1.8" fill="#F6D04D"/></g>
+      </g>
+    </symbol>
+
+    <!-- Coin (gold, raised rim, a small embossed house, a white shine at the top left) -->
+    <symbol id="coin" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="27" fill="#E7A91D"/>
+      <circle cx="32" cy="32" r="23.5" fill="#F9CF55"/>
+      <circle cx="32" cy="32" r="19.2" fill="none" stroke="#E7A91D" stroke-width="1.5"/>
+      <path d="M32 18.8 L45 29.6 H41.5 V44 H22.5 V29.6 H19 Z" fill="#B9800F" transform="translate(1 1.2)"/>
+      <path d="M32 18.8 L45 29.6 H41.5 V44 H22.5 V29.6 H19 Z" fill="#E7A91D"/>
+      <path d="M19.6 29.2 L32 19 L44.4 29.2" fill="none" stroke="#FFF1B0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M28.5 44 V35.5 H35.5 V44 Z" fill="#B9800F"/>
+      <path d="M12.5 25 A21 21 0 0 1 25 12.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="30" cy="10.8" r="1.4" fill="#FFFFFF" fill-opacity="0.9" stroke="none"/>
+    </symbol>
+  
+</defs>
+</svg>
+<div class="page">
+  <h1>Roofing, Clay pit, cottage and coin check (Soft style)</h1>
+
+  <h2>(a) Real size: 46 px tile, 44 px art. Roofing six, Clay pit, coin, then the two other generators</h2>
+  <div class="row soft"><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#clay"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#tile"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#tilestack"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#gutter"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#roofframe"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#roof"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#claypit"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#coin"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#toolshed"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#quarrycart"/></svg></div></div>
+
+  <h2>(b) Large: 104 px tile, 92 px art</h2>
+  <div class="row soft big"><div class="cell"><div class="tile t104"><svg class="art" viewBox="0 0 64 64" width="92" height="92"><use href="#clay"/></svg></div><div class="name">Clay</div></div><div class="cell"><div class="tile t104"><svg class="art" viewBox="0 0 64 64" width="92" height="92"><use href="#tile"/></svg></div><div class="name">Tile</div></div><div class="cell"><div class="tile t104"><svg class="art" viewBox="0 0 64 64" width="92" height="92"><use href="#tilestack"/></svg></div><div class="name">Tile stack</div></div><div class="cell"><div class="tile t104"><svg class="art" viewBox="0 0 64 64" width="92" height="92"><use href="#gutter"/></svg></div><div class="name">Gutter</div></div><div class="cell"><div class="tile t104"><svg class="art" viewBox="0 0 64 64" width="92" height="92"><use href="#roofframe"/></svg></div><div class="name">Roof frame</div></div><div class="cell"><div class="tile t104"><svg class="art" viewBox="0 0 64 64" width="92" height="92"><use href="#roof"/></svg></div><div class="name">Roof</div></div><div class="cell"><div class="tile t104"><svg class="art" viewBox="0 0 64 64" width="92" height="92"><use href="#claypit"/></svg></div><div class="name">Clay pit</div></div><div class="cell"><div class="tile t104"><svg class="art" viewBox="0 0 64 64" width="92" height="92"><use href="#coin"/></svg></div><div class="name">Coin</div></div></div>
+
+  <h2>(c) Family check, 46 px tiles: Lumber (left), Stone (middle), Roofing (right)</h2>
+  <div class="row soft" style="flex-wrap:nowrap"><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#twig"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#plank"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#boards"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#beam"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#frame"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#timberwall"/></svg></div><div class="gap"></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#pebble"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#stone"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#brick"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#brickstack"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#arch"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#foundation"/></svg></div><div class="gap"></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#clay"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#tile"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#tilestack"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#gutter"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#roofframe"/></svg></div><div class="tile t46"><svg class="art" viewBox="0 0 64 64" width="44" height="44"><use href="#roof"/></svg></div></div>
+
+  <h2>(d) Cottage at 92 px wide on grass, with the 46 px town grid (two by two tiles), and the same at 184 px wide</h2>
+  <div class="grass soft">
+    <div class="grid46" style="width:92px;display:flex;align-items:flex-end"><svg class="art" viewBox="0 0 128 144" width="92" height="103.5"><use href="#cottage"/></svg></div>
+    <div style="display:flex;align-items:flex-end"><svg class="art" viewBox="0 0 128 144" width="184" height="207"><use href="#cottage"/></svg></div>
+    <div style="display:flex;align-items:flex-end;padding-bottom:8px"><svg class="art" viewBox="0 0 64 64" width="46" height="46"><use href="#coin"/></svg></div>
+  </div>
+
+  <h2>(e) Detail: 176 px tile, 168 px art</h2>
+  <div class="row soft big"><div class="cell"><div class="tile t176"><svg class="art" viewBox="0 0 64 64" width="168" height="168"><use href="#clay"/></svg></div><div class="name">Clay</div></div><div class="cell"><div class="tile t176"><svg class="art" viewBox="0 0 64 64" width="168" height="168"><use href="#tile"/></svg></div><div class="name">Tile</div></div><div class="cell"><div class="tile t176"><svg class="art" viewBox="0 0 64 64" width="168" height="168"><use href="#tilestack"/></svg></div><div class="name">Tile stack</div></div><div class="cell"><div class="tile t176"><svg class="art" viewBox="0 0 64 64" width="168" height="168"><use href="#gutter"/></svg></div><div class="name">Gutter</div></div><div class="cell"><div class="tile t176"><svg class="art" viewBox="0 0 64 64" width="168" height="168"><use href="#roofframe"/></svg></div><div class="name">Roof frame</div></div><div class="cell"><div class="tile t176"><svg class="art" viewBox="0 0 64 64" width="168" height="168"><use href="#roof"/></svg></div><div class="name">Roof</div></div><div class="cell"><div class="tile t176"><svg class="art" viewBox="0 0 64 64" width="168" height="168"><use href="#claypit"/></svg></div><div class="name">Clay pit</div></div><div class="cell"><div class="tile t176"><svg class="art" viewBox="0 0 64 64" width="168" height="168"><use href="#coin"/></svg></div><div class="name">Coin</div></div></div>
+</div>
+</body>
+</html>

@@ -48,10 +48,41 @@ public struct Generator: Hashable, Codable, Sendable {
     public var name: String { Catalog.generator(chain).name }
 }
 
+/// A bread basket from the Bakery oven (spec 2B section 4.3). Each tap drops one tier 2 piece; it is gone after the
+/// last.
+public struct Basket: Hashable, Codable, Sendable {
+    /// Pieces still in it, from 1 to `Economy.basketPieces`.
+    public let pieces: Int
+
+    public init(pieces: Int = Economy.basketPieces) {
+        precondition((1...Economy.basketPieces).contains(pieces), "basket count out of range")
+        self.pieces = pieces
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case pieces
+    }
+
+    /// Refuses a saved count outside the range instead of crashing later.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let pieces = try container.decode(Int.self, forKey: .pieces)
+        guard (1...Economy.basketPieces).contains(pieces) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .pieces,
+                in: container,
+                debugDescription: "basket count out of range"
+            )
+        }
+        self.pieces = pieces
+    }
+}
+
 /// What can sit in a cell.
 public enum Occupant: Hashable, Codable, Sendable {
     case item(Item)
     case generator(Generator)
+    case basket(Basket)
 }
 
 /// The 7 by 9 merge board (spec section 2). Cells are stored row by row from the top left.

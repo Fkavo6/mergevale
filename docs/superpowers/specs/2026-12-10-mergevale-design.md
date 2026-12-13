@@ -38,4 +38,12 @@ Phase 1 ships Lumber and Stone only.
 
 ## 4. Later phases (from the plan)
 
-2 board to town, 3 blueprints and town levels, 4 energy and timers on server time, 5 store, 6 live ops, 7 soft launch, 8 launch. Each phase gets its own plan in `docs/superpowers/plans/` and its own branch.
+2 board to town (split into 2A, the cottage loop in `2026-12-11-phase-2a-town-design.md`, and 2B, the bakery, the first blueprints (the Warehouse, earned or bought), shop pieces and the quarry scene in `2026-12-12-phase-2b-bakery-design.md`), 3 more blueprints and town levels, 4 energy and timers on server time, 5 store, 6 live ops, 7 soft launch, 8 launch. Each phase gets its own plan in `docs/superpowers/plans/` and its own branch.
+
+## 5. Look (decisions from chat, 2026-12-11)
+
+- Cartoon style. Each piece looks like the thing it is (a Twig is a twig, a Plank a plank), not a colored tile with an icon. The phase 1 tiles were placeholders.
+- The board background is a scene. Which scene shows follows the next part the active blueprint needs: walls show the lumberyard and forest, a stone foundation or a roof shows the quarry, and so on for later chains (Flynn, 2026-12-11; the phase 2B spec defines the rule: walls show the lumberyard, a foundation or a roof the quarry).
+- Fonts follow the Dewpoint rule: free fonts only, and no Helvetica, Arial, Inter, Roboto or Times New Roman.
+- Style choices are shown first as one HTML preview page with phone mockups, before any art goes into the app.
+- Picks from round 1 of the preview (`docs/design/art-preview.html`): the Soft style (no outlines, soft shading, frosted board), the tier number on each piece, and font pair 2 (Grandstander for titles, Mali for text).

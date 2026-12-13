@@ -2,7 +2,7 @@ import Foundation
 import MergevaleCore
 import Observation
 
-/// The app's one game: the core `GameState`, the cell picked by a first tap, and the line of text above the board.
+/// The app's one game: the core `GameState`, the cell picked by a first tap, and the notice above the board.
 /// Every change is saved to a JSON file at once.
 @MainActor
 @Observable
@@ -10,14 +10,36 @@ final class GameModel {
     private(set) var state: GameState
     /// The cell picked by a first tap. The next tap on another cell moves, merges or swaps into it.
     private(set) var selected: Coord? = nil
-    /// A short note after something happened (a new piece, a full board). Nil shows the default hint.
-    private(set) var message: String? = nil
+    /// The note above the board after something happened (a top tier piece, a new piece, a full board).
+    private(set) var notice: Notice? = nil
+    /// How long a notice stays before the board view clears it.
+    static let noticeSeconds: Double = 3
+    /// What the next tap on the town grid does.
+    private(set) var townMode: TownMode = .idle
+    /// The picture behind both screens: it follows the part the blueprint needs next (spec 2B section 4.6).
+    var scene: SceneKind { SceneKind(nextPart: state.nextNeededPart) }
+    /// The coins just collected, for the rising number over the cottage.
+    private(set) var collectFlash: CollectFlash? = nil
+    @ObservationIgnored private var flashCount = 0
+    /// Where "now" comes from. The phone clock in the app; a fixed clock in tests. Phase 4 moves it to server time.
+    @ObservationIgnored private let clock: () -> Date
+    /// Where a day starts, for the shop's daily prices. The phone's calendar in the app, so a time zone change while the
+    /// app runs is followed; a fixed one in tests.
+    @ObservationIgnored private let calendar: Calendar
+
+    @ObservationIgnored private var noticeCount = 0
 
     @ObservationIgnored private var rng: SeededRNG
     private let saveURL: URL
 
-    init(saveURL: URL = GameModel.defaultSaveURL()) {
+    init(
+        saveURL: URL = GameModel.defaultSaveURL(),
+        clock: @escaping () -> Date = { Date() },
+        calendar: Calendar = .autoupdatingCurrent
+    ) {
         self.saveURL = saveURL
+        self.clock = clock
+        self.calendar = calendar
         rng = SeededRNG(seed: UInt64.random(in: 0...UInt64.max))
         state = GameModel.loadOrStartNew(from: saveURL)
     }
@@ -42,9 +64,9 @@ final class GameModel {
         return base.appendingPathComponent("mergevale-save.json")
     }
 
-    /// A tap: with a cell already picked, moves the picked piece here. Otherwise a generator spawns and an item is picked.
+    /// A tap: with a cell already picked, moves the picked piece here. Otherwise a generator or a bread basket drops a
+    /// piece and an item is picked.
     func tapCell(_ c: Coord) {
-        message = nil
         if let from = selected {
             selected = nil
             if from != c {
@@ -53,12 +75,12 @@ final class GameModel {
             return
         }
         switch state.board[c] {
-        case .some(.generator):
+        case .some(.generator), .some(.basket):
             var generatorRNG = rng
             let result = state.tap(c, rng: &generatorRNG)
             rng = generatorRNG
             if result == .boardFull {
-                message = "The board is full. Merge or move pieces to make room."
+                show(.boardFull, "The board is full. Merge or move pieces to make room.")
             } else {
                 save()
             }
@@ -72,13 +94,11 @@ final class GameModel {
     /// Picks up any piece, generators included, so the next tap moves it. Used by long press and VoiceOver.
     func pick(_ c: Coord) {
         guard state.board[c] != nil else { return }
-        message = nil
         selected = c
     }
 
     /// The end of a drag from `a` to `b`.
     func drop(from a: Coord, to b: Coord) {
-        message = nil
         selected = nil
         report(state.move(from: a, to: b))
     }
@@ -86,17 +106,341 @@ final class GameModel {
     func newGame() {
         state = GameState.newGame()
         selected = nil
-        message = nil
+        notice = nil
+        townMode = .idle
+        collectFlash = nil
         save()
+    }
+
+    /// Clears the notice `id` when it is still the one shown. A newer notice is left alone.
+    func dismissNotice(id: Int) {
+        if notice?.id == id {
+            notice = nil
+        }
+    }
+
+    // MARK: Board to town
+
+    /// The picked top tier item, which the hint panel above the board offers to send to the town.
+    var selectedTopTierItem: Item? {
+        guard let c = selected, case .item(let item)? = state.board[c], item.isTopTier else { return nil }
+        return item
+    }
+
+    /// The picked cell holds a top tier item, so the hint panel shows "Send to town".
+    var canSendSelected: Bool {
+        selectedTopTierItem != nil
+    }
+
+    /// Sends the picked top tier item into storage.
+    func sendSelectedToTown() {
+        guard let c = selected else { return }
+        selected = nil
+        switch state.sendToTown(from: c) {
+        case .sent(let item):
+            show(.townNews, joined("\(item.name) went to the town.", landWaitingGenerators()))
+            save()
+        case .storageFull:
+            show(.notAllowed, "Storage is full. Use a piece from storage first.")
+        case .notTopTier:
+            break
+        }
+    }
+
+    /// Picks `c` and sends it, for the VoiceOver action on a top tier cell.
+    func sendToTown(from c: Coord) {
+        selected = c
+        sendSelectedToTown()
+    }
+
+    /// Lands the generators that were waiting for a free cell. Returns what to tell the player, nil when none landed.
+    private func landWaitingGenerators() -> String? {
+        let landings = state.landPendingGenerators()
+        guard !landings.isEmpty else { return nil }
+        return landings.map { "The \(Catalog.generator($0.chain).name) has arrived." }.joined(separator: " ")
+    }
+
+    /// What to tell the player about milestones just reached, nil when nothing happened: the generators that arrived,
+    /// then the blueprints that are free now. A generator that waits for a cell is announced when it lands.
+    private func milestoneText(_ news: MilestoneNews) -> String? {
+        let arrived = news.landed.map { "The \(Catalog.generator($0.chain).name) has arrived." }
+        let free = news.unlocked.map { "The \(Catalog.building($0).name) blueprint is free to build." }
+        let sentences = arrived + free
+        return sentences.isEmpty ? nil : sentences.joined(separator: " ")
+    }
+
+    /// Two sentences in one notice.
+    private func joined(_ first: String, _ second: String?) -> String {
+        second.map { "\(first) \($0)" } ?? first
+    }
+
+    // MARK: Town
+
+    /// Coins or baskets waiting in building `id` right now.
+    func amountWaiting(in id: Int) -> Int {
+        state.amountWaiting(in: id, now: clock())
+    }
+
+    /// True when building `id` makes something but touches no road, so the town shows a "No road" badge on it.
+    /// A blueprint makes nothing yet and the Warehouse never does, so neither gets the badge.
+    func needsRoad(_ id: Int) -> Bool {
+        guard let b = state.town.building(id: id), b.isFinished, b.spec.makesSomething else { return false }
+        return !state.town.touchesRoad(b)
+    }
+
+    /// Starts choosing a place for blueprint `kind`, if the Build menu would offer it: owned, and not in the town yet.
+    func startPlacing(_ kind: BuildingKind) {
+        guard state.town.blueprint == nil, state.blueprintStatus(kind) == .ready else { return }
+        townMode = .placing(kind)
+    }
+
+    /// Buys blueprint `kind` and goes straight to choosing where it goes. With too few coins nothing is spent and the
+    /// banner says the price.
+    func buyBlueprint(_ kind: BuildingKind) {
+        switch state.buyBlueprint(kind) {
+        case .bought:
+            save()
+            startPlacing(kind)
+        case .notEnoughCoins(let price):
+            show(.notAllowed, "The \(Catalog.building(kind).name) blueprint costs \(price) coins.")
+        case .alreadyOwned:
+            break
+        }
+    }
+
+    func toggleRoadMode() {
+        townMode = townMode == .road ? .idle : .road
+    }
+
+    func cancelTownMode() {
+        townMode = .idle
+    }
+
+    /// Picks the stored piece at `index`, or drops the pick when it is already picked. A producer piece (the Bakery
+    /// oven) needs no blueprint; a building part does.
+    func tapStorage(_ index: Int) {
+        guard state.storage.indices.contains(index) else { return }
+        if Catalog.producerBuilding(for: state.storage[index]) != nil {
+            townMode = townMode == .producer(index: index) ? .idle : .producer(index: index)
+            return
+        }
+        guard state.town.blueprint != nil else {
+            if case .placing(let kind) = townMode {
+                show(.notAllowed, "Tap where the \(Catalog.building(kind).nameInSentence) goes first.")
+            } else {
+                show(.notAllowed, "Place a blueprint first. Tap Build.")
+            }
+            return
+        }
+        townMode = townMode == .part(index: index) ? .idle : .part(index: index)
+    }
+
+    /// A tap on town tile `c`, read according to the mode.
+    func tapTownTile(_ c: Coord) {
+        let now = clock()
+        switch townMode {
+        case .road:
+            if state.town.roads.contains(c) {
+                if state.liftRoad(at: c, now: now) == .lifted { save() }
+            } else {
+                switch state.layRoad(at: c, now: now) {
+                case .laid: save()
+                case .noStock: show(.notAllowed, "No road left. Buy more in the Shop.")
+                case .lifted, .offGrid, .occupied, .notARoad: break
+                }
+            }
+        case .placing(let kind):
+            switch state.placeBlueprint(kind, at: c) {
+            case .placed:
+                townMode = .idle
+                save()
+            case .doesNotFit:
+                show(.notAllowed, "The \(Catalog.building(kind).nameInSentence) does not fit there.")
+            case .blueprintExists:
+                townMode = .idle
+            case .notOwned, .alreadyInTown:
+                townMode = .idle
+            }
+        case .part(let index):
+            townMode = .idle
+            guard let target = state.town.building(at: c), !target.isFinished else {
+                show(.notAllowed, "Tap the blueprint to put the part in.")
+                return
+            }
+            putPart(index)
+        case .producer(let index):
+            // A tile that does not fit keeps the pick, so the next tap can try another tile.
+            if putProducer(index, at: c) != .doesNotFit {
+                townMode = .idle
+            }
+        case .building(let id):
+            townMode = .idle
+            guard state.town.building(at: c)?.id != id else { return }
+            moveBuilding(id, to: c)
+        case .idle:
+            guard let b = state.town.building(at: c) else { return }
+            if b.isFinished, collect(b.id) { return }
+            townMode = .building(id: b.id)
+        }
+    }
+
+    /// Long press or VoiceOver: picks building `id` for moving, even when it has coins waiting.
+    func pickBuilding(_ id: Int) {
+        guard state.town.building(id: id) != nil else { return }
+        townMode = .building(id: id)
+    }
+
+    /// The end of a drag of building `id` to a new top left tile.
+    func dragBuilding(_ id: Int, to origin: Coord) {
+        townMode = .idle
+        moveBuilding(id, to: origin)
+    }
+
+    /// The end of a drag of the stored piece at `index` onto tile `c`.
+    func dropPart(_ index: Int, on c: Coord) {
+        townMode = .idle
+        if state.storage.indices.contains(index), Catalog.producerBuilding(for: state.storage[index]) != nil {
+            putProducer(index, at: c)
+            return
+        }
+        guard state.town.blueprint != nil else {
+            show(.notAllowed, "Place a blueprint first. Tap Build.")
+            return
+        }
+        guard let target = state.town.building(at: c), !target.isFinished else {
+            show(.notAllowed, "Tap the blueprint to put the part in.")
+            return
+        }
+        putPart(index)
+    }
+
+    func removePickedBlueprint() {
+        guard case .building(let id) = townMode else { return }
+        townMode = .idle
+        switch state.removeBlueprint(id) {
+        case .removed: save()
+        case .hasParts: show(.notAllowed, "A blueprint with parts in it can move but not go away.")
+        case .noSuchBlueprint: break
+        }
+    }
+
+    // MARK: Shop
+
+    /// Today's price of shop piece `item`, nil for a piece the shop does not sell.
+    func price(of item: Item) -> Int? {
+        state.price(of: item, now: clock(), calendar: calendar)
+    }
+
+    /// Buys shop piece `item` at today's price. It lands on the board in the empty cell nearest the middle.
+    func buyPiece(_ item: Item) {
+        switch state.buyPiece(item, now: clock(), calendar: calendar) {
+        case .bought:
+            show(.townNews, "\(item.name) went to the board.")
+            save()
+        case .notEnoughCoins(let price):
+            show(.notAllowed, "\(item.name) costs \(price) coins.")
+        case .boardFull:
+            show(.boardFull, "The board is full. Make room first.")
+        case .notSold:
+            break
+        }
+    }
+
+    func buyRoad() {
+        switch state.buyRoad() {
+        case .bought: save()
+        case .notEnoughCoins: show(.notAllowed, "A road tile costs \(Economy.roadPrice) coins.")
+        }
+    }
+
+    /// Collects building `id`: coins into the total, bread baskets onto the board. False when nothing was waiting;
+    /// true whenever the tap was used, so `tapTownTile` does not pick the building for moving.
+    @discardableResult
+    func collect(_ id: Int) -> Bool {
+        switch state.collect(from: id, now: clock()) {
+        case .collected(let amount):
+            flashCount += 1
+            collectFlash = CollectFlash(id: flashCount, buildingID: id, amount: amount)
+            save()
+            return true
+        case .baskets(let placed, let left):
+            let sent = placed.count == 1 ? "Bread basket went to the board." : "\(placed.count) bread baskets went to the board."
+            show(.townNews, left > 0 ? "\(sent) The board is full." : sent)
+            save()
+            return true
+        case .boardFull:
+            show(.boardFull, "The board is full. Make room for the bread basket.")
+            return true
+        case .nothingToCollect, .noSuchBuilding:
+            return false
+        }
+    }
+
+    /// Puts the stored producer piece at `index` on tile `c`, saving when it goes. A tile that does not fit shows the
+    /// banner and changes nothing.
+    @discardableResult
+    private func putProducer(_ index: Int, at c: Coord) -> PlaceProducerResult {
+        let kind = state.storage.indices.contains(index) ? Catalog.producerBuilding(for: state.storage[index]) : nil
+        let result = state.placeProducer(fromStorage: index, at: c, now: clock())
+        switch result {
+        case .placed:
+            save()
+        case .doesNotFit:
+            let name = kind.map { Catalog.building($0).name } ?? "piece"
+            show(.notAllowed, "The \(name) does not fit there.")
+        case .noSuchPiece, .notAProducer:
+            break
+        }
+        return result
+    }
+
+    private func putPart(_ index: Int) {
+        switch state.addPart(fromStorage: index, now: clock()) {
+        case .finished(let id):
+            let spec = state.town.building(id: id)?.spec
+            let name = spec?.name ?? "Building"
+            // The Warehouse holds storage, so it says how much. Milestones come after the finished sentence.
+            let finished = spec?.kind == .warehouse
+                ? "\(name) finished! Storage holds \(state.storageCapacity)."
+                : "\(name) finished!"
+            show(.townNews, joined(finished, milestoneText(state.reachMilestones())))
+            save()
+        case .added:
+            save()
+        case .notNeeded(let item):
+            let name = state.town.blueprint?.spec.nameInSentence ?? "blueprint"
+            show(.notAllowed, "The \(name) has all its \(item.name)s.")
+        case .noBlueprint:
+            show(.notAllowed, "Place a blueprint first. Tap Build.")
+        case .noSuchPart:
+            break
+        }
+    }
+
+    private func moveBuilding(_ id: Int, to origin: Coord) {
+        switch state.moveBuilding(id, to: origin, now: clock()) {
+        case .moved: save()
+        case .doesNotFit: show(.notAllowed, "It does not fit there.")
+        case .noSuchBuilding: break
+        }
+    }
+
+    private func show(_ kind: Notice.Kind, _ text: String) {
+        noticeCount += 1
+        notice = Notice(id: noticeCount, kind: kind, text: text)
     }
 
     private func report(_ result: MoveResult) {
         switch result {
         case .merged(_, let item, let isNew):
+            // A merge frees a cell, so a waiting generator may land. One notice carries both texts.
+            let arrived = landWaitingGenerators()
             if item.isTopTier {
-                message = "\(item.name) is ready for the town."
+                show(.readyForTown, joined("\(item.name) is ready for the town.", arrived))
             } else if isNew {
-                message = "New piece: \(item.name)!"
+                show(.newPiece, joined("New piece: \(item.name)!", arrived))
+            } else if let arrived {
+                show(.townNews, arrived)
             }
         case .nothing, .moved, .swapped:
             break
@@ -115,7 +459,7 @@ final class GameModel {
             let data = try JSONEncoder().encode(state)
             try data.write(to: saveURL, options: .atomic)
         } catch {
-            message = "Could not save the game."
+            show(.saveFailed, "Could not save the game.")
         }
     }
 }

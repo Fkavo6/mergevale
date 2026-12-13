@@ -41,4 +41,52 @@ final class CatalogTests: XCTestCase {
         XCTAssertFalse(frame.isTopTier)
         XCTAssertEqual(frame.mergedUp, wall)
     }
+
+    func testRoofingChainAndClayPit() {
+        let roofing = Catalog.chain(.roofing)
+        XCTAssertEqual(roofing.name, "Roofing")
+        XCTAssertEqual(roofing.tierNames, ["Clay", "Tile", "Tile stack", "Gutter", "Roof frame", "Roof"])
+        XCTAssertEqual(roofing.townPieceKind, .buildingPart)
+        XCTAssertEqual(Catalog.generator(.roofing).name, "Clay pit")
+        XCTAssertEqual(Catalog.generator(.roofing).dropWeights, [85, 15])
+    }
+
+    func testBakeryChainMatchesTheSpec() {
+        let bakery = Catalog.chain(.bakery)
+        XCTAssertEqual(bakery.name, "Bakery")
+        XCTAssertEqual(bakery.tierNames, ["Wheat", "Flour", "Dough", "Loaf", "Pastry tray", "Bakery oven"])
+        XCTAssertEqual(bakery.townPieceKind, .producer)
+        XCTAssertEqual(Catalog.generator(.bakery).name, "Flour sack")
+        XCTAssertEqual(Catalog.generator(.bakery).dropWeights, [85, 15])
+    }
+
+    func testANewGameHasNoFlourSack() {
+        let game = GameState.newGame()
+        XCTAssertFalse(game.board.cells.contains(.generator(Generator(chain: .bakery))))
+    }
+
+    func testCottageSpec() {
+        let cottage = Catalog.building(.cottage)
+        XCTAssertEqual(cottage.name, "Cottage")
+        XCTAssertEqual(cottage.width, 2)
+        XCTAssertEqual(cottage.height, 2)
+        XCTAssertEqual(cottage.parts, [
+            PartNeed(item: Item(chain: .lumber, tier: 6), count: 2),
+            PartNeed(item: Item(chain: .stone, tier: 6), count: 1),
+            PartNeed(item: Item(chain: .roofing, tier: 6), count: 1),
+        ])
+        XCTAssertEqual(cottage.partCount, 4)
+        XCTAssertEqual(cottage.needed(Item(chain: .lumber, tier: 6)), 2)
+        XCTAssertEqual(cottage.needed(Item(chain: .lumber, tier: 5)), 0)
+        XCTAssertEqual(cottage.output, .coins(perHour: 10, cap: 30, starting: 20))
+        XCTAssertEqual(cottage.bubbleCap, 30)
+        XCTAssertEqual(cottage.startingAmount, 20)
+        XCTAssertEqual(cottage.secondsPerUnit, 360)
+    }
+
+    func testEconomyNumbers() {
+        XCTAssertEqual(Economy.storageSize, 6)
+        XCTAssertEqual(Economy.roadPrice, 5)
+        XCTAssertEqual(Economy.startingRoad, [Coord(3, 7), Coord(3, 8), Coord(3, 9)])
+    }
 }

@@ -1,17 +1,20 @@
 # Mergevale
 
-An iPhone merge game by Dune Water Studio. Tap generators for pieces, merge two of a kind into the next tier, and place the top pieces in your town. Phase 1 is the merge board only: two generators (Tool shed, Quarry cart), two chains (Lumber, Stone), no energy, town or store yet.
+An iPhone merge game by Dune Water Studio. Tap generators for pieces, merge two of a kind into the next tier, and place the top pieces in your town. Phase 2A added the town: three generators (Tool shed, Clay pit, Quarry cart), three chains (Lumber, Stone, Roofing), and a Town screen where top pieces build cottages that earn coins for road. Phase 2B adds the bakery: a fourth chain (Bakery: Wheat, Flour, Dough, Loaf, Pastry tray, Bakery oven) with a Flour sack that arrives when the first cottage is finished. The Bakery oven is a 1 by 1 building you place from storage; on a road it bakes a bread basket every 4 hours (it holds 2 and starts with 1). A basket on the board gives 4 tier 2 pieces of the chain the waiting blueprint needs next (walls, then foundation, then roof). The Warehouse is the first new blueprint (3 by 2: 4 Timber walls, 2 Stone foundations, 1 Roof): it is free after 3 finished cottages or 120 coins sooner, and it raises storage from 6 to 16. The shop now sells tier 3 and 4 Lumber, Stone and Roofing pieces from 15 and 30 coins; each buy raises that piece's price by about half (rounded up to 5), and the prices start over on a later calendar date. The board and the town show the quarry scene when the next part is a foundation or a roof, and the lumberyard otherwise. No energy or store yet.
 
-Design spec: `docs/superpowers/specs/2026-12-10-mergevale-design.md`. Phase 1 plan: `docs/superpowers/plans/2026-12-10-phase-1-board-prototype.md`.
+Design spec: `docs/superpowers/specs/2026-12-10-mergevale-design.md`. Phase 1 plan: `docs/superpowers/plans/2026-12-10-phase-1-board-prototype.md`. Phase 2A spec and plan: `docs/superpowers/specs/2026-12-11-phase-2a-town-design.md`, `docs/superpowers/plans/2026-12-11-phase-2a-town.md`. Phase 2B spec and plan: `docs/superpowers/specs/2026-12-12-phase-2b-bakery-design.md`, `docs/superpowers/plans/2026-12-12-phase-2b-bakery.md`.
 
 ## Layout
 
 Same setup as TileStride.
 
-- `Packages/MergevaleCore/` pure Swift package: catalog, board, generators, moves, saving. No UI imports.
-- `App/` the SwiftUI app (iOS 17+, iPhone, portrait).
+- `Packages/MergevaleCore/` pure Swift package: catalog, board, generators, moves, the town (buildings, roads, earning, storage, coins), the oven and bread baskets, blueprints and their goals, the shop's rising prices, and saving (save version 3; phase 1 and 2A saves still load). No UI imports.
+- `App/` the SwiftUI app (iOS 17+, iPhone, portrait). `App/Resources/` holds the bundled fonts (SIL Open Font License texts beside them) and the asset catalog.
+- `Art/` the cartoon drawings as SVG (`pieces.svg` for Lumber, generators and the soft shading filter; `stone.svg` for Stone; `roofing.svg` for Roofing and the Clay pit; `bakery.svg` for Bakery, the Flour sack and the bread basket; `town.svg` for the cottage, the Warehouse and the coin). `tools/art/` renders them, the lumberyard and quarry scenes (`scene.mjs`) and the app icon (`icon.mjs`, drawn from the cottage) into the asset catalog.
+- `AppTests/` app tests (the game model, its town and bakery actions and notices, how storage groups pieces, art names, that every picture and font is bundled, text contrast), run on an iPhone simulator.
 - `project.yml` XcodeGen spec. `Mergevale.xcodeproj` and `App/Info.plist` are generated and not committed.
 - `.github/workflows/core-tests.yml` runs the core tests on Linux.
+- `docs/RELEASING.md` the TestFlight steps and the run log of each build.
 
 ## Commands
 
@@ -21,8 +24,19 @@ Requires Xcode and XcodeGen (`brew install xcodegen`).
 cd Packages/MergevaleCore && swift test
 cd ../.. && xcodegen generate
 xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath .build/dd build
+xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath .build/dd test
 open Mergevale.xcodeproj
 ```
+
+After changing a drawing in `Art/` or the scene in `tools/art/scene.mjs`, render the pictures again (needs Node and Google Chrome; `--style ink` gives the outlined look instead of the soft one):
+
+```
+node tools/art/export.mjs
+```
+
+`--icon-only` renders just the app icon (`--icon vale|coins|tile` picks the variant shown in `docs/design/icon-preview.html`).
+
+If two simulators share a name, use `id=<UDID>` from `xcrun simctl list devices` in place of `name=...`.
 
 In Xcode, pick an iPhone simulator and press Run.
 
@@ -32,4 +46,26 @@ In Xcode, pick an iPhone simulator and press Run.
 - Drag a piece onto an equal piece to merge them into the next tier. Drag onto an empty cell to move, onto anything else to swap.
 - No dragging needed: tap a piece, then tap where it should go.
 - Six tiers per chain. The top tiers (Timber wall, Stone foundation) get a gold border: they are ready for the town (phase 2).
+- A banner just above the board says when a piece is ready for the town, when a piece is new, or when the board is full. It stays for 3 seconds, even while you keep playing, and VoiceOver reads it out.
 - The game saves after every change.
+
+## The town (phase 2A)
+
+- The bar at the bottom switches between Board and Town.
+- Tap a top tier piece on the board, then Send to town in the panel above the board: it goes into storage (6 slots, 16 with a Warehouse). Storage shows one slot per kind of piece, with a count.
+- On the Town screen, tap Build and choose the cottage, then tap where its top left corner goes. Tap a part in storage, then the blueprint, or drag the part onto it. The fourth part finishes the cottage with 20 coins waiting.
+- A cottage earns 10 coins an hour while it touches a road on a side, up to 30 waiting. Tap the bubble or the cottage to collect.
+- The Shop sells road tiles for 5 coins. Tap Road, then grass to lay road or a road to lift it.
+- A cottage or oven that touches no road wears a small "No road" sign and makes nothing until it does (the Warehouse needs no road).
+- Tap or long press a building, then a tile, to move it, or drag it. An empty blueprint can be removed.
+- A phase 1 save loads with its board unchanged and the Clay pit added near the other generators.
+
+## The bakery and blueprints (phase 2B)
+
+- Finishing the first cottage brings the Flour sack to the board. Merge up to the Bakery oven and send it to town.
+- Tap the oven in storage, then a grass tile (or drag it there). On a road it bakes a bread basket every 4 hours, up to 2. Tap it to send its baskets to the board.
+- Tap a bread basket on the board 4 times: each tap drops a tier 2 piece for the part the blueprint needs next (walls, then foundation, then roof), and the last piece lands where the basket was.
+- Build offers the Warehouse once it is owned: free after 3 finished cottages, or buy it from the Build menu for 120 coins. When its 7 parts are in, storage holds 16.
+- The Shop also sells tier 3 and 4 Lumber, Stone and Roofing pieces. Each buy raises that piece's price for the day; prices start over the next day.
+- The scene behind the board and the town shows the quarry while the blueprint needs a foundation or a roof, and the lumberyard otherwise.
+- A 2A save loads unchanged, plus the Flour sack if a cottage is already finished and the Warehouse blueprint if 3 cottages are.

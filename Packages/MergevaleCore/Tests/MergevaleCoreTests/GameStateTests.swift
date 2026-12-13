@@ -157,7 +157,9 @@ final class GameStateTests: XCTestCase {
         XCTAssertEqual(game.board[GameState.quarryCartStart], .generator(Generator(chain: .stone)))
         XCTAssertEqual(game.board[Coord(2, 4)], .item(Item(chain: .lumber, tier: 1)))
         XCTAssertEqual(game.board[Coord(4, 4)], .item(Item(chain: .lumber, tier: 1)))
-        XCTAssertEqual(game.board.emptyCount, 59)
+        XCTAssertEqual(game.board[GameState.clayPitStart], .generator(Generator(chain: .roofing)))
+        XCTAssertEqual(GameState.clayPitStart, Coord(3, 8))
+        XCTAssertEqual(game.board.emptyCount, 58)
         XCTAssertEqual(game.discovered, [Item(chain: .lumber, tier: 1)])
     }
 }

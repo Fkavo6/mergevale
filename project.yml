@@ -12,7 +12,7 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     # Same team as TileStride (Dune Water Studio).
     DEVELOPMENT_TEAM: 7HGA3RHYGL
-    MARKETING_VERSION: 0.1.0
+    MARKETING_VERSION: 0.2.0
     CURRENT_PROJECT_VERSION: 1
 
 packages:
@@ -35,15 +35,37 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
+        # The board sits on a daytime cartoon scene with fixed colors, so the app is always Light.
+        UIUserInterfaceStyle: Light
+        # Bundled fonts (SIL Open Font License, texts in App/Resources/Fonts). Files sit at the bundle root.
+        UIAppFonts:
+          - Grandstander-Variable.ttf
+          - Mali-SemiBold.ttf
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dunewaterstudio.mergevale
         TARGETED_DEVICE_FAMILY: "1"
+        # One 1024 point icon (App/Resources/Assets.xcassets/AppIcon.appiconset), drawn by tools/art/icon.mjs.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
       - package: MergevaleCore
         product: MergevaleCore
+
+  # App tests (same setup as TileStride): the game model and the notices above the board.
+  MergevaleTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AppTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dunewaterstudio.mergevale.tests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Mergevale
 
 schemes:
   Mergevale:
@@ -52,6 +74,10 @@ schemes:
         Mergevale: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - MergevaleTests
     profile:
       config: Release
     analyze:

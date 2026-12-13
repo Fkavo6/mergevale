@@ -1,0 +1,99 @@
+# Releasing Mergevale (iOS, TestFlight)
+
+Drafted 2026-12-12, adapted from TileStride's `docs/RELEASING.md` (repo `Fkavo6/wendway`), which uploads to the same Apple team.
+
+Status: NOT UPLOADED YET. The next build is 0.2.0 (1), from branch `phase-2b`. The first build is for 5 testers to try the board, the town and the bakery together. The earlier 0.1.0 (1) archive from `phase-2a-town` was never uploaded (see the run log).
+
+Rule for Claude: do not run any upload or submit step without Flynn's explicit yes in chat for that step. Registering the App ID, creating the App Store Connect record, adding testers and submitting for Beta App Review each need their own yes.
+
+Identifiers: bundle ID `com.dunewaterstudio.mergevale`. Team `7HGA3RHYGL` (Dune Water Studio LLC). `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` are in `project.yml`. Run every command from the repo root.
+
+## 0. One-time setup (Flynn's yes for each)
+
+1. Register the explicit App ID in the Apple Developer portal: Certificates, Identifiers and Profiles, Identifiers, blue plus, App IDs, App. Description Mergevale, Bundle ID explicit `com.dunewaterstudio.mergevale`, no capabilities. TileStride found that `-allowProvisioningUpdates` does not register the App ID; without it the bundle ID is missing from App Store Connect's New App form. Not run yet.
+2. Create the app record in App Store Connect: Apps, blue plus, New App. Platform iOS, name Mergevale (if taken, ask Flynn for the fallback), primary language English (U.S.), bundle ID Mergevale - com.dunewaterstudio.mergevale, SKU `mergevale-ios-001`, User Access Full Access. For anyone automating the form: in TileStride's run the Primary Language and Bundle ID menus did not take a scripted value and had to be chosen with the keyboard. Not run yet.
+3. `build/` and `Mergevale.xcodeproj` are in `.gitignore`. Stage files by explicit path, never `git add -A`.
+
+## 1. Preflight (all must pass)
+
+1. Core tests: `cd Packages/MergevaleCore && swift test`.
+2. App tests: `xcodegen generate`, then `xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,name=iPhone 17e' test`.
+3. Release compile check, no signing: `xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -configuration Release -destination 'generic/platform=iOS' -derivedDataPath .build/dd-release build CODE_SIGNING_ALLOWED=NO`. Then `plutil -p .build/dd-release/Build/Products/Release-iphoneos/Mergevale.app/Info.plist` must show the bundle ID, the version and build, `CFBundleIconName` AppIcon, `MinimumOSVersion` 17.0, `ITSAppUsesNonExemptEncryption` false, and the bundle must hold `PrivacyInfo.xcprivacy`.
+4. The app icon has no alpha channel: `sips -g hasAlpha App/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png` says `no`.
+5. The App Store compliance scan: `bash ~/.claude/hooks/app-store-compliance-guard.sh "$PWD"` reports 0 critical.
+
+## 2. Bump the build number
+
+`CURRENT_PROJECT_VERSION` in `project.yml` must be higher on every upload. Change it in `project.yml`, never in the generated project, then run `xcodegen generate`.
+
+## 3. Archive
+
+```
+xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -configuration Release -destination 'generic/platform=iOS' -archivePath build/Mergevale.xcarchive -allowProvisioningUpdates archive
+```
+
+`-allowProvisioningUpdates` lets Xcode make the signing profile, so Xcode must be signed in to the team (Xcode, Settings, Accounts). Fallback: in Xcode, scheme Mergevale, destination Any iOS Device (arm64), Product, Archive.
+
+## 4. Upload (Flynn's yes first)
+
+1. `build/ExportOptions.plist`:
+   ```xml
+   <?xml version="1.0" encoding="UTF-8"?>
+   <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+   <plist version="1.0">
+   <dict>
+       <key>method</key>
+       <string>app-store-connect</string>
+       <key>destination</key>
+       <string>upload</string>
+       <key>teamID</key>
+       <string>7HGA3RHYGL</string>
+       <key>signingStyle</key>
+       <string>automatic</string>
+   </dict>
+   </plist>
+   ```
+2. `xcodebuild -exportArchive -archivePath build/Mergevale.xcarchive -exportPath build/export -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates`
+3. `ITSAppUsesNonExemptEncryption` is false in `project.yml`, so App Store Connect should not ask the export compliance question.
+4. Processing took a few minutes for TileStride; the build then shows in TestFlight, iOS Builds.
+
+## 5. Testers
+
+From Apple's App Store Connect help, read 2026-12-12 (pages "Provide test information", "Invite external testers", "Add internal testers"):
+
+- Internal testers must be App Store Connect users on the team with access to the app, up to 100 per group. The pages mention no review for internal builds.
+- External testers are added by email, CSV or a public link (up to 10,000 per app). "The first build you submit requires a full review", so the first external build waits for Beta App Review. The Beta App Description is required.
+- UNVERIFIED: whether external testing needs a privacy policy URL. The pages read do not say. If it does, the policy has to be published first (TileStride's is on GitHub Pages); Mergevale collects no data, so the policy is short.
+
+## 6. What testers try
+
+- Merge up to a top tier piece and send it to the town.
+- Build a cottage, fill it, collect its coins, buy and lay road.
+- Close the app and come back later: coins have waited in the bubble (10 an hour, up to 30). The Phase 2 check ("place 5 pieces and come back to collect without being told to") is run with testers on the 0.2.0 build (phase 2B).
+
+On the 0.2.0 build (phase 2B), also try:
+
+- Finish the first cottage: the Flour sack arrives on the board. Merge Bakery pieces (Wheat, Flour, Dough, Loaf, Pastry tray) up to a Bakery oven and send it to the town.
+- Tap the oven in storage, then a tile that touches a road, to place it. It starts with 1 bread basket and bakes 1 more every 4 hours while it touches a road, up to 2. Tap its bubble to send the baskets to the board.
+- Tap a bread basket on the board 4 times: it drops 4 tier 2 pieces of the chain the blueprint needs next (walls, then foundation, then roof).
+- Watch the background behind the board and the town: the quarry shows while the blueprint needs a foundation or a roof, the lumberyard otherwise.
+- Get the Warehouse blueprint (free after 3 finished cottages, or buy it for 120 coins sooner), fill it with 4 Timber walls, 2 Stone foundations and 1 Roof, and see storage go from 6 to 16. Storage shows one slot per kind of piece with a count.
+- Open the Shop and buy a tier 3 or tier 4 piece: it lands on the board, and that piece costs more each time you buy it (a tier 3 piece goes 15, 25, 40). Prices start over the next calendar day.
+
+## Run log
+
+2026-12-12 (branch `phase-2b`, 0.2.0 (1), not uploaded):
+
+- Core 157 tests and app 129 tests, 0 failures, on the iPhone 17e simulator.
+- A throwaway UI test (not committed) played the 2B loop on the iPhone 17e from a seeded save and passed: the first cottage brings the Flour sack, the oven goes from storage next to the road, its basket goes to the board and gives 4 pieces, a Brick goes from 15 to 25 coins, the Warehouse is bought, placed and built and storage reads 16, and the scene goes quarry, lumberyard, quarry, lumberyard. Board, Town and Shop screens were checked at the large, xxxLarge and largest accessibility text sizes: town tiles stay 44 points, storage stays one row, shop buttons drop under the name at the large sizes.
+- The owner's iPhone 17 simulator save (phase 1 format, backed up first) loaded with its board unchanged and the Clay pit added; the file was not rewritten.
+- Archive without `-allowProvisioningUpdates`: `** ARCHIVE SUCCEEDED **`, `build/Mergevale.xcarchive` from commit `96f369c`, 0.2.0 (1), team 7HGA3RHYGL, signed "Apple Development" with "iOS Team Provisioning Profile: *", holds `PrivacyInfo.xcprivacy` and `Assets.car`. The old 0.1.0 (1) archive was moved to `build/Mergevale-0.1.0.xcarchive`. If code changes before the upload, archive again.
+- Compliance scan (rule pack v2.5.1): 0 critical in the code scan. The dated legal deadlines it lists apply to all apps; this one has no AI features, no accounts, no network and collects no data.
+
+2026-12-12 (branch `phase-2a-town`, before any archive):
+
+- Core 84 tests and app 70 tests, 0 failures, on the iPhone 17e simulator.
+- Release compile check passed. The built app (3.1 MB) shows bundle ID `com.dunewaterstudio.mergevale`, 0.1.0 (1), `CFBundleIconName` AppIcon, `MinimumOSVersion` 17.0, `ITSAppUsesNonExemptEncryption` false, and holds `PrivacyInfo.xcprivacy` and `Assets.car` with the icon.
+- App icon `AppIcon.png`, 1024 by 1024, `hasAlpha: no`.
+- Archive without `-allowProvisioningUpdates`, so nothing changed in the developer account: `** ARCHIVE SUCCEEDED **`, `build/Mergevale.xcarchive` from commit `d26cb59` (archived again from `29fc852` after the icon's full-quality re-export), 0.1.0 (1), team 7HGA3RHYGL, signed "Apple Development" with the wildcard profile "iOS Team Provisioning Profile: *" (like TileStride's first archive). The upload re-signs for distribution, which needs step 0 and `-allowProvisioningUpdates`. If code changes before the upload, archive again.
+- Compliance scan (rule pack v2.5.1): 0 critical. Open: no privacy policy (needed for the App Store, possibly for external testers), the "No road" badge's signpost uses a fixed 10 point size inside the art (like the coin bubble's number), no haptics, and the age rating questions (answered in App Store Connect before the App Store submission).

@@ -6,7 +6,7 @@ struct MergevaleApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView(model: model)
+            RootView(model: model)
         }
     }
 }
