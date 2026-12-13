@@ -1,6 +1,6 @@
 # Mergevale phase 3 design: builder timers, Town Charm, town levels and the Town Hall
 
-Date: 2026-12-12. Status: draft for Flynn's review. Flynn asked to start planning Phase 3 and, as his standing rule, to go with the recommended option and stop only for large decisions. Every choice below is the recommended one; section 2 lists the large ones for him to confirm or change. Builds on the main spec (`2026-12-10-mergevale-design.md`), 2A (`2026-12-11-phase-2a-town-design.md`) and 2B (`2026-12-12-phase-2b-bakery-design.md`). Branch `phase-3`, made from `phase-2b` (open as PR #1).
+Date: 2026-12-12. Status: decided. Flynn asked to start planning Phase 3 and, as his standing rule, to go with the recommended option and stop only for large decisions. Every choice below is the recommended one; Flynn approved the design, including the five large decisions in section 2, on 2026-12-12. Builds on the main spec (`2026-12-10-mergevale-design.md`), 2A (`2026-12-11-phase-2a-town-design.md`) and 2B (`2026-12-12-phase-2b-bakery-design.md`). Branch `phase-3`, made from `phase-1-board-prototype` after PR #1 (2A and 2B) was merged into it; 3A is built on `phase-3a`.
 
 ## 1. Goal
 
