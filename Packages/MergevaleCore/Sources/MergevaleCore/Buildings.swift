@@ -191,13 +191,14 @@ extension Catalog {
         kind == .warehouse || kind == .townhall
     }
 
-    /// The building a producer piece becomes when it is put on the town: the top tier piece of a producer chain, by its
-    /// chain. Nil for a building part or a piece below the top tier.
+    /// The building a top tier piece becomes when it is put straight onto the town: the Bakery oven becomes the oven, a
+    /// Park bed becomes a Park bed (decor). Nil for a building part or a piece below the top tier.
     public static func producerBuilding(for item: Item) -> BuildingKind? {
-        guard item.isTopTier, chain(item.chain).townPieceKind == .producer else { return nil }
+        guard item.isTopTier, chain(item.chain).townPieceKind != .buildingPart else { return nil }
         switch item.chain {
         case .bakery: return .oven
-        case .lumber, .stone, .roofing, .garden: return nil
+        case .garden: return .parkbed
+        case .lumber, .stone, .roofing: return nil
         }
     }
 }

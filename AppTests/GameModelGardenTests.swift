@@ -144,4 +144,91 @@ final class GameModelGardenTests: XCTestCase {
         XCTAssertEqual(model.state.nextNeededPart, parkBed)
         XCTAssertEqual(model.scene, .meadow)
     }
+
+    // MARK: Where a Park bed goes (spec 5.2)
+
+    func testAParkBedTappedOntoGrassIsPlacedAsDecorWithNoBanner() throws {
+        let model = try makeModel(town(cottages: 3, storage: [parkBed]))
+        model.tapStorage(0)
+        XCTAssertEqual(model.townMode, .producer(index: 0))
+        model.tapTownTile(Coord(7, 9))
+        XCTAssertNil(model.notice, "11 points is still level 2, so there is nothing to tell")
+        XCTAssertEqual(model.townMode, .idle)
+        XCTAssertEqual(model.state.town.building(at: Coord(7, 9))?.kind, .parkbed)
+        XCTAssertEqual(model.state.townLevel.charm, 5)
+        XCTAssertEqual(try saved().townLevel.charm, 5)
+    }
+
+    func testAParkBedDraggedOntoGrassIsPlacedToo() throws {
+        let model = try makeModel(town(cottages: 3, storage: [parkBed]))
+        model.dropPart(0, on: Coord(7, 9))
+        XCTAssertEqual(model.state.town.building(at: Coord(7, 9))?.kind, .parkbed)
+        XCTAssertEqual(model.state.storage, [])
+    }
+
+    func testAParkBedThatReachesALevelShowsTheLevelNews() throws {
+        let model = try makeModel(town(cottages: 6, storage: [parkBed]))  // 12 points: level 2
+        model.tapStorage(0)
+        model.tapTownTile(Coord(7, 9))
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Town level 3! The Town Hall blueprint is free to build.")
+    }
+
+    func testAParkBedTappedOntoTheTownHallBlueprintGoesInAsItsLastPart() throws {
+        var g = town(cottages: 3, storage: [parkBed])
+        let id = addBlueprint(.townhall, at: hallTile, missing: [parkBed], to: &g)
+        let model = try makeModel(g)
+        model.tapStorage(0)
+        model.tapTownTile(Coord(1, 5))
+        XCTAssertEqual(model.notice?.text, "The Town Hall is being built. Ready in 4 h.")
+        XCTAssertEqual(model.state.town.building(id: id)?.buildState, .beingBuilt(endsAt: clock.now.addingTimeInterval(14_400)))
+        XCTAssertEqual(model.state.townLevel.charm, 0, "a Park bed in the Town Hall is a part, not Charm")
+    }
+
+    func testAParkBedDraggedOntoTheTownHallBlueprintGoesInToo() throws {
+        var g = town(cottages: 3, storage: [parkBed])
+        let id = addBlueprint(.townhall, at: hallTile, missing: [parkBed, Item(chain: .lumber, tier: 6)], to: &g)
+        let model = try makeModel(g)
+        model.dropPart(0, on: Coord(2, 6))
+        XCTAssertEqual(model.state.town.building(id: id)?.parts.filter { $0 == parkBed }.count, 1)
+        XCTAssertNil(model.notice)
+    }
+
+    func testAParkBedOnATownHallThatHasItsParkBedIsRefused() throws {
+        var g = town(cottages: 3, storage: [parkBed])
+        addBlueprint(.townhall, at: hallTile, missing: [Item(chain: .lumber, tier: 6)], to: &g)
+        let model = try makeModel(g)
+        model.tapStorage(0)
+        model.tapTownTile(hallTile)
+        XCTAssertEqual(model.notice?.kind, .notAllowed)
+        XCTAssertEqual(model.notice?.text, "The Town Hall has all its Park beds.")
+        XCTAssertEqual(model.state.storage, [parkBed])
+    }
+
+    func testAParkBedOnACottageOrWarehouseBlueprintIsRefused() throws {
+        for (kind, text) in [(BuildingKind.cottage, "The cottage does not use Park beds."), (.warehouse, "The Warehouse does not use Park beds.")] {
+            var g = town(cottages: 3, storage: [parkBed])
+            addBlueprint(kind, at: hallTile, missing: [Item(chain: .roofing, tier: 6)], to: &g)
+            let model = try makeModel(g)
+            model.tapStorage(0)
+            model.tapTownTile(hallTile)
+            XCTAssertEqual(model.notice?.kind, .notAllowed)
+            XCTAssertEqual(model.notice?.text, text)
+            XCTAssertEqual(model.state.storage, [parkBed])
+            XCTAssertEqual(model.townMode, .idle)
+        }
+    }
+
+    func testAParkBedOnARoadOrABuildingDoesNotFit() throws {
+        let model = try makeModel(town(cottages: 3, storage: [parkBed]))
+        model.tapStorage(0)
+        model.tapTownTile(Coord(3, 8))
+        XCTAssertEqual(model.notice?.text, "The Park bed does not fit there.")
+        XCTAssertEqual(model.townMode, .producer(index: 0), "the pick stays for another tile")
+        model.tapTownTile(Coord(1, 1))
+        XCTAssertEqual(model.notice?.text, "The Park bed does not fit there.", "a finished cottage")
+        model.dropPart(0, on: Coord(-1, 2))
+        XCTAssertEqual(model.notice?.text, "The Park bed does not fit there.", "off the grid")
+        XCTAssertEqual(model.state.storage, [parkBed])
+    }
 }

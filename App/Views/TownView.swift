@@ -57,9 +57,9 @@ struct TownView: View {
         }
     }
 
-    /// A stored piece (a building part or the Bakery oven) dragged out of storage and let go at `point` (in the "town"
-    /// space). A point outside the grid view does nothing; one inside it but outside the tiles asks for a tile off the
-    /// grid, which the core refuses.
+    /// A stored piece (a building part, the Bakery oven or a Park bed) dragged out of storage and let go at `point` (in
+    /// the "town" space). A point outside the grid view does nothing; one inside it but outside the tiles asks for a tile
+    /// off the grid, which the core refuses.
     private func dropPart(_ index: Int, at point: CGPoint) {
         guard let c = Self.tile(at: point, gridFrame: gridFrame, tileSide: tileSide) else { return }
         model.dropPart(index, on: c)

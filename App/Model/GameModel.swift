@@ -283,8 +283,9 @@ final class GameModel {
         townMode = .idle
     }
 
-    /// Picks the stored piece at `index`, or drops the pick when it is already picked. A producer piece (the Bakery
-    /// oven) needs no blueprint; a building part does.
+    /// Picks the stored piece at `index`, or drops the pick when it is already picked. The Bakery oven and the Park bed
+    /// need no blueprint (a Park bed can still go into the Town Hall's blueprint; the tile tapped next decides); a building
+    /// part does.
     func tapStorage(_ index: Int) {
         guard state.storage.indices.contains(index) else { return }
         if Catalog.producerBuilding(for: state.storage[index]) != nil {
@@ -339,7 +340,7 @@ final class GameModel {
             putPart(index, now: now)
         case .producer(let index):
             // A tile that does not fit keeps the pick, so the next tap can try another tile.
-            if putProducer(index, at: c, now: now) != .doesNotFit {
+            if putPiece(index, at: c, now: now) {
                 townMode = .idle
             }
         case .building(let id):
@@ -372,7 +373,7 @@ final class GameModel {
         townMode = .idle
         let now = caughtUpNow()
         if state.storage.indices.contains(index), Catalog.producerBuilding(for: state.storage[index]) != nil {
-            putProducer(index, at: c, now: now)
+            putPiece(index, at: c, now: now)
             return
         }
         guard state.town.blueprint != nil else {
@@ -499,8 +500,28 @@ final class GameModel {
         }
     }
 
-    /// Puts the stored producer piece at `index` on tile `c`, saving when it goes. A tile that does not fit shows the
-    /// banner and changes nothing.
+    /// Puts the stored oven or Park bed at `index` on tile `c` (phase 3 spec section 5.2). A Park bed tapped onto a
+    /// blueprint goes in as a part when that blueprint takes one, and is refused by one that does not ("The cottage does
+    /// not use Park beds."); anywhere else it is placed as decor. The oven is always a building. False when the tile did
+    /// not fit, so a tap keeps the pick for another try.
+    @discardableResult
+    private func putPiece(_ index: Int, at c: Coord, now: Date) -> Bool {
+        if state.storage.indices.contains(index), Catalog.chain(state.storage[index].chain).townPieceKind == .decor,
+           let target = state.town.building(at: c), target.buildState == .blueprint {
+            let item = state.storage[index]
+            if target.spec.needed(item) == 0 {
+                show(.notAllowed, "The \(target.spec.nameInSentence) does not use \(item.name)s.")
+            } else {
+                putPart(index, now: now)
+            }
+            return true
+        }
+        return putProducer(index, at: c, now: now) != .doesNotFit
+    }
+
+    /// Puts the stored oven or Park bed at `index` on tile `c` as a building, saving when it goes. A Park bed's Charm can
+    /// reach a town level; that news is the banner (a Park bed that reaches none shows no banner). A tile that does not
+    /// fit shows the banner and changes nothing.
     @discardableResult
     private func putProducer(_ index: Int, at c: Coord, now: Date) -> PlaceProducerResult {
         let kind = state.storage.indices.contains(index) ? Catalog.producerBuilding(for: state.storage[index]) : nil
@@ -508,6 +529,9 @@ final class GameModel {
         switch result {
         case .placed:
             save()
+        case .decorPlaced(_, let news):
+            save()
+            if let text = milestoneText(news) { show(.townNews, text) }
         case .doesNotFit:
             let name = kind.map { Catalog.building($0).name } ?? "piece"
             show(.notAllowed, "The \(name) does not fit there.")

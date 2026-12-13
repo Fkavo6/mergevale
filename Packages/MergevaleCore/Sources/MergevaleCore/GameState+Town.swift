@@ -22,9 +22,14 @@ public enum PlaceResult: Equatable, Sendable {
     case alreadyInTown
 }
 
-/// What putting a producer piece (the Bakery oven) on the town did (spec 2B section 4.2).
+/// What putting a piece straight onto the town did: the Bakery oven (spec 2B section 4.2) or a Park bed as decor (phase 3
+/// spec section 5.2).
 public enum PlaceProducerResult: Equatable, Sendable {
+    /// The oven is on the town.
     case placed(id: Int)
+    /// A Park bed is on the town as decor. Its Charm can reach a town level: `news` is what that handed out (empty when
+    /// it reached none).
+    case decorPlaced(id: Int, news: MilestoneNews)
     case noSuchPiece
     /// The stored piece is a building part, which goes into a blueprint instead. Nothing changed.
     case notAProducer
@@ -117,8 +122,9 @@ extension GameState {
         return .placed(id: id)
     }
 
-    /// Puts the producer piece at storage `index` on the town with its top left corner on `origin`. It is finished at
-    /// once and starts making at `now`, with its starting amount already waiting.
+    /// Puts the oven or Park bed piece at storage `index` on the town with its top left corner on `origin`. It is finished
+    /// at once; the oven starts making at `now`, with its starting amount already waiting. A Park bed raises the town's
+    /// Charm, so the milestones are handed out again and come back in `.decorPlaced`.
     public mutating func placeProducer(fromStorage index: Int, at origin: Coord, now: Date) -> PlaceProducerResult {
         catchUp(now: now)
         guard storage.indices.contains(index) else { return .noSuchPiece }
@@ -133,7 +139,8 @@ extension GameState {
         building.bubble = building.spec.startingAmount
         building.earningSince = now
         town.buildings.append(building)
-        return .placed(id: id)
+        guard kind == .parkbed else { return .placed(id: id) }
+        return .decorPlaced(id: id, news: reachMilestones())
     }
 
     /// Moves the stored part at `index` into the blueprint. With the last part in, a free builder starts at `now` (phase 3
