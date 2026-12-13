@@ -99,10 +99,13 @@ extension GameState {
         return Economy.storageSize + (hasWarehouse ? Economy.warehouseStorage : 0)
     }
 
-    /// Moves the top tier item in `c` into storage and empties the cell.
+    /// Moves the top tier item in `c` into storage and empties the cell. A full storage still takes a piece the open
+    /// blueprint needs more of than storage holds, so storage full of other parts can never strand a blueprint that has
+    /// parts in it (and so cannot be removed); storage then holds one over its size until that part goes in.
     public mutating func sendToTown(from c: Coord) -> SendResult {
         guard Board.contains(c), case .item(let item)? = board[c], item.isTopTier else { return .notTopTier }
-        guard storage.count < storageCapacity else { return .storageFull }
+        let stillWanted = (town.blueprint?.stillNeeds(item) ?? 0) > storage.filter { $0 == item }.count
+        guard storage.count < storageCapacity || stillWanted else { return .storageFull }
         board[c] = nil
         storage.append(item)
         return .sent(item)

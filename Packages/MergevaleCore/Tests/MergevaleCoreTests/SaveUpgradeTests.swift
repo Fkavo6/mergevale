@@ -296,6 +296,14 @@ final class SaveUpgradeTests: XCTestCase {
             ("a road far off the grid", gameWithCottage(town: { $0.roads.insert(Coord(Int.min, 0)) }), "road"),
             ("the next id equal to a building's id", gameWithCottage(town: { $0.nextBuildingID = 1 }), "nextBuildingID"),
             ("the next id above a billion", gameWithCottage(town: { $0.nextBuildingID = 2_000_000_000 }), "nextBuildingID"),
+            ("an unfinished Park bed", gameWithCottage(town: {
+                $0.buildings.append(Building(id: 2, kind: .parkbed, origin: Coord(6, 0)))
+                $0.nextBuildingID = 3
+            }), "never a blueprint"),
+            ("an unfinished oven", gameWithCottage(town: {
+                $0.buildings.append(Building(id: 2, kind: .oven, origin: Coord(6, 0)))
+                $0.nextBuildingID = 3
+            }), "never a blueprint"),
         ]
         for (name, bad, mentions) in cases {
             let data = try JSONEncoder().encode(bad)

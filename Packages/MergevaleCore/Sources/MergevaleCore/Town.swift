@@ -52,6 +52,8 @@ public struct Building: Hashable, Codable, Sendable, Identifiable {
         guard Town.contains(origin), tiles.allSatisfy(Town.contains) else { return "not on the grid" }
         // A finished building's parts are not looked at.
         guard !isFinished else { return nil }
+        // The oven and the Park bed go on the town finished; they are never blueprints.
+        guard Catalog.blueprintKinds.contains(kind) else { return "unfinished, but never a blueprint" }
         guard parts.allSatisfy({ spec.needed($0) > 0 }) else { return "a part its blueprint does not take" }
         guard spec.parts.allSatisfy({ stillNeeds($0.item) >= 0 }) else { return "more of a part than it needs" }
         if buildEndsAt != nil && !hasAllParts { return "being built without all its parts" }

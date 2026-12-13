@@ -152,4 +152,33 @@ final class TownHallTests: XCTestCase {
         let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g))
         XCTAssertEqual(decoded, g)
     }
+
+    // MARK: Saves and a full storage
+
+    func testATownHallBlueprintHoldingOnlyItsParkBedReadsBackFromASave() throws {
+        var hall = Building(id: 2, kind: .townhall, origin: Coord(0, 0))
+        hall.parts = [parkBed]
+        var g = game([hall])
+        let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g))
+        XCTAssertEqual(decoded, g)
+        XCTAssertEqual(decoded.town.building(id: 2)?.buildState, .blueprint)
+        XCTAssertEqual(decoded.nextNeededPart, wall, "walls first, whatever is already in")
+        XCTAssertEqual(g.removeBlueprint(2), .hasParts)
+    }
+
+    /// With storage full, a piece the open blueprint still needs (more than storage already holds of it) is still sent,
+    /// so a full storage of other parts can never strand a blueprint that cannot be removed.
+    func testAFullStorageStillTakesAPieceTheOpenBlueprintNeeds() {
+        var hall = Building(id: 2, kind: .townhall, origin: Coord(0, 0))
+        hall.parts = parts(.townhall).filter { $0 != parkBed }
+        var g = game([hall])
+        g.storage = Array(repeating: wall, count: g.storageCapacity)
+        g.board[Coord(0, 0)] = .item(parkBed)
+        g.board[Coord(1, 0)] = .item(parkBed)
+        g.board[Coord(2, 0)] = .item(roof)
+        XCTAssertEqual(g.sendToTown(from: Coord(2, 0)), .storageFull, "a Roof the Town Hall no longer needs")
+        XCTAssertEqual(g.sendToTown(from: Coord(0, 0)), .sent(parkBed), "the Park bed it still needs")
+        XCTAssertEqual(g.storage.count, g.storageCapacity + 1)
+        XCTAssertEqual(g.sendToTown(from: Coord(1, 0)), .storageFull, "storage already holds the one it needs")
+    }
 }
