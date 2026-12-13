@@ -9,7 +9,7 @@ enum Palette {
     static let ink = Color(hex: 0x3A2414)
     /// The hint under the title.
     static let hint = Color(hex: 0x3F2C1D)
-    /// The "New game" button text.
+    /// The "New game" button icon.
     static let newGame = Color(hex: 0x7A3D1C)
 
     // MARK: Scene and tray

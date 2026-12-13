@@ -8,30 +8,32 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 12) {
             // The title and the button stop growing at the largest standard text size, so the header never takes
             // the board's room at the accessibility sizes. The hint below grows one size further (see BoardHintPanel).
-            HStack(spacing: 12) {
+            // Only the title gives way: the energy count and the coins keep their full width, so they always show whole,
+            // and the title shrinks to half size when the row is tight. New game is an icon to leave the room.
+            HStack(spacing: 8) {
                 Text("Mergevale")
                     .font(Typeface.scaled(Typeface.extraBold, size: 31, relativeTo: .title))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.5)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 Spacer(minLength: 0)
                 EnergyCount(model: model)
-                    .layoutPriority(-1)
+                    .fixedSize(horizontal: true, vertical: false)
                 CoinCount(coins: model.state.coins)
+                    .fixedSize(horizontal: true, vertical: false)
                 Button {
                     confirmingNewGame = true
                 } label: {
-                    Text("New game")
-                        .font(Typeface.scaled(Typeface.bold, size: 16, relativeTo: .callout))
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(Palette.newGame)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .accessibilityLabel("New game")
+                .accessibilityHint("Asks before starting over")
             }
             BoardHintPanel(model: model)
             BoardView(model: model)
