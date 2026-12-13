@@ -12,6 +12,9 @@ public struct Building: Hashable, Codable, Sendable, Identifiable {
     public var bubble: Int
     /// The moment earning counts from. Nil while it is a blueprint.
     public var earningSince: Date?
+    /// The moment a builder finishes it. Nil until a builder starts (phase 3 spec section 4.1), and nil again once it is
+    /// finished.
+    public var buildEndsAt: Date?
 
     /// A new, empty blueprint.
     public init(id: Int, kind: BuildingKind, origin: Coord) {
@@ -22,6 +25,7 @@ public struct Building: Hashable, Codable, Sendable, Identifiable {
         isFinished = false
         bubble = 0
         earningSince = nil
+        buildEndsAt = nil
     }
 
     public var spec: BuildingSpec { Catalog.building(kind) }
@@ -98,9 +102,10 @@ public struct Town: Hashable, Codable, Sendable {
         buildings.firstIndex { $0.id == id }
     }
 
-    /// The one blueprint still waiting for parts, if any.
+    /// The one blueprint still missing parts, if any. A building with every part in (waiting for a builder or being
+    /// built) is not a blueprint any more (phase 3 spec section 4.1).
     public var blueprint: Building? {
-        buildings.first { !$0.isFinished }
+        buildings.first { $0.buildState == .blueprint }
     }
 
     /// True when a building of `kind` with its top left corner on `origin` lies inside the grid, on tiles that are not

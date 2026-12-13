@@ -1,3 +1,5 @@
+import Foundation
+
 /// Town and shop numbers (spec section 3). Starting values to tune after testers play.
 public enum Economy {
     /// Storage without a Warehouse. `GameState.storageCapacity` is the limit.
@@ -20,4 +22,10 @@ public enum Economy {
     public static let warehouseBlueprintPrice = 120
     /// Finished cottages that make the Warehouse blueprint free.
     public static let warehouseCottageGoal = 3
+    /// Builders a town has from the start (phase 3 spec section 3). The Town Hall adds one in 3B.
+    public static let startingBuilders = 1
+    /// Seconds a builder takes for a cottage. The town's first cottage takes none (phase 3 spec section 4.2).
+    public static let cottageBuildSeconds: TimeInterval = 15 * 60
+    /// Seconds a builder takes for the Warehouse.
+    public static let warehouseBuildSeconds: TimeInterval = 60 * 60
 }

@@ -1,3 +1,5 @@
+import Foundation
+
 /// A building the town can hold. Phase 2B adds the oven and the Warehouse.
 public enum BuildingKind: String, Codable, CaseIterable, Sendable {
     case cottage
@@ -49,6 +51,8 @@ public struct BuildingSpec: Sendable {
     /// The parts the blueprint needs, in the order they are shown.
     public let parts: [PartNeed]
     public let output: BuildingOutput
+    /// Seconds a builder takes once every part is in. 0 for the oven, which is finished the moment it is placed.
+    public let buildSeconds: TimeInterval
 
     /// Every part the blueprint takes, counted.
     public var partCount: Int { parts.reduce(0) { $0 + $1.count } }
@@ -101,7 +105,8 @@ extension Catalog {
                     PartNeed(item: Item(chain: .stone, tier: 6), count: 1),
                     PartNeed(item: Item(chain: .roofing, tier: 6), count: 1),
                 ],
-                output: .coins(perHour: 10, cap: 30, starting: 20)
+                output: .coins(perHour: 10, cap: 30, starting: 20),
+                buildSeconds: Economy.cottageBuildSeconds
             )
         case .oven:
             return BuildingSpec(
@@ -110,7 +115,8 @@ extension Catalog {
                 width: 1,
                 height: 1,
                 parts: [PartNeed(item: Item(chain: .bakery, tier: 6), count: 1)],
-                output: .breadBaskets(secondsEach: 4 * 3600, cap: 2, starting: 1)
+                output: .breadBaskets(secondsEach: 4 * 3600, cap: 2, starting: 1),
+                buildSeconds: 0
             )
         case .warehouse:
             return BuildingSpec(
@@ -123,7 +129,8 @@ extension Catalog {
                     PartNeed(item: Item(chain: .stone, tier: 6), count: 2),
                     PartNeed(item: Item(chain: .roofing, tier: 6), count: 1),
                 ],
-                output: .nothing
+                output: .nothing,
+                buildSeconds: Economy.warehouseBuildSeconds
             )
         }
     }

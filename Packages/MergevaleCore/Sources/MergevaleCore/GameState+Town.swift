@@ -179,9 +179,9 @@ extension GameState {
         return .moved
     }
 
-    /// Removes blueprint `id` while it holds no parts.
+    /// Removes blueprint `id` while it holds no parts. A building with every part in cannot be removed.
     public mutating func removeBlueprint(_ id: Int) -> RemoveResult {
-        guard let i = town.index(of: id), !town.buildings[i].isFinished else { return .noSuchBlueprint }
+        guard let i = town.index(of: id), town.buildings[i].buildState == .blueprint else { return .noSuchBlueprint }
         guard town.buildings[i].parts.isEmpty else { return .hasParts }
         town.buildings.remove(at: i)
         return .removed
