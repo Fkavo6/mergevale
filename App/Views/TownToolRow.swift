@@ -89,7 +89,7 @@ struct TownToolRow: View {
         case .road:
             toolButton("Done") { model.toggleRoadMode() }
         case .building(let id):
-            if let b = model.state.town.building(id: id), !b.isFinished, b.parts.isEmpty {
+            if let b = model.state.town.building(id: id), b.buildState == .blueprint, b.parts.isEmpty {
                 toolButton("Remove") { model.removePickedBlueprint() }
             }
             toolButton("Cancel") { model.cancelTownMode() }

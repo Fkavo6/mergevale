@@ -206,4 +206,45 @@ final class BuildTests: XCTestCase {
         XCTAssertEqual(g.town.building(id: oven)?.buildState, .finished)
         XCTAssertEqual(g.buildersBusy, 1, "the builder is still on the cottage")
     }
+
+    // MARK: The last part starts a build
+
+    func testTheLastPartOfASecondCottageStartsAFifteenMinuteBuild() {
+        var g = gameWithFinishedCottage()
+        guard case .placed(let id) = g.placeBlueprint(.cottage, at: Coord(4, 0)) else { return XCTFail() }
+        g.storage = cottageParts()
+        for _ in 0..<3 { _ = g.addPart(fromStorage: 0, now: t0) }
+        guard case .allPartsIn(let doneID, let news) = g.addPart(fromStorage: 0, now: t0) else {
+            return XCTFail("the fourth part fills the blueprint")
+        }
+        XCTAssertEqual(doneID, id)
+        XCTAssertEqual(news.finished, [])
+        XCTAssertEqual(g.town.building(id: id)?.buildState, .beingBuilt(endsAt: t0.addingTimeInterval(900)))
+        XCTAssertNil(g.town.blueprint)
+        XCTAssertTrue(g.storage.isEmpty)
+    }
+
+    func testTheLastPartOfTheFirstCottageFinishesItAtOnce() {
+        var g = GameState()
+        guard case .placed(let id) = g.placeBlueprint(.cottage, at: Coord(4, 0)) else { return XCTFail() }
+        g.storage = cottageParts()
+        for _ in 0..<3 { _ = g.addPart(fromStorage: 0, now: t0) }
+        guard case .allPartsIn(_, let news) = g.addPart(fromStorage: 0, now: t0) else { return XCTFail() }
+        XCTAssertEqual(news.finished, [id])
+        XCTAssertEqual(g.town.building(id: id)?.bubble, 20)
+        XCTAssertEqual(news.milestones.landed.map(\.chain), [.bakery])
+    }
+
+    func testTheLastPartWhileTheBuilderIsBusyLeavesTheBuildingWaiting() {
+        var g = gameWithFinishedCottage()
+        addFull(.cottage, at: Coord(4, 0), to: &g)
+        g.catchUp(now: t0)
+        g.ownedBlueprints.insert(.warehouse)
+        guard case .placed(let id) = g.placeBlueprint(.warehouse, at: Coord(0, 0)) else { return XCTFail() }
+        g.storage = Catalog.building(.warehouse).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+        var last: AddPartResult = .noSuchPart
+        while !g.storage.isEmpty { last = g.addPart(fromStorage: 0, now: t0.addingTimeInterval(60)) }
+        XCTAssertEqual(last, .allPartsIn(id: id, news: TownNews()))
+        XCTAssertEqual(g.town.building(id: id)?.buildState, .waitingForBuilder)
+    }
 }

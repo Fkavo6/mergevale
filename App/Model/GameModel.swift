@@ -169,6 +169,40 @@ final class GameModel {
         return sentences.isEmpty ? nil : sentences.joined(separator: " ")
     }
 
+    /// What to tell the player about what a catch-up found (phase 3 spec section 4.3), nil when nothing happened. First the
+    /// buildings that finished ("Cottage finished!", "Cottage and Warehouse finished!", "3 buildings finished!", with
+    /// "Storage holds 16." when a Warehouse is among them), then the milestone sentences.
+    private func newsText(_ news: TownNews) -> String? {
+        joinedOptional(finishedText(news.finished), milestoneText(news.milestones))
+    }
+
+    private func finishedText(_ ids: [Int]) -> String? {
+        let kinds = ids.compactMap { state.town.building(id: $0)?.kind }
+        guard let first = kinds.first else { return nil }
+        var text: String
+        if kinds.count == 1 {
+            text = "\(Catalog.building(first).name) finished!"
+        } else if kinds.count == 2, kinds[0] != kinds[1] {
+            text = "\(Catalog.building(kinds[0]).name) and \(Catalog.building(kinds[1]).name) finished!"
+        } else {
+            text = "\(kinds.count) buildings finished!"
+        }
+        if kinds.contains(.warehouse) {
+            text += " Storage holds \(state.storageCapacity)."
+        }
+        return text
+    }
+
+    /// Two optional sentences in one notice; nil when both are nil.
+    private func joinedOptional(_ first: String?, _ second: String?) -> String? {
+        switch (first, second) {
+        case (let a?, let b?): return "\(a) \(b)"
+        case (let a?, nil): return a
+        case (nil, let b?): return b
+        case (nil, nil): return nil
+        }
+    }
+
     /// Two sentences in one notice.
     private func joined(_ first: String, _ second: String?) -> String {
         second.map { "\(first) \($0)" } ?? first
@@ -263,7 +297,7 @@ final class GameModel {
             }
         case .part(let index):
             townMode = .idle
-            guard let target = state.town.building(at: c), !target.isFinished else {
+            guard let target = state.town.building(at: c), target.buildState == .blueprint else {
                 show(.notAllowed, "Tap the blueprint to put the part in.")
                 return
             }
@@ -307,7 +341,7 @@ final class GameModel {
             show(.notAllowed, "Place a blueprint first. Tap Build.")
             return
         }
-        guard let target = state.town.building(at: c), !target.isFinished else {
+        guard let target = state.town.building(at: c), target.buildState == .blueprint else {
             show(.notAllowed, "Tap the blueprint to put the part in.")
             return
         }
@@ -322,6 +356,29 @@ final class GameModel {
         case .hasParts: show(.notAllowed, "A blueprint with parts in it can move but not go away.")
         case .noSuchBlueprint: break
         }
+    }
+
+    // MARK: Builders
+
+    /// Brings the town up to now (phase 3 spec section 4.3): builds that ended are finished, waiting ones start, and
+    /// milestones are handed out. What happened becomes one banner; the game is saved when anything changed.
+    func catchUp() {
+        catchUp(at: clock())
+    }
+
+    /// The catch-up behind `catchUp()`. Returns the banner text it showed, nil when nothing happened.
+    @discardableResult
+    private func catchUp(at now: Date) -> String? {
+        let before = state
+        let news = state.catchUp(now: now)
+        let text = newsText(news)
+        if let text {
+            show(.townNews, text)
+        }
+        if state != before {
+            save()
+        }
+        return text
     }
 
     // MARK: Shop
@@ -395,15 +452,19 @@ final class GameModel {
     }
 
     private func putPart(_ index: Int) {
-        switch state.addPart(fromStorage: index, now: clock()) {
-        case .finished(let id):
-            let spec = state.town.building(id: id)?.spec
-            let name = spec?.name ?? "Building"
-            // The Warehouse holds storage, so it says how much. Milestones come after the finished sentence.
-            let finished = spec?.kind == .warehouse
-                ? "\(name) finished! Storage holds \(state.storageCapacity)."
-                : "\(name) finished!"
-            show(.townNews, joined(finished, milestoneText(state.reachMilestones())))
+        let now = clock()
+        switch state.addPart(fromStorage: index, now: now) {
+        case .allPartsIn(let id, let news):
+            if news.finished.contains(id) {
+                // The town's first cottage takes no time, so it is finished already.
+                if let text = newsText(news) { show(.townNews, text) }
+            } else if let spec = state.town.building(id: id)?.spec,
+                      case .beingBuilt(let endsAt)? = state.town.building(id: id)?.buildState {
+                show(.townNews, "The \(spec.nameInSentence) is being built. Ready in \(BuildTime.short(endsAt.timeIntervalSince(now))).")
+            } else {
+                let name = state.town.building(id: id)?.spec.nameInSentence ?? "building"
+                show(.townNews, "All parts are in. The \(name) waits for a builder.")
+            }
             save()
         case .added:
             save()

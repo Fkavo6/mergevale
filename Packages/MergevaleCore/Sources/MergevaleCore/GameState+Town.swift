@@ -39,8 +39,9 @@ public enum AddPartResult: Equatable, Sendable {
     /// The blueprint already has all of these. The part stays in storage.
     case notNeeded(Item)
     case added(Item)
-    /// That part was the last one: the building is finished.
-    case finished(id: Int)
+    /// That part was the last one. `news` is what the catch-up after it found: the town's first cottage finishes at once
+    /// (its id is in `news.finished`); any other building is now being built, or waits for a builder.
+    case allPartsIn(id: Int, news: TownNews)
 }
 
 /// What moving a town building did (spec section 4.8).
@@ -135,8 +136,8 @@ extension GameState {
         return .placed(id: id)
     }
 
-    /// Moves the stored part at `index` into the blueprint. The last part finishes the building at `now`, with its
-    /// starting amount already in the bubble.
+    /// Moves the stored part at `index` into the blueprint. With the last part in, a free builder starts at `now` (phase 3
+    /// spec section 4.2).
     public mutating func addPart(fromStorage index: Int, now: Date) -> AddPartResult {
         catchUp(now: now)
         guard storage.indices.contains(index) else { return .noSuchPart }
@@ -145,11 +146,8 @@ extension GameState {
         guard blueprint.stillNeeds(item) > 0 else { return .notNeeded(item) }
         storage.remove(at: index)
         town.buildings[i].parts.append(item)
-        guard town.buildings[i].parts.count == blueprint.spec.partCount else { return .added(item) }
-        town.buildings[i].isFinished = true
-        town.buildings[i].bubble = blueprint.spec.startingAmount
-        town.buildings[i].earningSince = now
-        return .finished(id: blueprint.id)
+        guard town.buildings[i].hasAllParts else { return .added(item) }
+        return .allPartsIn(id: blueprint.id, news: catchUp(now: now))
     }
 
     /// The part the open blueprint needs next (spec 2B section 4.6). Nil with no blueprint. Storage is not counted.
