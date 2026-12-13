@@ -9,6 +9,7 @@ struct TownView: View {
     /// The grid's frame in the "town" space, so a piece dragged from storage knows which tile it was dropped on.
     @State private var gridFrame: CGRect = .zero
     @State private var tileSide: CGFloat = 44
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -37,17 +38,17 @@ struct TownView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Town")
-                    .font(Typeface.scaled(Typeface.extraBold, size: 31, relativeTo: .title))
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                levelLine
-            }
+            Text("Town")
+                .font(Typeface.scaled(Typeface.extraBold, size: 31, relativeTo: .title))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .layoutPriority(1)
+            levelLine
             Spacer(minLength: 0)
             CoinCount(coins: model.state.coins)
+                .layoutPriority(1)
             Button {
                 showingShop = true
             } label: {
@@ -59,11 +60,15 @@ struct TownView: View {
             }
             .buttonStyle(.plain)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .layoutPriority(1)
         }
     }
 
-    /// The town's level under the title (phase 3 spec section 5.7): "Level 2 · 11 of 16" over a thin bar, "Level 3" at the
-    /// top. It stops growing at the largest standard text size, like the title, and may wrap to a second line there.
+    /// The town's level beside the title (phase 3 spec section 5.7): "Level 2 · 11 of 16" over a thin bar, "Level 3" at the
+    /// top. It sits on the title's row, not under it, so the header is no taller than in 3A and the town tiles keep their
+    /// 44 points at every text size. It takes the room the title, coins and Shop leave, wrapping to a second line when it
+    /// must; above the standard text size the bar is left out so two lines still fit the row's height. It stops growing
+    /// at the largest standard text size, like the title.
     private var levelLine: some View {
         let level = model.state.townLevel
         return VStack(alignment: .leading, spacing: 3) {
@@ -72,14 +77,16 @@ struct TownView: View {
                 .foregroundStyle(Palette.hint)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
-            Capsule()
-                .fill(Palette.hint.opacity(0.18))
-                .frame(width: 96, height: 4)
-                .overlay(alignment: .leading) {
-                    Capsule()
-                        .fill(Palette.bannerBottom)
-                        .frame(width: 96 * Self.levelProgress(level), height: 4)
-                }
+            if typeSize <= .large {
+                Capsule()
+                    .fill(Palette.hint.opacity(0.18))
+                    .frame(width: 72, height: 4)
+                    .overlay(alignment: .leading) {
+                        Capsule()
+                            .fill(Palette.bannerBottom)
+                            .frame(width: 72 * Self.levelProgress(level), height: 4)
+                    }
+            }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .ignore)

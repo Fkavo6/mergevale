@@ -85,7 +85,7 @@ On the next tester build (after phase 3B), also try:
 - Fill a second cottage: the banner says it is being built, and a chip on it counts down from 15 min.
 - While that cottage is being built, place the Warehouse and fill it: it shows "Waiting" and starts when the cottage is done.
 - Close the app past a build's end and open it again: one banner says what finished, and a finished cottage has coins from the time it finished.
-- Finish a third cottage: "Town level 2!" with the Warehouse blueprint and the Flower basket. The level line under the Town title shows the points to level 3.
+- Finish a third cottage: "Town level 2!" with the Warehouse blueprint and the Flower basket. The level line beside the Town title shows the points to level 3.
 - Merge Garden pieces up to a Park bed, send it to town, and tap grass to place it: the points go up by 5 and no banner shows.
 - Reach level 3 (or buy the Town Hall at level 2 for 300 coins), fill it with 4 Timber walls, 3 Stone foundations, 2 Roofs and a Park bed, and watch the meadow scene while it needs its Park bed.
 - When the Town Hall finishes, two buildings can be built at once. Tap its gift bubble: 25 coins and a bread basket. The next gift comes the next calendar day.

@@ -148,7 +148,7 @@ The 2B rule gains one case: when the next part is a Park bed the board and town 
 
 ### 5.7 Level on screen
 
-- Under the Town title: "Level 2 · 11 of 16" with a thin progress bar; at the top level "Level 3". It can wrap at large text sizes; town tiles must stay 44 points (checked as in 2B).
+- Beside the Town title, on its row: "Level 2 · 11 of 16" with a thin progress bar; at the top level "Level 3". It wraps to a second line at large text sizes, where the bar is left out; town tiles must stay 44 points (checked as in 2B). (First written as a line under the title; the Task 12 check found that cost the tiles 2 points at the largest text sizes.)
 - VoiceOver: "Town level 2, 11 of 16 points to level 3. 6 residents, 5 Charm."
 
 ### 5.8 Storage

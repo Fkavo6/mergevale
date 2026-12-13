@@ -80,7 +80,7 @@ In Xcode, pick an iPhone simulator and press Run.
 
 ## Garden, levels and the Town Hall (phase 3B)
 
-- The town has a level, shown under the Town title ("Level 2 · 11 of 16" with a thin bar). Each finished cottage brings 2 residents and each Park bed placed as decor 5 Charm; residents plus Charm are the town's points. Level 2 comes at 6 points and level 3 at 16. Each new level is told once in a banner.
+- The town has a level, shown beside the Town title ("Level 2 · 11 of 16" with a thin bar). Each finished cottage brings 2 residents and each Park bed placed as decor 5 Charm; residents plus Charm are the town's points. Level 2 comes at 6 points and level 3 at 16. Each new level is told once in a banner.
 - Level 2 brings the Flower basket to the board (the Garden chain: Bud, Flower, Bouquet, Planter, Flower bed, Park bed) and makes the Warehouse blueprint free. Level 3 makes the Town Hall blueprint free; from level 2 it can be bought for 300 coins.
 - A stored Park bed goes where it is tapped or dragged: on grass it is decor (more Charm); on the Town Hall blueprint it is the last part. Other blueprints do not use it.
 - The Town Hall is 3 by 3: 4 Timber walls, 3 Stone foundations, 2 Roofs and a Park bed, then 4 hours of building. The meadow scene shows while it needs its Park bed, and a bread basket then drops Flowers.
