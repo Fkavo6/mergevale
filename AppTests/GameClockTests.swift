@@ -1,0 +1,154 @@
+import XCTest
+@testable import Mergevale
+
+/// The game clock's rules (phase 4 spec section 5.1) with fake parts: online, offline, a restart, game time ahead of real
+/// time, a clock set back, the once a minute web check and the time zone.
+@MainActor
+final class GameClockTests: XCTestCase {
+    private final class Boot: BootClock {
+        var up: TimeInterval = 5_000
+        var id: String? = "boot-1"
+        func uptime() -> TimeInterval { up }
+        func restartID() -> String? { id }
+    }
+
+    private final class Web: WebTimeReader {
+        var date: Date?
+        var calls = 0
+        var lastURL: URL?
+        func readTime(from url: URL) async -> Date? {
+            calls += 1
+            lastURL = url
+            return date
+        }
+    }
+
+    private final class Phone {
+        var now = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    }
+
+    private let t0 = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    private let boot = Boot()
+    private let web = Web()
+    private let phone = Phone()
+    private let store = MemoryStore()
+
+    private func at(_ seconds: TimeInterval) -> Date { t0.addingTimeInterval(seconds) }
+
+    /// A clock on the shared fakes and store. A second one made later is the app opened again.
+    private func makeClock() -> GameClock {
+        let phone = self.phone
+        return GameClock(boot: boot, web: web, store: store, phoneClock: { phone.now })
+    }
+
+    func testWithNothingReadOrSavedItIsThePhonesClock() {
+        XCTAssertEqual(makeClock().now(), t0)
+    }
+
+    func testAWebReadingBeatsAPhoneClockSetForwardAndRunsOnWithTheTimeSinceRestart() async {
+        phone.now = at(3_600)
+        web.date = t0
+        let clock = makeClock()
+        let read = await clock.checkWebTime()
+        XCTAssertTrue(read)
+        XCTAssertEqual(web.lastURL, GameClock.timeURL)
+        XCTAssertEqual(clock.now(), t0)
+        boot.up += 120
+        phone.now = at(99_999)
+        XCTAssertEqual(clock.now(), at(120), "the phone's clock is not read while a reading stands")
+    }
+
+    func testOpenedAgainWithoutAReadingItGoesOnFromTheSavedEstimate() async {
+        web.date = t0
+        let first = makeClock()
+        _ = await first.checkWebTime()
+        XCTAssertEqual(first.now(), t0)
+        // The app is closed, the phone's clock is pushed a day forward, and the app opens 10 minutes later, offline.
+        boot.up += 600
+        phone.now = at(86_400)
+        web.date = nil
+        XCTAssertEqual(makeClock().now(), at(600))
+    }
+
+    func testARestartFallsBackToThePhonesClock() {
+        XCTAssertEqual(makeClock().now(), t0)
+        boot.id = "boot-2"
+        boot.up = 30
+        phone.now = at(5_000)
+        XCTAssertEqual(makeClock().now(), at(5_000))
+    }
+
+    func testTheTimeSinceRestartGoingBackwardsCountsAsARestart() {
+        XCTAssertEqual(makeClock().now(), t0)
+        boot.up = 10
+        phone.now = at(700)
+        XCTAssertEqual(makeClock().now(), at(700))
+    }
+
+    func testWithNoRestartIDTheSavedEstimateIsNotTrusted() {
+        boot.id = nil
+        XCTAssertEqual(makeClock().now(), t0)
+        boot.up += 60
+        phone.now = at(9_000)
+        XCTAssertEqual(makeClock().now(), at(9_000))
+    }
+
+    func testGameTimeAheadOfRealTimeStandsStillUntilRealTimeCatchesUp() async {
+        // Offline after a restart with the phone's clock an hour ahead: the game runs on that clock.
+        phone.now = at(3_600)
+        let clock = makeClock()
+        XCTAssertEqual(clock.now(), at(3_600))
+        // Then a web reading gives the real time.
+        web.date = t0
+        _ = await clock.checkWebTime()
+        XCTAssertEqual(clock.now(), at(3_600), "game time never goes back, so nothing finished is undone")
+        boot.up += 1_800
+        XCTAssertEqual(clock.now(), at(3_600))
+        boot.up += 1_801
+        XCTAssertEqual(clock.now(), at(3_601), "real time caught up, so game time moves again")
+    }
+
+    func testAPhoneClockSetBackAfterARestartStandsStill() {
+        XCTAssertEqual(makeClock().now(), t0)
+        boot.id = "boot-2"
+        boot.up = 30
+        phone.now = at(-1_000)
+        XCTAssertEqual(makeClock().now(), t0)
+    }
+
+    func testAFailedWebCheckIsSilentAndChangesNothing() async {
+        web.date = nil
+        let clock = makeClock()
+        let read = await clock.checkWebTime()
+        XCTAssertFalse(read)
+        XCTAssertEqual(clock.now(), t0)
+    }
+
+    func testTheWebIsCheckedAtMostOnceAMinute() async {
+        web.date = t0
+        let clock = makeClock()
+        _ = await clock.checkWebTime()
+        boot.up += 59
+        let tooSoon = await clock.checkWebTime()
+        XCTAssertFalse(tooSoon)
+        XCTAssertEqual(web.calls, 1)
+        boot.up += 1
+        let read = await clock.checkWebTime()
+        XCTAssertTrue(read)
+        XCTAssertEqual(web.calls, 2)
+    }
+
+    func testTheTimeZoneDoesNotMoveTheClock() {
+        let clock = makeClock()
+        let before = clock.now()
+        let saved = NSTimeZone.default
+        defer { NSTimeZone.default = saved }
+        NSTimeZone.default = TimeZone(identifier: "Pacific/Kiritimati")!
+        XCTAssertEqual(clock.now(), before)
+    }
+
+    func testTheTimeComesFromTheStudioSite() {
+        XCTAssertEqual(GameClock.timeURL.absoluteString, "https://www.dunewaterstudio.com/mergevale/")
+        XCTAssertEqual(GameClock.checkGap, 60)
+    }
+}
