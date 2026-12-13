@@ -42,9 +42,9 @@ struct EnergyCount: View {
         .padding(.trailing, 10)
         .background(Capsule().fill(Palette.panelTint(reduceTransparency: true)))
         // 44 points of tap room around the pill.
-        .frame(minHeight: 44)
+        .frame(minWidth: 44, minHeight: 44)
         .contentShape(Rectangle())
-        // One size below the coins, so at the largest sizes the energy shrinks before the coins do.
+        // It stops growing one text size before the coins do, so at the largest sizes it stays a little smaller.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }

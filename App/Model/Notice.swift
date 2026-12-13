@@ -14,7 +14,7 @@ struct Notice: Equatable, Identifiable {
         case saveFailed
         /// Something happened in the town or between board and town (a piece sent, a cottage finished, a generator arrived).
         case townNews
-        /// A town or send action was refused, with the reason.
+        /// An action was refused, with the reason: a town or send action, or a generator tap with no energy.
         case notAllowed
         /// What the energy count says when tapped (phase 4 spec section 4.2).
         case energy

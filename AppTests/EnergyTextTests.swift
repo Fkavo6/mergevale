@@ -27,6 +27,23 @@ final class EnergyTextTests: XCTestCase {
         XCTAssertEqual(EnergyText.spoken(full), "Energy, full")
     }
 
+    func testAStrangeWaitNeverCrashes() {
+        XCTAssertEqual(EnergyText.next(.nan), "1 s")
+        XCTAssertEqual(EnergyText.nextSpoken(.nan), "1 second")
+        XCTAssertEqual(EnergyText.next(-5), "1 s")
+        XCTAssertEqual(EnergyText.next(-.infinity), "1 s")
+        XCTAssertEqual(EnergyText.next(.infinity), "1666 h 39 min", "capped like a build time")
+    }
+
+    /// Only after the clock was set back can the next point be an hour or more away.
+    func testAWaitOfAnHourOrMoreReadsInHours() {
+        XCTAssertEqual(EnergyText.next(3599), "59 min 59 s")
+        XCTAssertEqual(EnergyText.next(3600), "1 h")
+        XCTAssertEqual(EnergyText.next(86_520), "24 h 2 min")
+        XCTAssertEqual(EnergyText.nextSpoken(86_520), "24 hours 2 minutes")
+        XCTAssertEqual(EnergyText.outOfEnergy(nextIn: 86_520), "Out of energy. 1 more in 24 h 2 min.")
+    }
+
     func testOutOfEnergyAndTheMilestoneSentences() {
         XCTAssertEqual(EnergyText.outOfEnergy(nextIn: 92), "Out of energy. 1 more in 1 min 32 s.")
         XCTAssertEqual(EnergyText.started, "Energy is on: each tap uses 1, and 1 comes back every 2 min.")

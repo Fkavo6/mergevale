@@ -58,10 +58,26 @@ final class GameModelEnergyTests: XCTestCase {
     func testTappingAGeneratorWithNoEnergySaysWhenTheNextPointComes() throws {
         let model = try makeModel(game(energy: 0, countedSecondsAgo: 28))
         let before = model.state
+        try FileManager.default.removeItem(at: saveURL)
         model.tapCell(GameState.toolShedStart)
         XCTAssertEqual(model.notice?.kind, .notAllowed)
         XCTAssertEqual(model.notice?.text, "Out of energy. 1 more in 1 min 32 s.")
         XCTAssertEqual(model.state, before)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: saveURL.path), "a refused tap saves nothing")
+    }
+
+    func testTappingTheEnergyCountWhenFullSaysSo() throws {
+        let model = try makeModel(game(energy: 100))
+        XCTAssertEqual(model.energyNow(), EnergyReading(points: 100, nextIn: nil, fullIn: nil))
+        model.tapEnergy()
+        XCTAssertEqual(model.notice?.kind, .energy)
+        XCTAssertEqual(model.notice?.text, "Energy is full.")
+    }
+
+    func testTappingTheEnergyCountBeforeEnergyIsOnSaysNothing() throws {
+        let model = try makeModel(GameState.newGame())
+        model.tapEnergy()
+        XCTAssertNil(model.notice)
     }
 
     func testATapUsesEnergyAndIsSaved() throws {

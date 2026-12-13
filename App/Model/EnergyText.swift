@@ -33,9 +33,10 @@ enum EnergyText {
         return "Energy, \(reading.points) of \(Energy.cap), 1 more in \(nextSpoken(nextIn))"
     }
 
-    /// The wait for the next point, usually at most 2 minutes (longer only after the clock was set back): "1 min 32 s",
-    /// "45 s", "2 min".
+    /// The wait for the next point, usually at most 2 minutes: "1 min 32 s", "45 s", "2 min". Only after the clock was set
+    /// back can it be an hour or more; then it reads like a build time, "24 h 2 min".
     static func next(_ seconds: TimeInterval) -> String {
+        if seconds >= 3600 { return BuildTime.short(seconds) }
         let (m, s) = minutesAndSeconds(seconds)
         switch (m, s) {
         case (0, _): return "\(s) s"
@@ -44,8 +45,9 @@ enum EnergyText {
         }
     }
 
-    /// The same wait spoken: "1 minute 32 seconds", "1 second", "2 minutes".
+    /// The same wait spoken: "1 minute 32 seconds", "1 second", "2 minutes", "24 hours 2 minutes".
     static func nextSpoken(_ seconds: TimeInterval) -> String {
+        if seconds >= 3600 { return BuildTime.spoken(seconds) }
         let (m, s) = minutesAndSeconds(seconds)
         let minutes = m == 1 ? "1 minute" : "\(m) minutes"
         let secs = s == 1 ? "1 second" : "\(s) seconds"
@@ -56,10 +58,11 @@ enum EnergyText {
         }
     }
 
-    /// Whole minutes and seconds, rounded up to the second, at least 1 second. Capped before any whole number is made, so
-    /// a strange time cannot crash.
+    /// Whole minutes and seconds, rounded up to the second, at least 1 second. Not a number counts as 1 second, and the
+    /// rest is capped before any whole number is made, so a strange time cannot crash.
     private static func minutesAndSeconds(_ seconds: TimeInterval) -> (Int, Int) {
-        let whole = Int(min(max(seconds.rounded(.up), 1), 99_999))
+        let safe = seconds.isNaN ? 1 : seconds
+        let whole = Int(min(max(safe.rounded(.up), 1), 99_999))
         return (whole / 60, whole % 60)
     }
 }
