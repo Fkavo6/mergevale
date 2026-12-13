@@ -1,6 +1,6 @@
 # Mergevale
 
-An iPhone merge game by Dune Water Studio. Tap generators for pieces, merge two of a kind into the next tier, and place the top pieces in your town. Phase 2A added the town: three generators (Tool shed, Clay pit, Quarry cart), three chains (Lumber, Stone, Roofing), and a Town screen where top pieces build cottages that earn coins for road. Phase 2B adds the bakery: a fourth chain (Bakery: Wheat, Flour, Dough, Loaf, Pastry tray, Bakery oven) with a Flour sack that arrives when the first cottage is finished. The Bakery oven is a 1 by 1 building you place from storage; on a road it bakes a bread basket every 4 hours (it holds 2 and starts with 1). A basket on the board gives 4 tier 2 pieces of the chain the waiting blueprint needs next (walls, then foundation, then roof). The Warehouse is the first new blueprint (3 by 2: 4 Timber walls, 2 Stone foundations, 1 Roof): it is free after 3 finished cottages or 120 coins sooner, and it raises storage from 6 to 16. The shop now sells tier 3 and 4 Lumber, Stone and Roofing pieces from 15 and 30 coins; each buy raises that piece's price by about half (rounded up to 5), and the prices start over on a later calendar date. The board and the town show the quarry scene when the next part is a foundation or a roof, and the lumberyard otherwise. No energy or store yet.
+An iPhone merge game by Dune Water Studio. Tap generators for pieces, merge two of a kind into the next tier, and place the top pieces in your town. Phase 2A added the town: three generators (Tool shed, Clay pit, Quarry cart), three chains (Lumber, Stone, Roofing), and a Town screen where top pieces build cottages that earn coins for road. Phase 2B adds the bakery: a fourth chain (Bakery: Wheat, Flour, Dough, Loaf, Pastry tray, Bakery oven) with a Flour sack that arrives when the first cottage is finished. The Bakery oven is a 1 by 1 building you place from storage; on a road it bakes a bread basket every 4 hours (it holds 2 and starts with 1). A basket on the board gives 4 tier 2 pieces of the chain the waiting blueprint needs next (walls, then foundation, then roof). The Warehouse is the first new blueprint (3 by 2: 4 Timber walls, 2 Stone foundations, 1 Roof): it is free after 3 finished cottages or 120 coins sooner, and it raises storage from 6 to 16. The shop now sells tier 3 and 4 Lumber, Stone and Roofing pieces from 15 and 30 coins; each buy raises that piece's price by about half (rounded up to 5), and the prices start over on a later calendar date. The board and the town show the quarry scene when the next part is a foundation or a roof, and the lumberyard otherwise. Phase 3A adds builders: a blueprint with every part in is built over time (a cottage in 15 minutes, the Warehouse in an hour; the town's first cottage at once), by one builder at a time. No energy or store yet.
 
 Design spec: `docs/superpowers/specs/2026-12-10-mergevale-design.md`. Phase 1 plan: `docs/superpowers/plans/2026-12-10-phase-1-board-prototype.md`. Phase 2A spec and plan: `docs/superpowers/specs/2026-12-11-phase-2a-town-design.md`, `docs/superpowers/plans/2026-12-11-phase-2a-town.md`. Phase 2B spec and plan: `docs/superpowers/specs/2026-12-12-phase-2b-bakery-design.md`, `docs/superpowers/plans/2026-12-12-phase-2b-bakery.md`.
 
@@ -8,7 +8,7 @@ Design spec: `docs/superpowers/specs/2026-12-10-mergevale-design.md`. Phase 1 pl
 
 Same setup as TileStride.
 
-- `Packages/MergevaleCore/` pure Swift package: catalog, board, generators, moves, the town (buildings, roads, earning, storage, coins), the oven and bread baskets, blueprints and their goals, the shop's rising prices, and saving (save version 3; phase 1 and 2A saves still load). No UI imports.
+- `Packages/MergevaleCore/` pure Swift package: catalog, board, generators, moves, the town (buildings, roads, earning, storage, coins), the oven and bread baskets, blueprints and their goals, the shop's rising prices, builders and build timers, and saving (save version 4; phase 1, 2A and 2B saves still load, and a save with an impossible building is kept aside as `.corrupt`). No UI imports.
 - `App/` the SwiftUI app (iOS 17+, iPhone, portrait). `App/Resources/` holds the bundled fonts (SIL Open Font License texts beside them) and the asset catalog.
 - `Art/` the cartoon drawings as SVG (`pieces.svg` for Lumber, generators and the soft shading filter; `stone.svg` for Stone; `roofing.svg` for Roofing and the Clay pit; `bakery.svg` for Bakery, the Flour sack and the bread basket; `town.svg` for the cottage, the Warehouse and the coin). `tools/art/` renders them, the lumberyard and quarry scenes (`scene.mjs`) and the app icon (`icon.mjs`, drawn from the cottage) into the asset catalog.
 - `AppTests/` app tests (the game model, its town and bakery actions and notices, how storage groups pieces, art names, that every picture and font is bundled, text contrast), run on an iPhone simulator.
@@ -53,7 +53,7 @@ In Xcode, pick an iPhone simulator and press Run.
 
 - The bar at the bottom switches between Board and Town.
 - Tap a top tier piece on the board, then Send to town in the panel above the board: it goes into storage (6 slots, 16 with a Warehouse). Storage shows one slot per kind of piece, with a count.
-- On the Town screen, tap Build and choose the cottage, then tap where its top left corner goes. Tap a part in storage, then the blueprint, or drag the part onto it. The fourth part finishes the cottage with 20 coins waiting.
+- On the Town screen, tap Build and choose the cottage, then tap where its top left corner goes. Tap a part in storage, then the blueprint, or drag the part onto it. The fourth part finishes the town's first cottage at once, with 20 coins waiting (later cottages take a builder 15 minutes, see phase 3A below).
 - A cottage earns 10 coins an hour while it touches a road on a side, up to 30 waiting. Tap the bubble or the cottage to collect.
 - The Shop sells road tiles for 5 coins. Tap Road, then grass to lay road or a road to lift it.
 - A cottage or oven that touches no road wears a small "No road" sign and makes nothing until it does (the Warehouse needs no road).
@@ -65,7 +65,15 @@ In Xcode, pick an iPhone simulator and press Run.
 - Finishing the first cottage brings the Flour sack to the board. Merge up to the Bakery oven and send it to town.
 - Tap the oven in storage, then a grass tile (or drag it there). On a road it bakes a bread basket every 4 hours, up to 2. Tap it to send its baskets to the board.
 - Tap a bread basket on the board 4 times: each tap drops a tier 2 piece for the part the blueprint needs next (walls, then foundation, then roof), and the last piece lands where the basket was.
-- Build offers the Warehouse once it is owned: free after 3 finished cottages, or buy it from the Build menu for 120 coins. When its 7 parts are in, storage holds 16.
+- Build offers the Warehouse once it is owned: free after 3 finished cottages, or buy it from the Build menu for 120 coins. When its 7 parts are in and the builder is done (phase 3A), storage holds 16.
 - The Shop also sells tier 3 and 4 Lumber, Stone and Roofing pieces. Each buy raises that piece's price for the day; prices start over the next day.
 - The scene behind the board and the town shows the quarry while the blueprint needs a foundation or a roof, and the lumberyard otherwise.
-- A 2A save loads unchanged, plus the Flour sack if a cottage is already finished and the Warehouse blueprint if 3 cottages are.
+- A 2A save loads unchanged, plus the Flour sack if a cottage is already finished and the Warehouse blueprint if 3 cottages are (shown in a banner when the app opens).
+
+## Builders (phase 3A)
+
+- When the last part goes into a blueprint, a builder starts: "The cottage is being built. Ready in 15 min." A cottage takes 15 minutes and the Warehouse an hour. The town's first cottage is still finished at once.
+- There is one builder. A second full blueprint waits ("All parts are in. The Warehouse waits for a builder.") and starts the moment the builder is free.
+- While a building waits or is being built, the next blueprint can be placed and filled.
+- A building under way shows its picture faded inside a dashed outline, with a chip: a hammer and the time left, or an hourglass and "Waiting". It can be moved, but not removed, and it earns nothing yet.
+- Builds that end while the app is closed are finished at their own end time (a cottage has been earning since then) and reported in one banner when the app opens. Setting the phone clock back never finishes a build early.
