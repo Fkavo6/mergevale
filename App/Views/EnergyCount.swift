@@ -7,16 +7,19 @@ struct EnergyCount: View {
     let model: GameModel
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 5)) { _ in
-            if let reading = model.energyNow() {
-                Button {
-                    model.tapEnergy()
-                } label: {
-                    pill(reading)
+        // Checked outside the timeline, so before energy is on there is no view at all and the header keeps its spacing.
+        if model.state.energy != nil {
+            TimelineView(.periodic(from: .now, by: 5)) { _ in
+                if let reading = model.energyNow() {
+                    Button {
+                        model.tapEnergy()
+                    } label: {
+                        pill(reading)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(EnergyText.spoken(reading))
+                    .accessibilityHint("Says when energy is full")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(EnergyText.spoken(reading))
-                .accessibilityHint("Says when energy is full")
             }
         }
     }

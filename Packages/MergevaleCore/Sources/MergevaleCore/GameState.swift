@@ -122,7 +122,7 @@ public struct GameState: Hashable, Codable, Sendable {
         lastGiftDay = try container.decodeIfPresent(Int.self, forKey: .lastGiftDay)
         energy = try container.decodeIfPresent(Energy.self, forKey: .energy)
         version = GameState.currentVersion
-        if energy != nil, !town.buildings.contains(where: { $0.kind == .cottage && $0.isFinished }) {
+        if energy != nil, finishedCottages == 0 {
             throw DecodingError.dataCorruptedError(
                 forKey: .energy,
                 in: container,

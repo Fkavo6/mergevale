@@ -33,7 +33,8 @@ enum EnergyText {
         return "Energy, \(reading.points) of \(Energy.cap), 1 more in \(nextSpoken(nextIn))"
     }
 
-    /// The wait for the next point, which is at most 2 minutes: "1 min 32 s", "45 s", "2 min".
+    /// The wait for the next point, usually at most 2 minutes (longer only after the clock was set back): "1 min 32 s",
+    /// "45 s", "2 min".
     static func next(_ seconds: TimeInterval) -> String {
         let (m, s) = minutesAndSeconds(seconds)
         switch (m, s) {

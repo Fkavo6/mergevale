@@ -42,8 +42,9 @@ extension GameState {
     /// milestones are checked. A finished building starts earning from its end moment, with its starting amount added.
     /// Nothing ever finishes before its end, so setting the clock back changes nothing.
     ///
-    /// Safe to call any time; calling it twice with the same `now` finds nothing the second time. Every action that takes
-    /// `now` calls it first; the app also calls it on its own and shows what it returns.
+    /// Safe to call any time; calling it twice with the same `now` finds nothing the second time. Every town action that
+    /// takes `now` calls it first. A board tap does not, since its result cannot carry the news; the app catches up before
+    /// a tap and also on its own, and shows what it returns.
     @discardableResult
     public mutating func catchUp(now: Date) -> TownNews {
         var news = TownNews()

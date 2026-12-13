@@ -54,7 +54,7 @@ The generator cooldown is left out (decision 3).
 ### 4.1 Energy
 
 - Energy is a whole number from 0 to 100. Before it turns on, the game has no energy at all: taps are free and nothing shows.
-- Energy turns on, full, when the town's first cottage is finished. That is when catch-up finishes it, so a cottage that finished while the app was closed turns energy on at that cottage's end time. The finish banner ends with "Energy is on: each tap uses 1, and 1 comes back every 2 min." It is short so the first cottage's banner ("Cottage finished! The Flour sack has arrived." and this) stays within 3 lines.
+- Energy turns on, full, when the town's first cottage is finished. That is when catch-up finishes it, so a cottage that finished while the app was closed turns energy on at the catch-up that finishes it, when the app opens. The finish banner ends with "Energy is on: each tap uses 1, and 1 comes back every 2 min." It is short so the first cottage's banner ("Cottage finished! The Flour sack has arrived." and this) stays within 3 lines.
 - A generator tap that drops a piece uses 1 energy. A refused tap uses none. Tapping a bread basket, moving, merging, sending to town, buying in the shop and everything in the town use none.
 - Below 100, energy comes back 1 point per full 2 minutes, counted from the last moment it was counted; the leftover seconds carry over, as cottage coins do. At 100 the count stops, so time spent full is not banked. A clock set back adds nothing.
 - Each new town level sets energy to 100. The level banner adds "Energy refilled."
@@ -103,7 +103,7 @@ What a player sees: nothing, unless they change the phone's clock. Pushing it fo
 
 - Core:
   - `Energy.swift`: the energy value, its refill (the same shape as `Earnings.settle`), spending and refilling to full.
-  - `GameState+Energy.swift`: turning energy on at the first finished cottage (with the milestones), the level refill, and the tap cost.
+  - Turning energy on at the first finished cottage and the level refill sit with the other milestones in `GameState+Milestones.swift`; the tap cost is in `tap` in `GameState.swift`. (The draft named a separate `GameState+Energy.swift`; the plan kept the rules beside the code they change.)
   - `GameState.tap` gains `now:`. `TapResult` gains `.outOfEnergy(nextIn:)`.
 - App:
   - `GameModel` shows the energy count, banners and VoiceOver text.

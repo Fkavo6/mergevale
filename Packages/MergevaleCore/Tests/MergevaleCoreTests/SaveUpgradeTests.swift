@@ -375,6 +375,17 @@ final class SaveUpgradeTests: XCTestCase {
         }
     }
 
+    func testEnergyWithOnlyACottageStillBeingBuiltMakesTheSaveUnreadable() throws {
+        var g = GameState.newGame()
+        var b = Building(id: 1, kind: .cottage, origin: Coord(1, 6))
+        b.parts = Catalog.building(.cottage).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+        b.buildEndsAt = Date(timeIntervalSinceReferenceDate: 800_000_900)
+        g.town.buildings = [b]
+        g.town.nextBuildingID = 2
+        g.energy = Energy.full(at: Date(timeIntervalSinceReferenceDate: 800_000_000))
+        XCTAssertThrowsError(try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g)))
+    }
+
     func testEnergyOutOfRangeIsHeldInRangeAndTheSaveStillReads() throws {
         let data = try json(of: gameWithCottage()) { object in
             object["energy"] = ["points": 500, "countedSince": 800_000_000]

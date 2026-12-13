@@ -62,6 +62,16 @@ final class ParkBedTests: XCTestCase {
         XCTAssertTrue(g.catchUp(now: t0).isEmpty, "told once")
     }
 
+    func testAParkBedThatReachesALevelFillsEnergy() {
+        var g = game(cottages: 6)  // 12 points: level 2, energy on
+        g.energy = Energy(points: 7, countedSince: t0)
+        guard case .decorPlaced(_, let news) = g.placeProducer(fromStorage: 0, at: Coord(7, 8), now: t0) else {
+            return XCTFail("not placed")
+        }
+        XCTAssertTrue(news.energyRefilled)
+        XCTAssertEqual(g.energy?.points, 100)
+    }
+
     func testAnyNumberOfParkBedsFitOneTileEach() {
         var g = game(cottages: 3, parkBeds: 3)
         for (n, tile) in [Coord(7, 8), Coord(7, 9), Coord(6, 9)].enumerated() {
