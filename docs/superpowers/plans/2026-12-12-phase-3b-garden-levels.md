@@ -4364,7 +4364,7 @@ Every edit in Tasks 1 to 11 was applied in order to a scratch clone of `phase-3b
 
 ## Status
 
-Built on `phase-3b`, 2026-12-12. Core tests 245 (191 before 3B), app tests 203 (168 before), all passing after each task. Task 12 (the controller's checks, the Release archive and the whole-branch review) is recorded separately when it is done.
+Built on `phase-3b`, 2026-12-12. Core tests 245 (191 before 3B), app tests 203 (168 before), all passing after each task; after the Task 12 fixes, core 247 and app 204.
 
 What was built:
 - The Garden chain (Bud, Flower, Bouquet, Planter, Flower bed, Park bed), the Flower basket, the Park bed and Town Hall buildings with their pictures, and the meadow scene while the Town Hall needs its Park bed.
@@ -4372,12 +4372,25 @@ What was built:
 - Blueprints earned by level (the Warehouse at 2, the Town Hall at 3, or bought sooner), a Build menu for three blueprints, and a Park bed that goes on the town as decor or into the Town Hall as its last part.
 - A finished Town Hall gives a second builder ("Town Hall finished! You have a second builder.") and a daily gift of 25 coins and a bread basket, once per calendar date on the phone's clock, with a gift bubble on the town. The gift date `lastGiftDay` is saved as an `Int?` (the shop's date key, 20261212); the spec says only "the gift date", and the plan's decision 9 had a `String?`.
 - Banners of up to 3 lines that stay 3 to 8 seconds by length, and catch-up news held while the Shop, the Build menu or the Start over question is open.
-- The town's level and points under the Town title, with a thin bar and VoiceOver text.
+- The town's level and points beside the Town title (first under it; moved in Task 12), with a thin bar and VoiceOver text.
+
+What changed from this plan (Tasks 1 to 6):
+- Task 3 went in as two commits: the milestone sentence order (`84e6c2f`), then `levelReached`, version 5 and the Flower basket (`a9d1978`). The counts after each match the plan.
+- Task 5 also edits `Packages/MergevaleCore/Sources/MergevaleCore/Economy.swift` (one doc comment on the starting builders now names `townHallBuilders`), which its file list does not name.
+- Task 4's step 7 stops at the first broken file (a switch in `GameModel.swift` that the next step fills in), as the plan expects.
 
 What changed from this plan (Tasks 7 to 11):
 - Every edit in Tasks 7 to 11 matched the plan's text exactly once and each step gave the counts the plan gives (core 245 and app 191 after Task 7, 196 after Task 8, 201 after Task 9, 203 after Task 10). No test other than the ones the plan names was changed.
 - Task 9's step 6 also edits `App/Views/BoardView.swift` (`.zIndex(1)` on the banner), which the task's file list does not name. The banner keeps its 52 point room, and grows to its own height with `.fixedSize(horizontal: false, vertical: true)` instead of filling the room.
 - Task 11 also corrects three doc comments that the previous builder noticed were out of date: `owns(_:)` and `BlueprintBuyResult.alreadyOwned` now say the oven and the Park bed are not blueprints, and the `GameModel.newsText` comment now names "You have a second builder." beside "Storage holds 16.".
+
+Task 12 (the controller's checks), 2026-12-12:
+- Fixes from the mid-branch review of Tasks 1 to 6 (no critical or important findings): a full storage now still takes a piece the open blueprint needs more of than storage holds, so a Town Hall with its parts in and storage full of walls is never stuck (`91755ab`); an unfinished oven or Park bed in a save is a broken file, like other shapes that cannot exist (`91755ab`); a core test reads back a Town Hall blueprint holding only its Park bed (`91755ab`). Left as the reviewer allowed: the names `producerBuilding(for:)`, `.notAProducer` and `TownMode.producer` now also carry the decor Park bed; a Park bed tapped onto a Town Hall already waiting or being built says "The Park bed does not fit there.", as spec 4.1 and 5.2 give.
+- With a Park bed picked while the Town Hall blueprint wants one, the tool row now reads "Tap a grass tile for the Park bed, or the Town Hall blueprint to put it in." (`bd578ac`).
+- The level line moved beside the Town title (`1622287`): under it, the header was 20 points taller and town tiles were 42 points at xxxLarge and up. Beside it the header is as tall as in 3A, the level wraps to two lines at those sizes, and the bar shows only up to the standard text size. This is the plan's Task 10 fallback, keeping the bar where it fits. Spec 5.7, the README and RELEASING say "beside".
+- The throwaway UI test (9 scenarios, on a spare iPhone 17e, not the one named above, so it did not collide with the reviewer) passed; the list is in the RELEASING run log. Two points differ from the list above: the save sits at `Library/Application Support/mergevale-save.json`; and banner timing was not measured on screen, because XCUITest's launch returns only after the banner is up, so the test checks only that a 104 character banner goes within 9 seconds of launch. The time rule itself is pinned by the app's unit tests.
+- Not checked: the gift bubble appearing at midnight by moving the simulator clock; a real phone; VoiceOver from start to finish.
+- The version is 0.3.0 (1) (`b1a87f2`). The Release compile check, the archive (`build/Mergevale.xcarchive`) and the compliance scan passed; details are in the RELEASING run log. No upload.
 
 Left for later:
 - Held catch-up news lives only in memory. If the app is closed while a sheet or dialog is open, the game is already saved with the new level or finished building, but the news that waited is not told.

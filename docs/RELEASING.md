@@ -2,7 +2,7 @@
 
 Drafted 2026-12-12, adapted from TileStride's `docs/RELEASING.md` (repo `Fkavo6/wendway`), which uploads to the same Apple team.
 
-Status: NOT UPLOADED YET. The next build is 0.2.0 (1), from branch `phase-2b`. The first build is for 5 testers to try the board, the town and the bakery together. The earlier 0.1.0 (1) archive from `phase-2a-town` was never uploaded (see the run log).
+Status: NOT UPLOADED YET. The next build is 0.3.0 (1), from branch `phase-3b`. The first build is for 5 testers to try the board, the town, the bakery, builders and town levels together. The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log).
 
 Rule for Claude: do not run any upload or submit step without Flynn's explicit yes in chat for that step. Registering the App ID, creating the App Store Connect record, adding testers and submitting for Beta App Review each need their own yes.
 
@@ -92,6 +92,15 @@ On the next tester build (after phase 3B), also try:
 - Open the Shop while a build is about to end and close it after: the finish banner shows when the Shop closes.
 
 ## Run log
+
+2026-12-12 (branch `phase-3b`, 0.3.0 (1), not uploaded):
+
+- Core 247 tests and app 204 tests, 0 failures, on the iPhone 17e simulator.
+- A throwaway UI test (not committed) ran 9 scenarios from seeded saves on a spare iPhone 17e, all passing: level 2 on opening with its banner and the Flower basket; a Park bed placed as decor (points 6 to 11, no banner); a Park bed reaching level 3 and the Build menu offering the Town Hall; the Park bed finishing the Town Hall's parts ("Ready in 4 h", meadow scene); a Town Hall that finished while the app was closed (second builder, gift bubble, "Gift: 25 coins and a bread basket.", the basket on the board); two builds counting down at once; news held under the Shop and under the Build menu; a 3A save telling "Town level 2! The Flower basket has arrived." once and nothing on the next launch. The visual scenarios also ran at xxxLarge and the largest accessibility text size. The level line first sat under the Town title and made town tiles 42 points at xxxLarge and up; it now sits beside the title and the tiles are 44 points at all three sizes. A three line banner shows whole over the top of the board, storage with all 5 kinds stays one row, and the Build menu shows three blueprints.
+- The owner's backup (phase 1 board) decodes with the 3B core as version 5 with its board unchanged, and its first catch-up finds nothing. Nothing was installed on the iPhone 17 simulator.
+- Release compile check passed: 0.3.0 (1), bundle ID, `CFBundleIconName` AppIcon, `MinimumOSVersion` 17.0, `ITSAppUsesNonExemptEncryption` false, `PrivacyInfo.xcprivacy` and `Assets.car` in the 4.5 MB app. App icon `hasAlpha: no`.
+- Archive without `-allowProvisioningUpdates`: `** ARCHIVE SUCCEEDED **`, `build/Mergevale.xcarchive` from commit `b1a87f2`, 0.3.0 (1), team 7HGA3RHYGL, signed "Apple Development" with "iOS Team Provisioning Profile: *". The 0.2.0 (1) archive was moved to `build/Mergevale-0.2.0.xcarchive`. If code changes before the upload, archive again.
+- Compliance scan (rule pack v2.5.1): 0 critical, 2 high. One is the missing privacy policy (known). The other, "On-Demand Resources in use", points at a build data file in `.build/dd-release`, not at the app; the app uses no On-Demand Resources.
 
 2026-12-12 (branch `phase-2b`, 0.2.0 (1), not uploaded):
 
