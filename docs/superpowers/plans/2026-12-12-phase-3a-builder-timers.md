@@ -867,3 +867,28 @@ Behavior (phase 3 spec section 4.4):
 - A throwaway UI test from seeded saves on the iPhone 17e (never committed; the 2B method in `docs/RELEASING.md` and the 2B plan status): the last part of a second cottage shows the banner and a "15 min" chip; a seed whose build ended an hour ago opens with "Cottage finished!", and that banner is gone after about 4 seconds; a waiting Warehouse shows the "Waiting" chip; screenshots at large, xxxLarge and the largest text size (town tiles stay 44 points, the chip stays inside its building's column).
 - The owner's save: back it up from the iPhone 17 simulator's data container without installing anything there, decode the copy with the new core in a test, and check it reads unchanged. Installing on the iPhone 17 waits for the 3B tester build.
 - A whole-branch review by a fresh reviewer against the spec's sections 4, 6 and 9 (3A).
+
+---
+
+## Status
+
+Built on `phase-3a`, 2026-12-12. Core tests 191 (157 before 3A), app tests 168 (129 before), all passing.
+
+What changed from this plan:
+- The save keeps the build's end (`buildEndsAt`), not its start; the spec was changed to match before Task 1.
+- After the mid-branch review, the read checks were split: an impossible shape (a building or road off the grid, a part a blueprint cannot take, too many of a part, a build end without every part, a bad building id counter) makes the save unreadable, while amounts (a bubble over its cap, coins, road stock) are clamped and a finished building's parts are not checked. Caps and part lists are starting values to tune, so a later change to them must not throw saves away. Spec section 6 states this.
+- Tests were added that fail if any action stops catching up first (lay or lift road, move, add a part, place the oven, buy a piece).
+- Every app action joins the catch-up news it found in front of its own banner, not only putting a part in; sending to town, starting to place and buying a blueprint also catch up first. Buying a blueprint that the catch-up just made free spends nothing and goes on to placing.
+- Banner wording beyond spec 4.3: two buildings of the same kind read "2 buildings finished!", and the second name is lowercase ("Warehouse and cottage finished! Storage holds 16.").
+- The "under 1 min" chip is wider than a cottage (about 116 points against 88) and overlaps a neighbouring tile by about 14 points each side for that last minute. It takes no taps. Kept as is.
+- The countdown rounds up, so it goes from "2 min" to "under 1 min" without showing "1 min", as the spec's wording allows.
+
+Checks run:
+- A throwaway UI test from seeded saves on the iPhone 17e (not committed): the last part of a second cottage shows "The cottage is being built. Ready in 15 min." and a 15 min chip; a cottage being built and a waiting Warehouse show "10 min" and "Waiting"; a seed whose build ended while the app was closed opens with "Cottage finished!", the banner clears, and the waiting Warehouse has started ("30 min"). Screenshots at large, xxxLarge and the largest text size: town tiles stay 44 points and the chips fit.
+- The owner's save: the backup taken in 2B (`build/saves/flynn-iphone17-save-2026-12-12.json`, a phase 1 board) decodes with the 3A core unchanged, and its first catch-up finds nothing. Nothing was installed on the iPhone 17 simulator.
+- Two reviews: one after Task 5 and a final whole-branch review. Both found no critical issues; every finding was fixed or is listed here.
+
+Left for 3B:
+- Catch-up banners arrive without a tap and can time out under the Shop sheet or the Build dialog; long joined banners can be cut at large text sizes (2 lines for 3 seconds).
+- Milestone sentences put arrivals before freed blueprints; spec 5.3 wants the level first, then freed blueprints, then arrivals.
+- The level must be saved (version 5) so "Town level N!" is told exactly once.

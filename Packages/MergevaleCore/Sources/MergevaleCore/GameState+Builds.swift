@@ -47,6 +47,7 @@ extension GameState {
         var freeSince = Array(repeating: now, count: max(0, builderCount - buildersBusy))
         while true {
             let due = nextDueBuild(by: now)
+            // Oldest id first. While the town holds one blueprint at a time, that is also the order the last parts went in.
             let waiting = town.buildings.indices
                 .filter { town.buildings[$0].buildState == .waitingForBuilder }
                 .min { town.buildings[$0].id < town.buildings[$1].id }
