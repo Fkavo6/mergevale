@@ -27,10 +27,13 @@ extension BuildingSpec {
         kind == .cottage ? name.lowercased() : name
     }
 
-    /// The Build menu message line for a blueprint that is not owned yet, for example "Warehouse: free once 3 cottages
-    /// are finished (1 of 3 so far), or buy it now for 120 coins."
-    func unlockText(price: Int, cottagesNeeded: Int, cottagesFinished: Int) -> String {
-        let goal = cottagesNeeded == 1 ? "1 cottage is" : "\(cottagesNeeded) cottages are"
-        return "\(name): free once \(goal) finished (\(cottagesFinished) of \(cottagesNeeded) so far), or buy it now for \(price) coins."
+    /// The Build menu message line for a blueprint that is not owned yet (phase 3 spec section 5.4), for example
+    /// "Warehouse: free at town level 2 (you are level 1), or buy it now for 120 coins." Below the level it can be bought
+    /// from it says when instead: "Town Hall: free at town level 3 (you are level 1). It can be bought from level 2."
+    func unlockText(price: Int, levelNeeded: Int, buyableFromLevel: Int, level: Int) -> String {
+        let free = "\(name): free at town level \(levelNeeded) (you are level \(level))"
+        return level >= buyableFromLevel
+            ? "\(free), or buy it now for \(price) coins."
+            : "\(free). It can be bought from level \(buyableFromLevel)."
     }
 }

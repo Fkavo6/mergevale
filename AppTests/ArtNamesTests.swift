@@ -68,12 +68,43 @@ final class ArtNamesTests: XCTestCase {
     }
 
     func testGeneratorNamesDifferFromPieceAndSceneNames() {
-        var seen: Set<String> = [ArtNames.scene(.lumberyard), ArtNames.scene(.quarry)]
+        var seen = Set(SceneKind.allCases.map(ArtNames.scene))
         for chain in ChainID.allCases {
             XCTAssertTrue(seen.insert(ArtNames.generator(Generator(chain: chain))).inserted)
             for tier in 1...Catalog.chain(chain).topTier {
                 XCTAssertTrue(seen.insert(ArtNames.item(Item(chain: chain, tier: tier))).inserted)
             }
         }
+    }
+
+    // MARK: Phase 3B
+
+    func testGardenTownHallAndMeadowNames() {
+        XCTAssertEqual(ArtNames.item(Item(chain: .garden, tier: 1)), "piece-garden-1")
+        XCTAssertEqual(ArtNames.item(Item(chain: .garden, tier: 6)), "piece-garden-6")
+        XCTAssertEqual(ArtNames.generator(Generator(chain: .garden)), "generator-garden")
+        XCTAssertEqual(ArtNames.building(.parkbed), "piece-garden-6", "a Park bed on the town is its piece")
+        XCTAssertEqual(ArtNames.building(.townhall), "building-townhall")
+        XCTAssertEqual(ArtNames.scene(.meadow), "scene-meadow")
+    }
+
+    func testTheParkBedAndTownHallPictures() {
+        XCTAssertEqual(
+            ArtNames.buildingPicture(.parkbed),
+            ArtNames.BuildingPicture(width: 64, height: 64, frontEdge: 57),
+            "drawn like the oven, one tile"
+        )
+        XCTAssertEqual(
+            ArtNames.buildingPicture(.townhall),
+            ArtNames.BuildingPicture(width: 192, height: 208, frontEdge: 198),
+            "3 tiles wide; it rises over the row behind"
+        )
+    }
+
+    func testTheSceneIsTheMeadowWhileTheNextPartIsAParkBed() {
+        XCTAssertEqual(SceneKind(nextPart: Item(chain: .garden, tier: 6)), .meadow)
+        XCTAssertEqual(SceneKind(nextPart: Item(chain: .lumber, tier: 6)), .lumberyard)
+        XCTAssertEqual(SceneKind(nextPart: Item(chain: .roofing, tier: 6)), .quarry)
+        XCTAssertEqual(SceneKind(nextPart: nil), .lumberyard)
     }
 }

@@ -31,7 +31,7 @@ final class SaveUpgradeTests: XCTestCase {
         XCTAssertTrue(game.storage.isEmpty)
         XCTAssertEqual(game.coins, 0)
         XCTAssertTrue(game.pendingGenerators.isEmpty)
-        XCTAssertEqual(game.version, 3)
+        XCTAssertEqual(game.version, 5)
     }
 
     func testClayPitTakesTheNearestEmptyCellWhenItsSpotIsTaken() throws {
@@ -79,7 +79,6 @@ final class SaveUpgradeTests: XCTestCase {
         for _ in 0..<4 {
             _ = game.addPart(fromStorage: 0, now: finishedAt)
         }
-        game.reachMilestones()  // the app does this when a building is finished; reading a save does it too
         XCTAssertEqual(game.town.buildings.first?.isFinished, true)
         XCTAssertEqual(game.town.buildings.first?.earningSince, finishedAt)
         let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(game))
@@ -131,9 +130,9 @@ final class SaveUpgradeTests: XCTestCase {
         return Data(json.utf8)
     }
 
-    func testA2ASaveLoadsUnchangedPlusTheFlourSack() throws {
+    func testA2ASaveLoadsUnchanged() throws {
         let game = try JSONDecoder().decode(GameState.self, from: phase2ASave())
-        XCTAssertEqual(game.version, 3)
+        XCTAssertEqual(game.version, 5)
         XCTAssertEqual(game.coins, 35)
         XCTAssertEqual(game.storage, [Item(chain: .roofing, tier: 6)])
         XCTAssertEqual(game.town.roads, [Coord(3, 7), Coord(3, 8), Coord(3, 9)])
@@ -161,10 +160,21 @@ final class SaveUpgradeTests: XCTestCase {
         ], "the fixture's four pieces, none added by the upgrade")
         XCTAssertTrue(game.pendingGenerators.isEmpty)
         XCTAssertEqual(game.board[Coord(2, 4)], .item(Item(chain: .lumber, tier: 1)))
-        XCTAssertEqual(game.board[Coord(2, 7)], .generator(Generator(chain: .bakery)), "the Flour sack, nearest (3,8)")
-        XCTAssertEqual(game.board.emptyCount, 63 - 5)
+        XCTAssertNil(game.board[Coord(2, 7)], "reading a save hands out no Flour sack; the first catch-up does")
+        XCTAssertFalse(game.hasGenerator(.bakery))
+        XCTAssertEqual(game.board.emptyCount, 63 - 4)
         XCTAssertTrue(game.ownedBlueprints.isEmpty)
         XCTAssertEqual(game.shop, ShopLedger())
+    }
+
+    func testTheFirstCatchUpLandsTheFlourSackOfA2ASaveAndReportsIt() throws {
+        var game = try JSONDecoder().decode(GameState.self, from: phase2ASave())
+        let news = game.catchUp(now: Date(timeIntervalSinceReferenceDate: 760_000_000))
+        XCTAssertEqual(news.milestones.landed, [GeneratorLanding(chain: .bakery, at: Coord(2, 7))])
+        XCTAssertEqual(news.finished, [])
+        XCTAssertEqual(game.board[Coord(2, 7)], .generator(Generator(chain: .bakery)), "the Flour sack, nearest (3,8)")
+        XCTAssertEqual(game.board.emptyCount, 63 - 5)
+        XCTAssertTrue(game.catchUp(now: Date(timeIntervalSinceReferenceDate: 760_000_000)).isEmpty, "only once")
     }
 
     func testA2ASaveWithNoCottageGainsNothing() throws {
@@ -173,17 +183,245 @@ final class SaveUpgradeTests: XCTestCase {
         XCTAssertEqual(game.board.emptyCount, 63 - 4)
     }
 
-    func testASaveWithThreeFinishedCottagesGainsTheWarehouseWhenRead() throws {
+    func testASaveWithThreeFinishedCottagesGainsTheWarehouseOnTheFirstCatchUp() throws {
         var game = GameState.newGame()
         for (i, origin) in [Coord(1, 6), Coord(4, 6), Coord(1, 8)].enumerated() {
-            var cottage = Building(id: i + 1, kind: .cottage, origin: origin)
-            cottage.isFinished = true
-            game.town.buildings.append(cottage)
+            game.town.buildings.append(finishedCottage(id: i + 1, at: origin))
         }
         game.town.nextBuildingID = 4
         XCTAssertTrue(game.ownedBlueprints.isEmpty, "nothing hands it out before the save is read")
-        let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(game))
+        var decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(game))
+        XCTAssertTrue(decoded.ownedBlueprints.isEmpty, "reading a save hands out nothing")
+        XCTAssertFalse(decoded.hasGenerator(.bakery))
+        let news = decoded.catchUp(now: Date(timeIntervalSinceReferenceDate: 800_000_000))
+        XCTAssertEqual(news.milestones.unlocked, [.warehouse])
         XCTAssertEqual(decoded.ownedBlueprints, [.warehouse])
         XCTAssertTrue(decoded.hasGenerator(.bakery))
+    }
+
+    // MARK: Version 4 (builders) and checked buildings
+
+    private let wallPart = Item(chain: .lumber, tier: 6)
+    private let foundationPart = Item(chain: .stone, tier: 6)
+    private let roofPart = Item(chain: .roofing, tier: 6)
+
+    private func cottageParts() -> [Item] { [wallPart, wallPart, foundationPart, roofPart] }
+
+    private func finishedCottage(id: Int, at origin: Coord) -> Building {
+        var b = Building(id: id, kind: .cottage, origin: origin)
+        b.parts = cottageParts()
+        b.isFinished = true
+        b.earningSince = Date(timeIntervalSinceReferenceDate: 750_000_000)
+        return b
+    }
+
+    /// `game` as JSON, after `edit` has changed its top level dictionary.
+    private func json(of game: GameState, edit: (inout [String: Any]) -> Void = { _ in }) throws -> Data {
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(game)) as? [String: Any])
+        edit(&object)
+        return try JSONSerialization.data(withJSONObject: object)
+    }
+
+    func testAVersion3SaveLoadsWithEveryBuildingAsItWas() throws {
+        var game = GameState.newGame()
+        var blueprint = Building(id: 2, kind: .cottage, origin: Coord(4, 6))
+        blueprint.parts = [wallPart, foundationPart]
+        game.town.buildings = [finishedCottage(id: 1, at: Coord(1, 6)), blueprint]
+        game.town.nextBuildingID = 3
+        let data = try json(of: game) { $0["version"] = 3 }
+        let decoded = try JSONDecoder().decode(GameState.self, from: data)
+        XCTAssertEqual(decoded.version, 5)
+        XCTAssertEqual(GameState.currentVersion, 5)
+        XCTAssertEqual(decoded.town.buildings, game.town.buildings)
+        XCTAssertEqual(decoded.town.building(id: 1)?.buildState, .finished)
+        XCTAssertEqual(decoded.town.building(id: 2)?.buildState, .blueprint)
+        XCTAssertNil(decoded.town.building(id: 2)?.buildEndsAt)
+    }
+
+    func testABuildingBeingBuiltRoundTripsWithItsEndAndOnlyItHasTheKey() throws {
+        var game = GameState.newGame()
+        var building = Building(id: 2, kind: .cottage, origin: Coord(4, 6))
+        building.parts = cottageParts()
+        building.buildEndsAt = Date(timeIntervalSinceReferenceDate: 800_000_900.5)
+        game.town.buildings = [finishedCottage(id: 1, at: Coord(1, 6)), building]
+        game.town.nextBuildingID = 3
+        let data = try JSONEncoder().encode(game)
+        let decoded = try JSONDecoder().decode(GameState.self, from: data)
+        XCTAssertEqual(decoded, game)
+        XCTAssertEqual(decoded.town.building(id: 2)?.buildState, .beingBuilt(endsAt: Date(timeIntervalSinceReferenceDate: 800_000_900.5)))
+
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let town = try XCTUnwrap(object["town"] as? [String: Any])
+        let buildings = try XCTUnwrap(town["buildings"] as? [[String: Any]])
+        XCTAssertNil(buildings[0]["buildEndsAt"], "a finished building has no end moment")
+        XCTAssertNotNil(buildings[1]["buildEndsAt"])
+    }
+
+    /// A new game whose town is one finished cottage (id 1) at (1, 6), changed by `edit`, with the town changed by
+    /// `editTown` after it.
+    private func gameWithCottage(
+        _ edit: (inout Building) -> Void = { _ in },
+        town editTown: (inout Town) -> Void = { _ in }
+    ) -> GameState {
+        var g = GameState.newGame()
+        var b = finishedCottage(id: 1, at: Coord(1, 6))
+        edit(&b)
+        g.town.buildings = [b]
+        g.town.nextBuildingID = 2
+        editTown(&g.town)
+        return g
+    }
+
+    func testAShapeThatCannotExistMakesTheSaveUnreadable() throws {
+        let oven = Item(chain: .bakery, tier: 6)
+        // Each case says what the error must mention, so a case cannot pass because of some other problem.
+        let cases: [(String, GameState, String)] = [
+            ("2 by 2 with part of it off the grid", gameWithCottage { $0.origin = Coord(7, 9) }, "not on the grid"),
+            ("origin left of the grid", gameWithCottage { $0.origin = Coord(-1, 0) }, "not on the grid"),
+            ("origin far off the grid", gameWithCottage { $0.origin = Coord(Int.max, 0) }, "not on the grid"),
+            ("3 Timber walls in a cottage blueprint", gameWithCottage {
+                $0.parts = [wallPart, wallPart, wallPart]
+                $0.isFinished = false
+            }, "more of a part than it needs"),
+            ("an oven piece in a cottage blueprint", gameWithCottage {
+                $0.parts = [oven]
+                $0.isFinished = false
+            }, "a part its blueprint does not take"),
+            ("being built with 3 of its 4 parts", gameWithCottage {
+                $0.parts = [wallPart, wallPart, foundationPart]
+                $0.isFinished = false
+                $0.buildEndsAt = Date(timeIntervalSinceReferenceDate: 800_000_000)
+            }, "being built without all its parts"),
+            ("a road off the right edge", gameWithCottage(town: { $0.roads.insert(Coord(8, 0)) }), "road"),
+            ("a road far off the grid", gameWithCottage(town: { $0.roads.insert(Coord(Int.min, 0)) }), "road"),
+            ("the next id equal to a building's id", gameWithCottage(town: { $0.nextBuildingID = 1 }), "nextBuildingID"),
+            ("the next id above a billion", gameWithCottage(town: { $0.nextBuildingID = 2_000_000_000 }), "nextBuildingID"),
+            ("an unfinished Park bed", gameWithCottage(town: {
+                $0.buildings.append(Building(id: 2, kind: .parkbed, origin: Coord(6, 0)))
+                $0.nextBuildingID = 3
+            }), "never a blueprint"),
+            ("an unfinished oven", gameWithCottage(town: {
+                $0.buildings.append(Building(id: 2, kind: .oven, origin: Coord(6, 0)))
+                $0.nextBuildingID = 3
+            }), "never a blueprint"),
+        ]
+        for (name, bad, mentions) in cases {
+            let data = try JSONEncoder().encode(bad)
+            XCTAssertThrowsError(try JSONDecoder().decode(GameState.self, from: data), name) { error in
+                guard case DecodingError.dataCorrupted(let context) = error else {
+                    return XCTFail("\(name): expected a corrupted-data error, got \(error)")
+                }
+                XCTAssertTrue(context.debugDescription.contains(mentions), "\(name): \(context.debugDescription)")
+            }
+        }
+    }
+
+    func testAnAmountOutOfRangeIsClampedAndTheSaveStillReads() throws {
+        func decoded(_ game: GameState) throws -> GameState {
+            try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(game))
+        }
+        XCTAssertEqual(try decoded(gameWithCottage { $0.bubble = -1 }).town.buildings[0].bubble, 0)
+        XCTAssertEqual(try decoded(gameWithCottage { $0.bubble = 30 }).town.buildings[0].bubble, 30)
+        XCTAssertEqual(try decoded(gameWithCottage { $0.bubble = 31 }).town.buildings[0].bubble, 30)
+        XCTAssertEqual(try decoded(gameWithCottage { $0.bubble = Int.max }).town.buildings[0].bubble, 30)
+        var oven = Building(id: 1, kind: .oven, origin: Coord(0, 0))
+        oven.parts = [Item(chain: .bakery, tier: 6)]
+        oven.isFinished = true
+        oven.bubble = 99
+        var withOven = GameState.newGame()
+        withOven.town.buildings = [oven]
+        withOven.town.nextBuildingID = 2
+        XCTAssertEqual(try decoded(withOven).town.buildings[0].bubble, oven.spec.bubbleCap, "each kind clamps to its own cap")
+
+        var rich = gameWithCottage()
+        rich.coins = Int.max
+        XCTAssertEqual(try decoded(rich).coins, 1_000_000_000)
+        var owing = gameWithCottage()
+        owing.coins = -5
+        XCTAssertEqual(try decoded(owing).coins, 0)
+        var stocked = gameWithCottage()
+        stocked.town.roadStock = Int.max
+        XCTAssertEqual(try decoded(stocked).town.roadStock, 1_000_000)
+        var negative = gameWithCottage()
+        negative.town.roadStock = -5
+        XCTAssertEqual(try decoded(negative).town.roadStock, 0)
+        // The amounts a save may hold are still usable: clamped values do not trap the next actions.
+        var game = try decoded(rich)
+        XCTAssertEqual(game.buyRoad(), .bought)
+    }
+
+    func testAFinishedBuildingsPartsAreNotChecked() throws {
+        let oven = Item(chain: .bakery, tier: 6)
+        // Part lists are starting values to tune, so a later change must not send a finished building's save away.
+        let threeOfFour = gameWithCottage { $0.parts = [wallPart, wallPart, foundationPart] }
+        let foreignPart = gameWithCottage { $0.parts = [wallPart, wallPart, foundationPart, oven] }
+        let extraWall = gameWithCottage { $0.parts = cottageParts() + [wallPart] }
+        for (name, game) in [("3 of 4 parts", threeOfFour), ("a part it does not take", foreignPart), ("a third Timber wall", extraWall)] {
+            let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(game))
+            XCTAssertEqual(decoded, game, name)
+        }
+    }
+
+    func testBuildingsThatCanBeRightStillRead() throws {
+        var game = GameState.newGame()
+        var emptyBlueprint = Building(id: 1, kind: .cottage, origin: Coord(6, 8))
+        emptyBlueprint.parts = []
+        var oven = Building(id: 2, kind: .oven, origin: Coord(0, 0))
+        oven.parts = [Item(chain: .bakery, tier: 6)]
+        oven.isFinished = true
+        oven.bubble = 2
+        var full = finishedCottage(id: 3, at: Coord(0, 2))
+        full.bubble = 30
+        game.town.buildings = [emptyBlueprint, oven, full]
+        game.town.nextBuildingID = 4
+        XCTAssertEqual(try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(game)), game)
+    }
+
+    // MARK: Version 5 (town levels)
+
+    /// A new game with the Flour sack on the board and three finished cottages: 6 points, so the town is level 2.
+    private func gameAtLevel2() -> GameState {
+        var game = GameState.newGame()
+        game.board[Coord(2, 7)] = .generator(Generator(chain: .bakery))
+        for (i, origin) in [Coord(1, 4), Coord(4, 4), Coord(0, 0)].enumerated() {
+            game.town.buildings.append(finishedCottage(id: i + 1, at: origin))
+        }
+        game.town.nextBuildingID = 4
+        return game
+    }
+
+    func testAVersion4SaveReadsLevelReachedAs1AndTheFirstCatchUpTellsLevel2Once() throws {
+        var game = gameAtLevel2()
+        game.ownedBlueprints = [.warehouse]
+        let data = try json(of: game) {
+            $0["version"] = 4
+            $0["levelReached"] = nil
+        }
+        var decoded = try JSONDecoder().decode(GameState.self, from: data)
+        XCTAssertEqual(decoded.version, 5)
+        XCTAssertEqual(decoded.levelReached, 1)
+        XCTAssertFalse(decoded.hasGenerator(.garden), "reading a save hands out nothing")
+        let news = decoded.catchUp(now: Date(timeIntervalSinceReferenceDate: 800_000_000))
+        XCTAssertEqual(news.milestones.levels, [2])
+        XCTAssertEqual(news.milestones.unlocked, [], "the Warehouse was owned already, so it is not news")
+        XCTAssertEqual(news.milestones.landed.map(\.chain), [.garden])
+        XCTAssertTrue(decoded.catchUp(now: Date(timeIntervalSinceReferenceDate: 800_000_000)).isEmpty, "once")
+    }
+
+    func testTheLevelReachedRoundTrips() throws {
+        var game = gameAtLevel2()
+        game.levelReached = 2
+        let data = try JSONEncoder().encode(game)
+        XCTAssertEqual(try JSONDecoder().decode(GameState.self, from: data), game)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(object["levelReached"] as? Int, 2)
+        XCTAssertEqual(object["version"] as? Int, 5)
+    }
+
+    func testASavedLevelOutsideTheLevelsIsHeldInRange() throws {
+        for (saved, read) in [(0, 1), (-5, 1), (3, 3), (99, 3)] {
+            let data = try json(of: gameAtLevel2()) { $0["levelReached"] = saved }
+            XCTAssertEqual(try JSONDecoder().decode(GameState.self, from: data).levelReached, read, "saved \(saved)")
+        }
     }
 }

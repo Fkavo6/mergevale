@@ -29,9 +29,9 @@ public struct GeneratorLanding: Equatable, Sendable {
 
 /// Everything the game saves (spec section 5).
 public struct GameState: Hashable, Codable, Sendable {
-    /// The save format: 1 was phase 1 (written without this key), 2 was phase 2A (the town), 3 is phase 2B (bakery,
-    /// blueprints, shop).
-    public static let currentVersion = 3
+    /// The save format: 1 was phase 1 (written without this key), 2 was phase 2A (the town), 3 was phase 2B (bakery,
+    /// blueprints, shop), 4 was phase 3A (build timers). 5 is phase 3B (town levels and the daily gift).
+    public static let currentVersion = 5
 
     public private(set) var version: Int
     public var board: Board
@@ -47,6 +47,12 @@ public struct GameState: Hashable, Codable, Sendable {
     public var ownedBlueprints: Set<BuildingKind>
     /// The shop's buy counts for the date they were made on, for the rising prices.
     public var shop: ShopLedger
+    /// The highest town level whose news was given (phase 3 spec sections 5.3 and 6). The level itself is worked out from
+    /// the town (`townLevel`); this only remembers what the player was told, so each level's news comes once.
+    public var levelReached: Int
+    /// The calendar date the Town Hall's gift was last collected on, as the shop's date key (20261212 for 12 December
+    /// 2026). Nil before the first gift.
+    public var lastGiftDay: Int?
 
     public init(
         board: Board = Board(),
@@ -56,7 +62,9 @@ public struct GameState: Hashable, Codable, Sendable {
         coins: Int = 0,
         pendingGenerators: [ChainID] = [],
         ownedBlueprints: Set<BuildingKind> = [],
-        shop: ShopLedger = ShopLedger()
+        shop: ShopLedger = ShopLedger(),
+        levelReached: Int = 1,
+        lastGiftDay: Int? = nil
     ) {
         version = GameState.currentVersion
         self.board = board
@@ -67,16 +75,25 @@ public struct GameState: Hashable, Codable, Sendable {
         self.pendingGenerators = pendingGenerators
         self.ownedBlueprints = ownedBlueprints
         self.shop = shop
+        self.levelReached = levelReached
+        self.lastGiftDay = lastGiftDay
     }
 
     private enum CodingKeys: String, CodingKey {
-        case version, board, discovered, town, storage, coins, pendingGenerators, ownedBlueprints, shop
+        case version, board, discovered, town, storage, coins, pendingGenerators, ownedBlueprints, shop, levelReached
+        case lastGiftDay
     }
 
+    /// The most coins a save may hold. More reads as this many, and a negative count as 0: an amount is a number to
+    /// tune, so a strange one is held in range instead of sending the save away.
+    static let maxCoins = 1_000_000_000
+
     /// Reads saves from every phase (spec section 5). A phase 1 save has no version, town, storage or coins. It loads
-    /// with its board and discovered pieces unchanged, a new town, and the Clay pit added to the board. A 2A save gains
-    /// the Flour sack if it has a finished cottage, and the Warehouse if it has 3 (milestones are checked after every
-    /// read).
+    /// with its board and discovered pieces unchanged, a new town, and the Clay pit added to the board. A save before
+    /// version 5 has no `levelReached` and reads it as 1, so a town that already has the points hears its level news once,
+    /// from the first catch-up. A saved level outside 1 to the top level is held in range. Milestones (the Flour sack, the
+    /// Flower basket, levels, blueprints) are not handed out here: the app runs `catchUp(now:)` after reading a save and
+    /// shows what it finds.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let savedVersion = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
@@ -84,16 +101,18 @@ public struct GameState: Hashable, Codable, Sendable {
         discovered = try container.decode(Set<Item>.self, forKey: .discovered)
         town = try container.decodeIfPresent(Town.self, forKey: .town) ?? Town()
         storage = try container.decodeIfPresent([Item].self, forKey: .storage) ?? []
-        coins = try container.decodeIfPresent(Int.self, forKey: .coins) ?? 0
+        coins = min(max(try container.decodeIfPresent(Int.self, forKey: .coins) ?? 0, 0), GameState.maxCoins)
         pendingGenerators = try container.decodeIfPresent([ChainID].self, forKey: .pendingGenerators) ?? []
         ownedBlueprints = try container.decodeIfPresent(Set<BuildingKind>.self, forKey: .ownedBlueprints) ?? []
         shop = try container.decodeIfPresent(ShopLedger.self, forKey: .shop) ?? ShopLedger()
+        let savedLevel = try container.decodeIfPresent(Int.self, forKey: .levelReached) ?? 1
+        levelReached = min(max(savedLevel, 1), TownLevel.topLevel)
+        lastGiftDay = try container.decodeIfPresent(Int.self, forKey: .lastGiftDay)
         version = GameState.currentVersion
         if savedVersion < 2 {
             pendingGenerators.append(.roofing)
             landPendingGenerators()
         }
-        reachMilestones()
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -107,6 +126,8 @@ public struct GameState: Hashable, Codable, Sendable {
         try container.encode(pendingGenerators, forKey: .pendingGenerators)
         try container.encode(ownedBlueprints, forKey: .ownedBlueprints)
         try container.encode(shop, forKey: .shop)
+        try container.encode(levelReached, forKey: .levelReached)
+        try container.encodeIfPresent(lastGiftDay, forKey: .lastGiftDay)
     }
 
     /// Where the starting generators sit: the bottom row, either side of the middle.

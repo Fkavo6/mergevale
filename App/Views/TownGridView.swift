@@ -74,21 +74,23 @@ struct TownGridView: View {
         let picked = model.townMode == .building(id: b.id)
         let dragging = buildingDrag?.id == b.id
         let waiting = b.isFinished ? model.amountWaiting(in: b.id) : 0
-        let picture = ArtNames.buildingPicture(b.kind)
         let compact = b.spec.width == 1
+        let chip = buildChip(for: b)
+        let gift = b.kind == .townhall && b.isFinished && model.giftIsReady
         return ZStack(alignment: .bottom) {
-            if b.isFinished {
-                // The picture is as wide as the footprint and as tall as its own shape, so a roof rises above the
-                // footprint. Its front edge is at y `frontEdge` of `height`, so drop the picture by the rest to put
-                // that edge on the bottom of the footprint.
-                Image(decorative: ArtNames.building(b.kind))
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: w, height: w * picture.height / picture.width)
-                    .offset(y: w * (picture.height - picture.frontEdge) / picture.width)
-            } else {
+            switch b.buildState {
+            case .finished:
+                finishedPicture(b, width: w)
+            case .blueprint:
                 BlueprintView(building: b, side: side, footprintWidth: w)
                     .frame(width: w, height: h)
+            case .waitingForBuilder, .beingBuilt:
+                // What is coming, faded, inside the blueprint's dashed outline. The picture sits exactly where the finished
+                // one will.
+                BlueprintOutline()
+                    .frame(width: w, height: h)
+                finishedPicture(b, width: w)
+                    .opacity(0.5)
             }
             if picked {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -116,6 +118,19 @@ struct TownGridView: View {
                     // Only a tap in the idle mode collects; otherwise the tap goes to the tile under the bubble.
                     .allowsHitTesting(model.townMode == .idle)
             }
+            if gift {
+                giftBubble
+                    .offset(y: -side * 0.55)
+                    .onTapGesture { model.collectGift() }
+                    // Only a tap in the idle mode collects; otherwise the tap goes to the tile under the bubble.
+                    .allowsHitTesting(model.townMode == .idle)
+            }
+            if let chip {
+                // Where the bubble sits. It takes no taps, so a tap goes to the building under it.
+                chip
+                    .offset(y: -side * 0.55)
+                    .allowsHitTesting(false)
+            }
             if let flash = model.collectFlash, flash.buildingID == b.id {
                 RisingCoins(flash: flash, reduceMotion: reduceMotion)
                     .id(flash.id)
@@ -138,6 +153,28 @@ struct TownGridView: View {
                 }
         )
         .accessibilityHidden(true)
+    }
+
+    /// The finished picture of `b`, as wide as the footprint (`w`) and as tall as its own shape, so a roof rises above the
+    /// footprint. Its front edge is at y `frontEdge` of `height`, so the picture is dropped by the rest to put that edge on
+    /// the bottom of the footprint.
+    private func finishedPicture(_ b: Building, width w: CGFloat) -> some View {
+        let picture = ArtNames.buildingPicture(b.kind)
+        return Image(decorative: ArtNames.building(b.kind))
+            .resizable()
+            .scaledToFit()
+            .frame(width: w, height: w * picture.height / picture.width)
+            .offset(y: w * (picture.height - picture.frontEdge) / picture.width)
+    }
+
+    /// The chip for a building a builder is on (hammer and time left) or that waits for one (hourglass), nil for any other.
+    /// The time comes from the clock, so it follows the clock between catch-ups.
+    private func buildChip(for b: Building) -> BuildChip? {
+        switch b.buildState {
+        case .beingBuilt: BuildChip(timeLeft: model.timeLeft(on: b.id) ?? 0)
+        case .waitingForBuilder: BuildChip(timeLeft: nil)
+        case .blueprint, .finished: nil
+        }
     }
 
     /// What the bubble shows beside its number: a bread basket for an oven, a coin for anything else.
@@ -187,6 +224,27 @@ struct TownGridView: View {
         .contentShape(Rectangle())
     }
 
+    /// The gift bubble on a finished Town Hall with today's gift: a gift symbol and "Gift", in the coin bubble's style.
+    private var giftBubble: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "gift.fill")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(Palette.newGame)
+                .frame(width: 18, height: 18)
+            Text("Gift")
+                .font(Typeface.fixed(Typeface.bold, size: 14))
+                .foregroundStyle(Palette.ink)
+        }
+        .fixedSize()
+        .padding(.vertical, 3)
+        .padding(.leading, 5)
+        .padding(.trailing, 8)
+        .background(Capsule().fill(.white).shadow(color: .black.opacity(0.22), radius: 3, y: 2))
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
     // MARK: VoiceOver
 
     /// One invisible element per tile, row by row, doing what a tap does. A building speaks from its top left tile and
@@ -200,7 +258,7 @@ struct TownGridView: View {
                     .contentShape(Rectangle())
                     .allowsHitTesting(false)
                     .accessibilityElement()
-                    .accessibilityLabel(tileLabel(c, building: b))
+                    .accessibilityLabel(Self.tileLabel(c, building: b, model: model))
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { model.tapTownTile(c) }
                     .accessibilityActions {
@@ -213,22 +271,43 @@ struct TownGridView: View {
         }
     }
 
-    private func tileLabel(_ c: Coord, building b: Building?) -> String {
+    /// What VoiceOver reads for tile `c`, which building `b` (if any) covers. Static and given the model, so a test can
+    /// check that the label follows the model, such as the Town Hall's gift going once it is collected.
+    static func tileLabel(_ c: Coord, building b: Building?, model: GameModel) -> String {
         let place = "column \(c.x + 1), row \(c.y + 1)"
         guard let b else {
             return model.state.town.roads.contains(c) ? "Road, \(place)" : "Grass, \(place)"
         }
-        if !b.isFinished {
+        switch b.buildState {
+        case .blueprint:
             return "\(b.spec.name) blueprint, \(b.parts.count) of \(b.spec.partCount) parts, \(place)"
+        case .waitingForBuilder:
+            return Self.buildLabel(b, timeLeft: nil, place: place)
+        case .beingBuilt:
+            return Self.buildLabel(b, timeLeft: model.timeLeft(on: b.id) ?? 0, place: place)
+        case .finished:
+            return Self.finishedLabel(
+                b,
+                waiting: model.amountWaiting(in: b.id),
+                needsRoad: model.needsRoad(b.id),
+                place: place,
+                giftReady: b.kind == .townhall && model.giftIsReady
+            )
         }
-        return Self.finishedLabel(
-            b, waiting: model.amountWaiting(in: b.id), needsRoad: model.needsRoad(b.id), place: place
-        )
     }
 
-    /// What VoiceOver reads for a finished building: the cottage's coins, the oven's bread baskets, or the Warehouse's
-    /// storage.
-    static func finishedLabel(_ b: Building, waiting: Int, needsRoad: Bool, place: String) -> String {
+    /// What VoiceOver reads for a building with all its parts that is not finished: the time left in words while a builder
+    /// is on it, or that it waits for one (`timeLeft` nil).
+    static func buildLabel(_ b: Building, timeLeft: TimeInterval?, place: String) -> String {
+        guard let timeLeft else {
+            return "\(b.spec.name), all parts in, waiting for a builder, \(place)"
+        }
+        return "\(b.spec.name), being built, ready in \(BuildTime.spoken(timeLeft)), \(place)"
+    }
+
+    /// What VoiceOver reads for a finished building: the cottage's coins, the oven's bread baskets, the Warehouse's
+    /// storage, a Park bed's Charm, or the Town Hall's gift when one is ready (`giftReady`).
+    static func finishedLabel(_ b: Building, waiting: Int, needsRoad: Bool, place: String, giftReady: Bool = false) -> String {
         switch b.kind {
         case .cottage:
             let road = needsRoad ? ", no road, not earning" : ""
@@ -239,7 +318,56 @@ struct TownGridView: View {
             return "\(b.spec.name), \(baskets) to collect\(road), \(place)"
         case .warehouse:
             return "\(b.spec.name), storage for \(Economy.warehouseStorage) more, \(place)"
+        case .parkbed:
+            return "\(b.spec.name), \(Economy.charmPerParkBed) Charm, \(place)"
+        case .townhall:
+            return giftReady ? "\(b.spec.name), gift ready to collect, \(place)" : "\(b.spec.name), \(place)"
         }
+    }
+}
+
+/// The blueprint's dashed outline on a pale wash. A blueprint draws it around its slots; a building waiting or being built
+/// draws it around its faded picture.
+private struct BlueprintOutline: View {
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(.white.opacity(0.25))
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(.white, style: StrokeStyle(lineWidth: 2.5, dash: [7, 5]))
+        }
+    }
+}
+
+/// The chip where the coin bubble sits on a building a builder is on or that waits for one: a hammer and the time left, or
+/// an hourglass and "Waiting". It looks like the bubble (white capsule, shadow, fixed size text, an 18 point symbol, at least
+/// 44 by 44 points) but takes no taps.
+private struct BuildChip: View {
+    /// Seconds left while a builder is on it; nil while it waits for one.
+    let timeLeft: TimeInterval?
+
+    var body: some View {
+        HStack(spacing: 3) {
+            // Fitted into an 18 point square, like the coin in the bubble, so the symbol never crowds the text.
+            Image(systemName: timeLeft == nil ? "hourglass" : "hammer.fill")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(Palette.ink)
+                .frame(width: 18, height: 18)
+            Text(timeLeft.map(BuildTime.short) ?? "Waiting")
+                .font(Typeface.fixed(Typeface.bold, size: 14))
+                .foregroundStyle(Palette.ink)
+                .monospacedDigit()
+        }
+        // The chip keeps the size its text needs. "under 1 min" is wider than a 2 tile cottage; it may reach past the
+        // building's sides rather than cut the words short, and since it takes no taps that blocks nothing.
+        .fixedSize()
+        .padding(.vertical, 3)
+        .padding(.leading, 3)
+        .padding(.trailing, 8)
+        .background(Capsule().fill(.white).shadow(color: .black.opacity(0.22), radius: 3, y: 2))
+        .frame(minWidth: 44, minHeight: 44)
+        .allowsHitTesting(false)
     }
 }
 
@@ -265,10 +393,7 @@ private struct BlueprintView: View {
         // 6 points of padding on each side of the grid.
         let slotSide = min(side * 0.8, (footprintWidth - 12 - gap * CGFloat(columns - 1)) / CGFloat(columns))
         return ZStack {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.white.opacity(0.25))
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(.white, style: StrokeStyle(lineWidth: 2.5, dash: [7, 5]))
+            BlueprintOutline()
             LazyVGrid(
                 columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: columns),
                 spacing: gap

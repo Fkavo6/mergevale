@@ -22,9 +22,14 @@ public enum PlaceResult: Equatable, Sendable {
     case alreadyInTown
 }
 
-/// What putting a producer piece (the Bakery oven) on the town did (spec 2B section 4.2).
+/// What putting a piece straight onto the town did: the Bakery oven (spec 2B section 4.2) or a Park bed as decor (phase 3
+/// spec section 5.2).
 public enum PlaceProducerResult: Equatable, Sendable {
+    /// The oven is on the town.
     case placed(id: Int)
+    /// A Park bed is on the town as decor. Its Charm can reach a town level: `news` is what that handed out (empty when
+    /// it reached none).
+    case decorPlaced(id: Int, news: MilestoneNews)
     case noSuchPiece
     /// The stored piece is a building part, which goes into a blueprint instead. Nothing changed.
     case notAProducer
@@ -39,8 +44,9 @@ public enum AddPartResult: Equatable, Sendable {
     /// The blueprint already has all of these. The part stays in storage.
     case notNeeded(Item)
     case added(Item)
-    /// That part was the last one: the building is finished.
-    case finished(id: Int)
+    /// That part was the last one. `news` is what the catch-up after it found: the town's first cottage finishes at once
+    /// (its id is in `news.finished`); any other building is now being built, or waits for a builder.
+    case allPartsIn(id: Int, news: TownNews)
 }
 
 /// What moving a town building did (spec section 4.8).
@@ -93,10 +99,16 @@ extension GameState {
         return Economy.storageSize + (hasWarehouse ? Economy.warehouseStorage : 0)
     }
 
-    /// Moves the top tier item in `c` into storage and empties the cell.
+    /// Moves the top tier item in `c` into storage and empties the cell. A storage that is exactly full still takes one
+    /// piece the open blueprint needs more of than storage holds, so storage full of other parts can never strand a
+    /// blueprint that has parts in it (and so cannot be removed). Storage then holds one over its size, and takes nothing
+    /// more until a piece leaves it.
     public mutating func sendToTown(from c: Coord) -> SendResult {
         guard Board.contains(c), case .item(let item)? = board[c], item.isTopTier else { return .notTopTier }
-        guard storage.count < storageCapacity else { return .storageFull }
+        let stillWanted = (town.blueprint?.stillNeeds(item) ?? 0) > storage.filter { $0 == item }.count
+        guard storage.count < storageCapacity || (storage.count == storageCapacity && stillWanted) else {
+            return .storageFull
+        }
         board[c] = nil
         storage.append(item)
         return .sent(item)
@@ -116,9 +128,11 @@ extension GameState {
         return .placed(id: id)
     }
 
-    /// Puts the producer piece at storage `index` on the town with its top left corner on `origin`. It is finished at
-    /// once and starts making at `now`, with its starting amount already waiting.
+    /// Puts the oven or Park bed piece at storage `index` on the town with its top left corner on `origin`. It is finished
+    /// at once; the oven starts making at `now`, with its starting amount already waiting. A Park bed raises the town's
+    /// Charm, so the milestones are handed out again and come back in `.decorPlaced`.
     public mutating func placeProducer(fromStorage index: Int, at origin: Coord, now: Date) -> PlaceProducerResult {
+        catchUp(now: now)
         guard storage.indices.contains(index) else { return .noSuchPiece }
         guard let kind = Catalog.producerBuilding(for: storage[index]) else { return .notAProducer }
         guard town.fits(kind, at: origin) else { return .doesNotFit }
@@ -131,23 +145,22 @@ extension GameState {
         building.bubble = building.spec.startingAmount
         building.earningSince = now
         town.buildings.append(building)
-        return .placed(id: id)
+        guard kind == .parkbed else { return .placed(id: id) }
+        return .decorPlaced(id: id, news: reachMilestones())
     }
 
-    /// Moves the stored part at `index` into the blueprint. The last part finishes the building at `now`, with its
-    /// starting amount already in the bubble.
+    /// Moves the stored part at `index` into the blueprint. With the last part in, a free builder starts at `now` (phase 3
+    /// spec section 4.2).
     public mutating func addPart(fromStorage index: Int, now: Date) -> AddPartResult {
+        catchUp(now: now)
         guard storage.indices.contains(index) else { return .noSuchPart }
         guard let blueprint = town.blueprint, let i = town.index(of: blueprint.id) else { return .noBlueprint }
         let item = storage[index]
         guard blueprint.stillNeeds(item) > 0 else { return .notNeeded(item) }
         storage.remove(at: index)
         town.buildings[i].parts.append(item)
-        guard town.buildings[i].parts.count == blueprint.spec.partCount else { return .added(item) }
-        town.buildings[i].isFinished = true
-        town.buildings[i].bubble = blueprint.spec.startingAmount
-        town.buildings[i].earningSince = now
-        return .finished(id: blueprint.id)
+        guard town.buildings[i].hasAllParts else { return .added(item) }
+        return .allPartsIn(id: blueprint.id, news: catchUp(now: now))
     }
 
     /// The part the open blueprint needs next (spec 2B section 4.6). Nil with no blueprint. Storage is not counted.
@@ -156,7 +169,8 @@ extension GameState {
     }
 
     /// Adds what every finished building earned up to `now`, under the roads it had until now. Every action that
-    /// changes roads or buildings calls this first, so a change never pays for the time before it.
+    /// changes roads or buildings calls this first, so a change never pays for the time before it. Actions call
+    /// `catchUp(now:)` before this, so a build that ended is finished and earning first.
     public mutating func settleTown(now: Date) {
         for i in town.buildings.indices {
             let onRoad = town.touchesRoad(town.buildings[i])
@@ -172,6 +186,7 @@ extension GameState {
 
     /// Moves building `id` so its top left corner sits on `origin`. It keeps its bubble.
     public mutating func moveBuilding(_ id: Int, to origin: Coord, now: Date) -> TownMoveResult {
+        catchUp(now: now)
         guard let i = town.index(of: id) else { return .noSuchBuilding }
         guard town.fits(town.buildings[i].kind, at: origin, ignoring: id) else { return .doesNotFit }
         settleTown(now: now)
@@ -179,9 +194,9 @@ extension GameState {
         return .moved
     }
 
-    /// Removes blueprint `id` while it holds no parts.
+    /// Removes blueprint `id` while it holds no parts. A building with every part in cannot be removed.
     public mutating func removeBlueprint(_ id: Int) -> RemoveResult {
-        guard let i = town.index(of: id), !town.buildings[i].isFinished else { return .noSuchBlueprint }
+        guard let i = town.index(of: id), town.buildings[i].buildState == .blueprint else { return .noSuchBlueprint }
         guard town.buildings[i].parts.isEmpty else { return .hasParts }
         town.buildings.remove(at: i)
         return .removed
@@ -189,6 +204,7 @@ extension GameState {
 
     /// Lays one road tile from the stock on the empty tile `c`.
     public mutating func layRoad(at c: Coord, now: Date) -> RoadResult {
+        catchUp(now: now)
         guard Town.contains(c) else { return .offGrid }
         guard !town.roads.contains(c), town.building(at: c) == nil else { return .occupied }
         guard town.roadStock > 0 else { return .noStock }
@@ -200,6 +216,7 @@ extension GameState {
 
     /// Lifts the road on `c` back into the stock.
     public mutating func liftRoad(at c: Coord, now: Date) -> RoadResult {
+        catchUp(now: now)
         guard town.roads.contains(c) else { return .notARoad }
         settleTown(now: now)
         town.roads.remove(c)
@@ -218,6 +235,7 @@ extension GameState {
     /// Hands over what finished building `id` holds: coins go to the total; bread baskets go to the board, one per
     /// empty cell nearest the middle, and any that find no cell stay in the oven.
     public mutating func collect(from id: Int, now: Date) -> CollectResult {
+        catchUp(now: now)
         guard let i = town.index(of: id), town.buildings[i].isFinished else { return .noSuchBuilding }
         settleTown(now: now)
         let amount = town.buildings[i].bubble

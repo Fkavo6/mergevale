@@ -2,7 +2,7 @@ import MergevaleCore
 import XCTest
 @testable import Mergevale
 
-/// What VoiceOver reads for each finished building on the town.
+/// What VoiceOver reads for each building on the town: finished ones, and ones a builder is on or that wait for one.
 final class TownGridLabelsTests: XCTestCase {
     private let place = "column 3, row 8"
 
@@ -36,5 +36,50 @@ final class TownGridLabelsTests: XCTestCase {
 
     func testTheWarehouseReadsItsStorage() {
         XCTAssertEqual(label(.warehouse, waiting: 0), "Warehouse, storage for 10 more, column 3, row 8")
+    }
+
+    func testAParkBedReadsItsCharm() {
+        XCTAssertEqual(label(.parkbed, waiting: 0), "Park bed, 5 Charm, column 3, row 8")
+    }
+
+    func testTheTownHallReadsItsName() {
+        XCTAssertEqual(label(.townhall, waiting: 0), "Town Hall, column 3, row 8")
+    }
+
+    func testTheTownHallSaysWhenItsGiftIsReady() {
+        XCTAssertEqual(
+            TownGridView.finishedLabel(finished(.townhall), waiting: 0, needsRoad: false, place: place, giftReady: true),
+            "Town Hall, gift ready to collect, column 3, row 8"
+        )
+    }
+
+    // MARK: Buildings under way
+
+    private func underWay(_ kind: BuildingKind) -> Building {
+        var b = Building(id: 2, kind: kind, origin: Coord(1, 6))
+        b.parts = Catalog.building(kind).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+        return b
+    }
+
+    func testABuildingBeingBuiltReadsTheTimeLeftInWords() {
+        XCTAssertEqual(
+            TownGridView.buildLabel(underWay(.cottage), timeLeft: 840, place: "column 2, row 7"),
+            "Cottage, being built, ready in 14 minutes, column 2, row 7"
+        )
+        XCTAssertEqual(
+            TownGridView.buildLabel(underWay(.cottage), timeLeft: 30, place: "column 2, row 7"),
+            "Cottage, being built, ready in under 1 minute, column 2, row 7"
+        )
+        XCTAssertEqual(
+            TownGridView.buildLabel(underWay(.warehouse), timeLeft: 3900, place: "column 2, row 7"),
+            "Warehouse, being built, ready in 1 hour 5 minutes, column 2, row 7"
+        )
+    }
+
+    func testAWaitingBuildingSaysItWaitsForABuilder() {
+        XCTAssertEqual(
+            TownGridView.buildLabel(underWay(.warehouse), timeLeft: nil, place: "column 5, row 8"),
+            "Warehouse, all parts in, waiting for a builder, column 5, row 8"
+        )
     }
 }

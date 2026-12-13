@@ -19,6 +19,7 @@ extension GameState {
 
     /// Buys one `item` at today's price and puts it on the board in the empty cell nearest the middle.
     public mutating func buyPiece(_ item: Item, now: Date, calendar: Calendar) -> ShopBuyResult {
+        catchUp(now: now)
         guard let price = price(of: item, now: now, calendar: calendar) else { return .notSold }
         guard coins >= price else { return .notEnoughCoins(price: price) }
         guard let spot = board.nearestEmpty(to: Economy.boardMiddle) else { return .boardFull }

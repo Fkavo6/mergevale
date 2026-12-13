@@ -1,8 +1,13 @@
-/// A building the town can hold. Phase 2B adds the oven and the Warehouse.
+import Foundation
+
+/// A building the town can hold. Phase 2B adds the oven and the Warehouse; phase 3B the Park bed and the Town Hall.
 public enum BuildingKind: String, Codable, CaseIterable, Sendable {
     case cottage
     case oven
     case warehouse
+    /// A Park bed placed on the town as decor. It raises Town Charm (phase 3 spec section 5.1).
+    case parkbed
+    case townhall
 }
 
 /// How many of one town piece a blueprint needs.
@@ -16,15 +21,17 @@ public struct PartNeed: Hashable, Sendable {
     }
 }
 
-/// How a blueprint that is not there from the start is earned (spec 2B section 4.4): free once `cottagesNeeded`
-/// cottages are finished, or bought sooner for `price` coins.
+/// How a blueprint that is not there from the start is earned (phase 3 spec section 5.4): free once the town reaches
+/// level `levelNeeded`, or bought sooner for `price` coins from level `buyableFromLevel`.
 public struct BlueprintUnlock: Hashable, Sendable {
-    public let cottagesNeeded: Int
+    public let levelNeeded: Int
     public let price: Int
+    public let buyableFromLevel: Int
 
-    public init(cottagesNeeded: Int, price: Int) {
-        self.cottagesNeeded = cottagesNeeded
+    public init(levelNeeded: Int, price: Int, buyableFromLevel: Int) {
+        self.levelNeeded = levelNeeded
         self.price = price
+        self.buyableFromLevel = buyableFromLevel
     }
 }
 
@@ -49,6 +56,8 @@ public struct BuildingSpec: Sendable {
     /// The parts the blueprint needs, in the order they are shown.
     public let parts: [PartNeed]
     public let output: BuildingOutput
+    /// Seconds a builder takes once every part is in. 0 for the oven, which is finished the moment it is placed.
+    public let buildSeconds: TimeInterval
 
     /// Every part the blueprint takes, counted.
     public var partCount: Int { parts.reduce(0) { $0 + $1.count } }
@@ -101,7 +110,8 @@ extension Catalog {
                     PartNeed(item: Item(chain: .stone, tier: 6), count: 1),
                     PartNeed(item: Item(chain: .roofing, tier: 6), count: 1),
                 ],
-                output: .coins(perHour: 10, cap: 30, starting: 20)
+                output: .coins(perHour: 10, cap: 30, starting: 20),
+                buildSeconds: Economy.cottageBuildSeconds
             )
         case .oven:
             return BuildingSpec(
@@ -110,7 +120,8 @@ extension Catalog {
                 width: 1,
                 height: 1,
                 parts: [PartNeed(item: Item(chain: .bakery, tier: 6), count: 1)],
-                output: .breadBaskets(secondsEach: 4 * 3600, cap: 2, starting: 1)
+                output: .breadBaskets(secondsEach: 4 * 3600, cap: 2, starting: 1),
+                buildSeconds: 0
             )
         case .warehouse:
             return BuildingSpec(
@@ -123,33 +134,70 @@ extension Catalog {
                     PartNeed(item: Item(chain: .stone, tier: 6), count: 2),
                     PartNeed(item: Item(chain: .roofing, tier: 6), count: 1),
                 ],
-                output: .nothing
+                output: .nothing,
+                buildSeconds: Economy.warehouseBuildSeconds
+            )
+        case .parkbed:
+            return BuildingSpec(
+                kind: .parkbed,
+                name: "Park bed",
+                width: 1,
+                height: 1,
+                parts: [PartNeed(item: Item(chain: .garden, tier: 6), count: 1)],
+                output: .nothing,
+                buildSeconds: 0
+            )
+        case .townhall:
+            return BuildingSpec(
+                kind: .townhall,
+                name: "Town Hall",
+                width: 3,
+                height: 3,
+                parts: [
+                    PartNeed(item: Item(chain: .lumber, tier: 6), count: 4),
+                    PartNeed(item: Item(chain: .stone, tier: 6), count: 3),
+                    PartNeed(item: Item(chain: .roofing, tier: 6), count: 2),
+                    PartNeed(item: Item(chain: .garden, tier: 6), count: 1),
+                ],
+                output: .nothing,
+                buildSeconds: Economy.townHallBuildSeconds
             )
         }
     }
 
-    /// The blueprints the Build menu can offer, in menu order. The oven is never a blueprint: its piece goes straight
-    /// onto the town.
-    public static let blueprintKinds: [BuildingKind] = [.cottage, .warehouse]
+    /// The blueprints the Build menu can offer, in menu order. The oven and the Park bed are never blueprints: their
+    /// pieces go straight onto the town.
+    public static let blueprintKinds: [BuildingKind] = [.cottage, .warehouse, .townhall]
 
-    /// The goal and price of a blueprint that must be earned, nil for one there from the start (the cottage).
+    /// The level and price of a blueprint that must be earned, nil for one there from the start (the cottage) and for a
+    /// kind that is not a blueprint.
     public static func unlock(_ kind: BuildingKind) -> BlueprintUnlock? {
-        kind == .warehouse
-            ? BlueprintUnlock(cottagesNeeded: Economy.warehouseCottageGoal, price: Economy.warehouseBlueprintPrice)
-            : nil
+        switch kind {
+        case .warehouse:
+            return BlueprintUnlock(levelNeeded: Economy.warehouseLevel, price: Economy.warehouseBlueprintPrice, buyableFromLevel: 1)
+        case .townhall:
+            return BlueprintUnlock(
+                levelNeeded: Economy.townHallLevel,
+                price: Economy.townHallBlueprintPrice,
+                buyableFromLevel: Economy.townHallBuyableFromLevel
+            )
+        case .cottage, .oven, .parkbed:
+            return nil
+        }
     }
 
     /// True for a building the town may have only one of, blueprint or finished.
     public static func isOnePerTown(_ kind: BuildingKind) -> Bool {
-        kind == .warehouse
+        kind == .warehouse || kind == .townhall
     }
 
-    /// The building a producer piece becomes when it is put on the town: the top tier piece of a producer chain, by its
-    /// chain. Nil for a building part or a piece below the top tier.
+    /// The building a top tier piece becomes when it is put straight onto the town: the Bakery oven becomes the oven, a
+    /// Park bed becomes a Park bed (decor). Nil for a building part or a piece below the top tier.
     public static func producerBuilding(for item: Item) -> BuildingKind? {
-        guard item.isTopTier, chain(item.chain).townPieceKind == .producer else { return nil }
+        guard item.isTopTier, chain(item.chain).townPieceKind != .buildingPart else { return nil }
         switch item.chain {
         case .bakery: return .oven
+        case .garden: return .parkbed
         case .lumber, .stone, .roofing: return nil
         }
     }

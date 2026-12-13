@@ -3,7 +3,7 @@ import MergevaleCore
 
 /// The names of the pictures in the asset catalog (`App/Resources/Assets.xcassets/Art`).
 /// A piece is `piece-<chain>-<tier>`, a generator is `generator-<chain>`, a building is `building-<kind>`, there is one
-/// `coin` and one bread basket, and the board and the town share one scene, the lumberyard or the quarry.
+/// `coin` and one bread basket, and the board and the town share one scene, the lumberyard, the quarry or the meadow.
 enum ArtNames {
     static func item(_ item: Item) -> String {
         "piece-\(item.chain.rawValue)-\(item.tier)"
@@ -13,11 +13,12 @@ enum ArtNames {
         "generator-\(generator.chain.rawValue)"
     }
 
-    /// A building's picture. The oven on the town is the same drawing as the Bakery oven piece.
+    /// A building's picture. The oven and the Park bed on the town are the same drawings as their top tier pieces.
     static func building(_ kind: BuildingKind) -> String {
         switch kind {
         case .oven: return item(Item(chain: .bakery, tier: 6))
-        default: return "building-\(kind.rawValue)"
+        case .parkbed: return item(Item(chain: .garden, tier: 6))
+        case .cottage, .warehouse, .townhall: return "building-\(kind.rawValue)"
         }
     }
 
@@ -34,7 +35,8 @@ enum ArtNames {
         switch kind {
         case .cottage: return BuildingPicture(width: 128, height: 144, frontEdge: 134)
         case .warehouse: return BuildingPicture(width: 192, height: 144, frontEdge: 134)
-        case .oven: return BuildingPicture(width: 64, height: 64, frontEdge: 57)
+        case .oven, .parkbed: return BuildingPicture(width: 64, height: 64, frontEdge: 57)
+        case .townhall: return BuildingPicture(width: 192, height: 208, frontEdge: 198)
         }
     }
 
@@ -47,6 +49,7 @@ enum ArtNames {
         switch kind {
         case .lumberyard: return "scene-lumberyard"
         case .quarry: return "scene-quarry"
+        case .meadow: return "scene-meadow"
         }
     }
 }

@@ -286,6 +286,7 @@ final class GameModelBakeryTests: XCTestCase {
 
     private func finished(_ kind: BuildingKind, id: Int, at origin: Coord) -> Building {
         var b = Building(id: id, kind: kind, origin: origin)
+        b.parts = Catalog.building(kind).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
         b.isFinished = true
         b.earningSince = clock.now
         return b
@@ -323,12 +324,16 @@ final class GameModelBakeryTests: XCTestCase {
 
     func testTheLockedBlueprintLineSaysTheGoalAndThePrice() {
         XCTAssertEqual(
-            Catalog.building(.warehouse).unlockText(price: 120, cottagesNeeded: 3, cottagesFinished: 1),
-            "Warehouse: free once 3 cottages are finished (1 of 3 so far), or buy it now for 120 coins."
+            Catalog.building(.warehouse).unlockText(price: 120, levelNeeded: 2, buyableFromLevel: 1, level: 1),
+            "Warehouse: free at town level 2 (you are level 1), or buy it now for 120 coins."
         )
         XCTAssertEqual(
-            Catalog.building(.warehouse).unlockText(price: 120, cottagesNeeded: 1, cottagesFinished: 0),
-            "Warehouse: free once 1 cottage is finished (0 of 1 so far), or buy it now for 120 coins."
+            Catalog.building(.townhall).unlockText(price: 300, levelNeeded: 3, buyableFromLevel: 2, level: 1),
+            "Town Hall: free at town level 3 (you are level 1). It can be bought from level 2."
+        )
+        XCTAssertEqual(
+            Catalog.building(.townhall).unlockText(price: 300, levelNeeded: 3, buyableFromLevel: 2, level: 2),
+            "Town Hall: free at town level 3 (you are level 2), or buy it now for 300 coins."
         )
     }
 
@@ -414,8 +419,13 @@ final class GameModelBakeryTests: XCTestCase {
         XCTAssertFalse(model.state.ownedBlueprints.contains(.warehouse))
         model.tapStorage(0)
         model.tapTownTile(Coord(0, 2))
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.catchUp()
         XCTAssertEqual(model.notice?.kind, .townNews)
-        XCTAssertEqual(model.notice?.text, "Cottage finished! The Warehouse blueprint is free to build.")
+        XCTAssertEqual(
+            model.notice?.text,
+            "Cottage finished! Town level 2! The Warehouse blueprint is free to build. The Flower basket has arrived."
+        )
         XCTAssertTrue(model.state.ownedBlueprints.contains(.warehouse))
         XCTAssertTrue(try saved().ownedBlueprints.contains(.warehouse))
     }
@@ -424,6 +434,8 @@ final class GameModelBakeryTests: XCTestCase {
         let model = try makeModel(gameWithLastCottagePartInStorage(finishedBefore: 1))
         model.tapStorage(0)
         model.tapTownTile(Coord(0, 2))
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.catchUp()
         XCTAssertEqual(model.notice?.text, "Cottage finished!")
     }
 
@@ -439,6 +451,8 @@ final class GameModelBakeryTests: XCTestCase {
         let model = try makeModel(g)
         model.tapStorage(0)
         model.tapTownTile(Coord(0, 2))
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.catchUp()
         XCTAssertEqual(model.notice?.kind, .townNews)
         XCTAssertEqual(model.notice?.text, "Warehouse finished! Storage holds 16.")
         XCTAssertEqual(model.state.storageCapacity, 16)

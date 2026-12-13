@@ -68,7 +68,7 @@ final class GameStateTownTests: XCTestCase {
         XCTAssertEqual(game.coins, 0)
         XCTAssertTrue(game.pendingGenerators.isEmpty)
         XCTAssertEqual(game.version, GameState.currentVersion)
-        XCTAssertEqual(GameState.currentVersion, 3)
+        XCTAssertEqual(GameState.currentVersion, 5)
     }
 
     // MARK: Helpers for the town
@@ -124,7 +124,11 @@ final class GameStateTownTests: XCTestCase {
         XCTAssertEqual(g.addPart(fromStorage: 0, now: start), .added(wall))
         XCTAssertEqual(g.addPart(fromStorage: 0, now: start), .added(foundation))
         XCTAssertEqual(g.storage, [wall])
-        XCTAssertEqual(g.addPart(fromStorage: 0, now: at(60)), .finished(id: 1))
+        guard case .allPartsIn(let doneID, let news) = g.addPart(fromStorage: 0, now: at(60)) else {
+            return XCTFail("the fourth part fills the blueprint")
+        }
+        XCTAssertEqual(doneID, 1)
+        XCTAssertEqual(news.finished, [1], "the town's first cottage finishes at once")
         let cottage = g.town.building(id: 1)
         XCTAssertEqual(cottage?.isFinished, true)
         XCTAssertEqual(cottage?.bubble, 20)

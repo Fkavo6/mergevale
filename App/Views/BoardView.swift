@@ -31,6 +31,9 @@ struct BoardView: View {
                     model.dismissNotice(id: id)
                 }
                 .frame(height: NoticeBanner.height)
+                // Drawn over the grid, so a banner taller than its room (centered on it) shows over the top row instead of
+                // under it. One and two line banners sit as before.
+                .zIndex(1)
                 grid(side: side)
                     .padding(trayPadding)
                     .background { FrostedPanel(cornerRadius: 22) }

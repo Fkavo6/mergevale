@@ -182,4 +182,19 @@ final class GameModelNoticeTests: XCTestCase {
         model.newGame()
         XCTAssertNil(model.notice)
     }
+
+    // MARK: How long a notice stays
+
+    func testALongNoticeStaysLonger() {
+        func text(_ count: Int) -> String { String(repeating: "a", count: count) }
+        XCTAssertEqual(GameModel.noticeSeconds(for: ""), 3)
+        XCTAssertEqual(GameModel.noticeSeconds(for: text(40)), 3)
+        XCTAssertEqual(GameModel.noticeSeconds(for: text(79)), 3, "a second for each full 40 past the first 40")
+        XCTAssertEqual(GameModel.noticeSeconds(for: text(80)), 4)
+        XCTAssertEqual(GameModel.noticeSeconds(for: text(104)), 4)
+        XCTAssertEqual(GameModel.noticeSeconds(for: text(120)), 5)
+        XCTAssertEqual(GameModel.noticeSeconds(for: text(239)), 7)
+        XCTAssertEqual(GameModel.noticeSeconds(for: text(240)), 8)
+        XCTAssertEqual(GameModel.noticeSeconds(for: text(1_000)), 8, "at most 8 seconds")
+    }
 }

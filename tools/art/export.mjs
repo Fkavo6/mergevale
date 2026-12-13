@@ -2,10 +2,10 @@
 //
 //   node tools/art/export.mjs [--style soft|ink] [--partial] [--icon vale|coins|tile] [--icon-only]
 //
-// Pieces, generators and the coin are drawn in a 64 by 64 point box; the cottage in 128 by 144 and the Warehouse in
-// 192 by 144 (each picture's size is set in the ART list below). All have a transparent background and are exported
-// at 2x and 3x.
-// The scenes (lumberyard and quarry) are one iPhone screen each (393 by 852 points), opaque, at 2x and 3x.
+// Pieces, generators and the coin are drawn in a 64 by 64 point box; the cottage in 128 by 144, the Warehouse in
+// 192 by 144 and the Town Hall in 192 by 208 (each picture's size is set in the ART list below). All have a transparent
+// background and are exported at 2x and 3x.
+// The scenes (lumberyard, quarry and meadow) are one iPhone screen each (393 by 852 points), opaque, at 2x and 3x.
 // --style picks how the drawings render: soft (no outlines, shaded, the current pick) or ink (outlines).
 // --partial exports what exists and skips drawings that are not drawn yet; without it a missing drawing is an error.
 // The app icon (tools/art/icon.mjs) is one opaque 1024 by 1024 PNG. --icon picks the variant (vale when left out);
@@ -18,7 +18,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ICON_VARIANTS, iconSVG } from "./icon.mjs";
-import { quarrySceneSVG, sceneSVG } from "./scene.mjs";
+import { meadowSceneSVG, quarrySceneSVG, sceneSVG } from "./scene.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "App/Resources/Assets.xcassets/Art");
@@ -36,10 +36,13 @@ const ART = [
   ["gutter", "piece-roofing-4"], ["roofframe", "piece-roofing-5"], ["roof", "piece-roofing-6"],
   ["wheat", "piece-bakery-1"], ["flour", "piece-bakery-2"], ["dough", "piece-bakery-3"],
   ["loaf", "piece-bakery-4"], ["pastrytray", "piece-bakery-5"], ["oven", "piece-bakery-6"],
+  ["bud", "piece-garden-1"], ["flower", "piece-garden-2"], ["bouquet", "piece-garden-3"],
+  ["planter", "piece-garden-4"], ["flowerbed", "piece-garden-5"], ["parkbed", "piece-garden-6"],
   ["toolshed", "generator-lumber"], ["quarrycart", "generator-stone"], ["claypit", "generator-roofing"],
-  ["floursack", "generator-bakery"], ["breadbasket", "basket-bread"],
+  ["floursack", "generator-bakery"], ["flowerbasket", "generator-garden"], ["breadbasket", "basket-bread"],
   ["cottage", "building-cottage", 128, 144],
   ["warehouse", "building-warehouse", 192, 144],
+  ["townhall", "building-townhall", 192, 208],
   ["coin", "coin"],
 ];
 
@@ -156,6 +159,14 @@ for (const s of SCALES) {
 }
 writeImageSet("scene-quarry");
 console.log("scene-quarry");
+
+const meadowDir = path.join(OUT, "scene-meadow.imageset");
+fs.mkdirSync(meadowDir, { recursive: true });
+for (const s of SCALES) {
+  render(page(meadowSceneSVG(style), "#F4EED8"), 393, 852, s, path.join(meadowDir, `scene-meadow@${s}x.png`), false);
+}
+writeImageSet("scene-meadow");
+console.log("scene-meadow");
 
 fs.rmSync(work, { recursive: true, force: true });
 if (missing.length) {

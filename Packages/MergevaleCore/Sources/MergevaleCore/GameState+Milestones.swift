@@ -1,5 +1,7 @@
-/// What reaching a milestone just did (spec 2B sections 4.1 and 4.4), for the banner.
+/// What reaching a milestone just did (spec 2B sections 4.1 and 4.4, phase 3 spec section 5.3), for the banner.
 public struct MilestoneNews: Equatable, Sendable {
+    /// Town levels just reached, lowest first. Two when one catch-up crosses both.
+    public var levels: [Int] = []
     /// Generators that arrived and found a cell, in landing order.
     public var landed: [GeneratorLanding] = []
     /// Generators that arrived but wait for a free cell.
@@ -9,7 +11,7 @@ public struct MilestoneNews: Equatable, Sendable {
 
     public init() {}
 
-    public var isEmpty: Bool { landed.isEmpty && waiting.isEmpty && unlocked.isEmpty }
+    public var isEmpty: Bool { levels.isEmpty && landed.isEmpty && waiting.isEmpty && unlocked.isEmpty }
 }
 
 extension GameState {
@@ -23,25 +25,42 @@ extension GameState {
         pendingGenerators.contains(chain) || board.cells.contains(.generator(Generator(chain: chain)))
     }
 
-    /// Hands out what the town has earned so far: the Flour sack once a cottage is finished, and each blueprint whose
-    /// cottage goal is reached. Safe to call any time; a milestone already reached does nothing. Called after a building
-    /// is finished and after a save is read.
+    /// Hands out what the town has earned so far: each town level reached since the last call (phase 3 spec section 5.3),
+    /// the Flour sack once a cottage is finished, the Flower basket at level 2, and each blueprint whose level is reached
+    /// (the Warehouse at 2, the Town Hall at 3). Safe to call any time; a milestone already reached does nothing. Called at
+    /// the end of every `catchUp(now:)`.
     @discardableResult
     public mutating func reachMilestones() -> MilestoneNews {
         var news = MilestoneNews()
-        if finishedCottages >= 1, !hasGenerator(.bakery) {
-            pendingGenerators.append(.bakery)
-            news.landed = landPendingGenerators()
-            if !news.landed.contains(where: { $0.chain == .bakery }) {
-                news.waiting.append(.bakery)
-            }
+        let level = townLevel.level
+        if level > levelReached {
+            news.levels = Array((levelReached + 1)...level)
+            levelReached = level
+        }
+        if finishedCottages >= 1 {
+            arrive(.bakery, news: &news)
+        }
+        if level >= Economy.flowerBasketLevel {
+            arrive(.garden, news: &news)
         }
         for kind in Catalog.blueprintKinds {
-            guard let unlock = Catalog.unlock(kind), !ownedBlueprints.contains(kind),
-                  finishedCottages >= unlock.cottagesNeeded else { continue }
+            guard let unlock = Catalog.unlock(kind), !ownedBlueprints.contains(kind), level >= unlock.levelNeeded else {
+                continue
+            }
             ownedBlueprints.insert(kind)
             news.unlocked.append(kind)
         }
         return news
+    }
+
+    /// Sends the generator of `chain` to the board the first time: it lands in the empty cell nearest the Clay pit's start,
+    /// or waits for a free cell, as the Flour sack always has.
+    private mutating func arrive(_ chain: ChainID, news: inout MilestoneNews) {
+        guard !hasGenerator(chain) else { return }
+        pendingGenerators.append(chain)
+        news.landed += landPendingGenerators()
+        if !news.landed.contains(where: { $0.chain == chain }) {
+            news.waiting.append(chain)
+        }
     }
 }

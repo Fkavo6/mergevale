@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The scene picture behind a whole screen, the lumberyard or the quarry. It sits in the background, so its size never
-/// changes the layout, and the paper color shows if the picture is missing. The lumberyard always stays underneath at
-/// full opacity and only the quarry fades in over it, so the screen never dips halfway through the change. Under Reduce
-/// Motion the quarry comes and goes at once.
+/// The scene picture behind a whole screen, the lumberyard, the quarry or the meadow. It sits in the background, so its
+/// size never changes the layout, and the paper color shows if the picture is missing. The lumberyard always stays
+/// underneath at full opacity and only the quarry or the meadow fades in over it, so the screen never dips halfway through
+/// the change. Under Reduce Motion they come and go at once.
 struct SceneBackground: View {
     let scene: SceneKind
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -15,6 +15,8 @@ struct SceneBackground: View {
                     picture(.lumberyard)
                     picture(.quarry)
                         .opacity(scene == .quarry ? 1 : 0)
+                    picture(.meadow)
+                        .opacity(scene == .meadow ? 1 : 0)
                 }
             }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: scene)

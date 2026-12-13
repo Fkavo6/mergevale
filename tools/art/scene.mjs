@@ -1,6 +1,8 @@
 // The scenes behind the board, as SVG strings. sceneSVG is the lumberyard and forest, the same drawing as round 1 of
 // docs/design/art-preview.html; the "ink" style outlines the near shapes, "soft" keeps every edge soft.
 // quarrySceneSVG is the grey stone quarry, look A of docs/design/quarry-preview.html.
+// meadowSceneSVG is the flower meadow with a trimmed hedge and a few round trees, shown while the Town Hall waits for
+// its Park bed.
 // The view box is one iPhone screen in points (393 by 852); the app fills the screen with it.
 
 function pine(x, base, h, w, fill, dark, outline) {
@@ -119,5 +121,114 @@ export function quarrySceneSVG(style) {
     `<path d="M342 758 L320 806" stroke="#B97A3E" stroke-width="5" stroke-linecap="round"/><path d="M310 800 L327 808 L322 823 L305 816 Z" fill="#A3AEBA"/>` +
     `<path d="M156 848 Q158 824 182 822 Q204 818 212 834 Q216 848 212 848 Z" fill="${rock}"/>` +
     `<path d="M178 842 L206 792" stroke="#B97A3E" stroke-width="4" stroke-linecap="round"/><path d="M190 790 Q205 779 224 786 L222 791 Q207 786 195 797 Z" fill="#8A939E"/>` +
+    `</svg>`;
+}
+
+// A small five petal flower for the meadow: five round petals and a centre.
+function bloom(cx, cy, r, petal, centre = "#F6D04D") {
+  let s = "";
+  for (let i = 0; i < 5; i++) {
+    const a = ((-90 + i * 72) * Math.PI) / 180;
+    s += `<circle cx="${(cx + Math.cos(a) * r * 0.62).toFixed(1)}" cy="${(cy + Math.sin(a) * r * 0.62).toFixed(1)}" r="${(r * 0.5).toFixed(1)}" fill="${petal}"/>`;
+  }
+  return s + `<circle cx="${cx}" cy="${cy}" r="${(r * 0.36).toFixed(1)}" fill="${centre}"/>`;
+}
+
+// A round leafy tree: a trunk and a crown of three overlapping circles, shaded at the lower right. Blossom dots are
+// optional.
+function roundTree(x, base, r, light, mid, dark, blossoms = []) {
+  const cy = base - r * 1.9;
+  return `<path d="M${x - r * 0.12} ${base} L${x - r * 0.08} ${cy + r * 0.4} H${x + r * 0.08} L${x + r * 0.12} ${base} Z" fill="#8A5A30"/>` +
+    `<circle cx="${x - r * 0.5}" cy="${cy + r * 0.25}" r="${r * 0.72}" fill="${mid}"/>` +
+    `<circle cx="${x + r * 0.5}" cy="${cy + r * 0.3}" r="${r * 0.72}" fill="${dark}"/>` +
+    `<circle cx="${x}" cy="${cy - r * 0.2}" r="${r * 0.8}" fill="${mid}"/>` +
+    `<path d="M${x + r * 0.15} ${cy - r * 0.98} A${r * 0.8} ${r * 0.8} 0 0 1 ${x + r * 0.78} ${cy + r * 0.05} A${r * 0.72} ${r * 0.72} 0 0 1 ${x + r * 0.5} ${cy + r * 1.02} A${r * 0.9} ${r * 0.9} 0 0 0 ${x + r * 0.15} ${cy - r * 0.98} Z" fill="${dark}"/>` +
+    `<circle cx="${x - r * 0.32}" cy="${cy - r * 0.42}" r="${r * 0.3}" fill="${light}"/>` +
+    blossoms.map(([dx, dy, c]) => `<circle cx="${x + dx * r}" cy="${cy + dy * r}" r="${(r * 0.085).toFixed(1)}" fill="${c}"/>`).join("");
+}
+
+// The meadow: soft far hills with a row of round trees, a long trimmed hedge dotted with roses, the same green meadow
+// floor as the lumberyard (so the frosted board looks the same on every scene), a round tree at each side (the right
+// one in blossom), flower clumps along the hedge, and a gravel strip with a flower barrow, a watering can and potted
+// tulips. It draws nothing style dependent, so style is accepted only to match sceneSVG.
+export function meadowSceneSVG(style) {
+  let farTrees = "";
+  for (let i = 0; i < 15; i++) {
+    const x = 6 + i * 27 + ((i * 11) % 9), r = 9 + ((i * 7) % 5);
+    const y = 236 - Math.sin(i * 0.7) * 6 + ((i * 5) % 4);
+    farTrees += `<rect x="${x - 1.5}" y="${y}" width="3" height="${r * 0.9}" fill="#9A8A64"/>` +
+      `<circle cx="${x}" cy="${y - r * 0.2}" r="${r}" fill="${i % 2 ? "#A3CE90" : "#98C686"}"/>`;
+  }
+  // the hedge: a flat trimmed top with soft bumps, three round topiaries rising from it
+  const hedgeTop = "M0 256 C14 250 28 250 42 254 C60 250 78 250 96 253 C116 249 136 249 156 252 C178 248 200 248 222 252 C244 249 266 249 288 253 C308 249 328 250 348 254 C364 250 380 250 393 254";
+  let roses = "";
+  const roseSpots = [[18, 268, "#F28AA0"], [52, 274, "#FFF1C4"], [84, 266, "#F28AA0"], [118, 276, "#F6D04D"], [150, 267, "#FFF1C4"],
+    [186, 273, "#F28AA0"], [214, 265, "#FFF1C4"], [246, 275, "#F28AA0"], [276, 266, "#F6D04D"], [306, 274, "#FFF1C4"], [338, 268, "#F28AA0"], [372, 273, "#FFF1C4"]];
+  for (const [x, y, c] of roseSpots) roses += `<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`;
+  const topiary = (x, r) => `<circle cx="${x}" cy="${252 - r * 0.7}" r="${r}" fill="#5C9A5C"/>` +
+    `<path d="M${x + r * 0.2} ${252 - r * 1.68} A${r} ${r} 0 0 1 ${x + r * 0.7} ${252 + r * 0.02} A${r * 1.1} ${r * 1.1} 0 0 0 ${x + r * 0.2} ${252 - r * 1.68} Z" fill="#4F8C52"/>` +
+    `<circle cx="${x - r * 0.38}" cy="${252 - r * 1.1}" r="${r * 0.28}" fill="#7DB86A"/>`;
+  // flower clumps along the foot of the hedge, kept above the board
+  const clump = (x, y, a, b) => `<ellipse cx="${x}" cy="${y + 4}" rx="17" ry="6" fill="#7DB65A"/>` +
+    bloom(x - 9, y, 5, a) + bloom(x + 1, y - 3, 5.4, b) + bloom(x + 10, y + 1, 4.6, a);
+  const clumps = clump(110, 302, "#F28AA0", "#FFF1C4") + clump(196, 298, "#A985DB", "#F6D04D") + clump(282, 304, "#FFF1C4", "#EE6E56");
+  const blossom = [[-0.55, -0.1, "#F7B6C4"], [-0.2, -0.65, "#FBD3DC"], [0.3, -0.45, "#F7B6C4"], [0.6, 0.1, "#F28AA0"], [-0.1, 0.1, "#FBD3DC"],
+    [0.15, 0.55, "#F7B6C4"], [-0.6, 0.5, "#F28AA0"], [0.5, -0.9, "#FBD3DC"], [-0.4, -0.95, "#F28AA0"], [0.85, 0.6, "#FBD3DC"]];
+  const near =
+    roundTree(28, 332, 44, "#8CC57E", "#6FAE5F", "#5C9A5C") + roundTree(84, 314, 24, "#9ACF86", "#7DB86A", "#6AA55A") +
+    roundTree(362, 336, 46, "#A6D392", "#86C27A", "#72AE66", blossom) + roundTree(306, 312, 22, "#9ACF86", "#7DB86A", "#6AA55A");
+  const props =
+    // a wooden barrow full of flowers, bottom left
+    `<path d="M20 790 H122 L110 826 H34 Z" fill="#C98A45"/>` +
+    `<path d="M24 800 H118 M28 812 H114" stroke="#A86B33" stroke-width="2"/>` +
+    `<path d="M96 790 H122 L110 826 H92 Z" fill="#A86B33" fill-opacity="0.45"/>` +
+    `<path d="M118 800 L156 838" stroke="#9A5B2A" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M40 826 L36 848 M100 826 L104 846" stroke="#7A4A26" stroke-width="5" stroke-linecap="round"/>` +
+    `<circle cx="72" cy="836" r="14" fill="#5A4636"/><circle cx="72" cy="836" r="5" fill="#D8C7A8"/>` +
+    `<path d="M18 792 C20 772 40 764 54 770 C64 758 88 760 96 770 C110 764 126 776 124 792 Z" fill="#5E9E3A"/>` +
+    bloom(34, 778, 9, "#F28AA0") + bloom(56, 770, 10, "#F6C83E", "#C9772C") + bloom(80, 774, 9, "#A985DB") +
+    bloom(104, 780, 9, "#EE6E56") + bloom(66, 786, 7, "#FFF1C4") + bloom(44, 790, 6, "#79A9E3", "#F6E7A8") +
+    // a watering can in the middle
+    `<path d="M200 820 L228 790 L234 794 L210 826 Z" fill="#5582C0"/>` +
+    `<path d="M224 786 L236 780 L240 790 L230 796 Z" fill="#79A9E3"/>` +
+    `<path d="M176 808 C176 790 214 790 214 812" fill="none" stroke="#5582C0" stroke-width="5" stroke-linecap="round"/>` +
+    `<rect x="160" y="808" width="48" height="36" rx="6" fill="#79A9E3"/>` +
+    `<rect x="190" y="808" width="18" height="36" rx="5" fill="#5582C0"/>` +
+    `<rect x="156" y="804" width="56" height="8" rx="3" fill="#9CC2EC"/>` +
+    // potted tulips, bottom right
+    `<path d="M262 812 H306 L300 848 H268 Z" fill="#D2693C"/><path d="M290 812 H306 L300 848 H286 Z" fill="#B5512B"/><rect x="258" y="806" width="52" height="10" rx="3" fill="#E07A4A"/>` +
+    `<path d="M326 822 H362 L357 850 H331 Z" fill="#D2693C"/><path d="M349 822 H362 L357 850 H346 Z" fill="#B5512B"/><rect x="322" y="817" width="44" height="9" rx="3" fill="#E07A4A"/>` +
+    `<path d="M274 806 C272 788 276 778 278 770 M284 806 C286 790 290 782 294 776 M296 806 C298 794 300 788 304 784 M336 817 C334 802 338 794 340 790 M350 817 C352 804 356 798 358 794" fill="none" stroke="#5FA53A" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="M268 802 C264 790 270 784 276 790 Z M300 804 C306 794 312 794 310 802 Z M330 814 C326 804 332 798 338 804 Z" fill="#79BD4B"/>` +
+    [[278, 764, "#EE6E56"], [294, 770, "#F6C83E"], [304, 778, "#F28AA0"], [340, 784, "#A985DB"], [358, 788, "#EE6E56"]]
+      .map(([x, y, c]) => `<path d="M${x - 7} ${y - 6} L${x - 3.5} ${y - 2} L${x} ${y - 8} L${x + 3.5} ${y - 2} L${x + 7} ${y - 6} C${x + 7} ${y + 4} ${x + 4} ${y + 8} ${x} ${y + 8} C${x - 4} ${y + 8} ${x - 7} ${y + 4} ${x - 7} ${y - 6} Z" fill="${c}"/>`).join("") +
+    // a few pebbles in the gravel
+    `<g fill="#C4B08A"><ellipse cx="146" cy="778" rx="5" ry="3"/><ellipse cx="236" cy="836" rx="6" ry="3.5"/><ellipse cx="380" cy="770" rx="5" ry="3"/><ellipse cx="248" cy="768" rx="3.5" ry="2.2"/></g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852">` +
+    `<defs>` +
+    `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD8EC"/><stop offset="0.25" stop-color="#CBEBF0"/><stop offset="0.34" stop-color="#F4EED8"/></linearGradient>` +
+    `<linearGradient id="meadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9D47E"/><stop offset="1" stop-color="#86B95A"/></linearGradient>` +
+    `</defs>` +
+    `<rect width="393" height="852" fill="url(#sky)"/>` +
+    `<circle cx="384" cy="10" r="74" fill="#FFF3C4" fill-opacity="0.55"/><circle cx="384" cy="10" r="46" fill="#FFE38A"/>` +
+    // far hills with a row of round trees, then a nearer hill
+    `<path d="M0 240 C50 216 110 226 160 214 C220 200 290 226 393 206 V300 H0 Z" fill="#C9E3B5"/>` +
+    farTrees +
+    `<path d="M0 258 C70 244 140 256 210 246 C280 236 340 252 393 242 V300 H0 Z" fill="#B5D89D"/>` +
+    // the trimmed hedge
+    `<path d="${hedgeTop} V300 H0 Z" fill="#5C9A5C"/>` +
+    `<path d="${hedgeTop} V264 C300 259 100 259 0 264 Z" fill="#6FAE5F"/>` +
+    `<path d="M0 284 C100 280 300 280 393 284 V300 H0 Z" fill="#4F8C52"/>` +
+    topiary(128, 12) + topiary(196, 15) + topiary(264, 12) +
+    `<path d="M24 274 q4 -4 8 0 M70 270 q4 -4 8 0 M120 276 q4 -4 8 0 M166 270 q4 -4 8 0 M230 276 q4 -4 8 0 M262 270 q4 -4 8 0 M318 275 q4 -4 8 0 M356 270 q4 -4 8 0" fill="none" stroke="#4F8C52" stroke-width="2" stroke-linecap="round"/>` +
+    roses +
+    // the meadow in front of the hedge
+    `<path d="M0 292 C90 280 170 298 260 286 C320 278 360 288 393 284 V852 H0 Z" fill="url(#meadow)"/>` +
+    `<path d="M150 300 q4 -10 8 0 q4 -12 8 0 M236 296 q4 -9 8 0 q3 -10 7 0" fill="#8DBF62"/>` +
+    clumps +
+    near +
+    // gravel strip with props
+    `<path d="M0 742 C120 730 260 748 393 736 V852 H0 Z" fill="#D8C59C"/>` +
+    props +
     `</svg>`;
 }

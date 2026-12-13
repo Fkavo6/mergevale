@@ -44,8 +44,9 @@ public struct ShopLedger: Hashable, Codable, Sendable {
         buys = [:]
     }
 
-    /// The calendar date of `date` as read in `calendar`'s time zone, always on the Gregorian calendar.
-    private static func dayNumber(of date: Date, calendar: Calendar) -> Int {
+    /// The calendar date of `date` as read in `calendar`'s time zone, always on the Gregorian calendar. The Town Hall's
+    /// daily gift uses the same date key.
+    static func dayNumber(of date: Date, calendar: Calendar) -> Int {
         var gregorian = Calendar(identifier: .gregorian)
         gregorian.timeZone = calendar.timeZone
         let parts = gregorian.dateComponents([.year, .month, .day], from: date)

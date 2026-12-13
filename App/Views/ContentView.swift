@@ -44,5 +44,7 @@ struct ContentView: View {
         } message: {
             Text("This clears the board, the town, storage and coins.")
         }
+        // Catch-up news that comes while the question is open waits for it to close.
+        .onChange(of: confirmingNewGame) { _, open in model.setCovered(open) }
     }
 }
