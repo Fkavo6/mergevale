@@ -11,11 +11,12 @@ final class GameModelClockTests: XCTestCase {
 
     private final class Boot: BootClock {
         var up: TimeInterval = 1_000
+        var id: String? = "boot-1"
         func uptime() -> TimeInterval { up }
-        func restartID() -> String? { "boot-1" }
+        func restartID() -> String? { id }
     }
 
-    private final class Web: WebTimeReader {
+    private final class Web: WebTimeReader, @unchecked Sendable {
         var date: Date?
         func readTime(from url: URL) async -> Date? { date }
     }
@@ -87,5 +88,31 @@ final class GameModelClockTests: XCTestCase {
         model.catchUp()
         XCTAssertEqual(model.state.town.building(id: 2)?.isFinished, true)
         XCTAssertEqual(model.notice?.text, "Cottage finished!")
+    }
+
+    func testAfterARestartTheCatchUpWhenTheAppOpensWaitsForTheWebCheck() async throws {
+        try writeTownWithACottageBeingBuilt()
+        let store = MemoryStore()
+        let boot = Boot()
+        let web = Web()
+        let phone = Phone()
+        // The app last ran at `real`.
+        _ = GameClock(boot: boot, web: web, store: store, phoneClock: { phone.now }).now()
+        // The phone restarts with its clock two hours ahead, a minute of real time passes, and the app opens online, in the
+        // app's own order: the model (and its catch-up) first, then the web check.
+        boot.id = "boot-2"
+        boot.up = 30
+        phone.now = real.addingTimeInterval(7_200)
+        web.date = real.addingTimeInterval(60)
+        let gameClock = GameClock(boot: boot, web: web, store: store, phoneClock: { phone.now })
+        let model = GameModel(saveURL: saveURL, clock: { gameClock.now() })
+        XCTAssertEqual(model.state.town.building(id: 2)?.isFinished, false)
+        XCTAssertNil(model.notice)
+        if await gameClock.checkWebTime() {
+            model.catchUp()
+        }
+        XCTAssertEqual(model.state.town.building(id: 2)?.isFinished, false)
+        XCTAssertEqual(model.secondsToNextBuildEnd, 840)
+        XCTAssertNil(model.notice)
     }
 }

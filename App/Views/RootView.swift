@@ -50,11 +50,11 @@ struct RootView: View {
             await readWebTime()
         }
         // Wakes at the next build end, counted in game time. A new end restarts the task. The loop covers a wake before the
-        // end (game time stood still): it waits again. The wait is capped at an hour, so a bad saved end cannot overflow
-        // the sleep.
+        // end (game time stood still): it waits again. The wait is capped at a minute, because a web reading can move game
+        // time forward without changing the end, and the build should not finish late on screen.
         .task(id: model.nextBuildEnd) {
             while let left = model.secondsToNextBuildEnd, !Task.isCancelled {
-                let wait = min(max(0, left), 3600) + 0.5
+                let wait = min(max(0, left), 60) + 0.5
                 try? await Task.sleep(for: .seconds(wait))
                 guard !Task.isCancelled else { return }
                 model.catchUp()

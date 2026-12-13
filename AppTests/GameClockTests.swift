@@ -12,13 +12,16 @@ final class GameClockTests: XCTestCase {
         func restartID() -> String? { id }
     }
 
-    private final class Web: WebTimeReader {
+    private final class Web: WebTimeReader, @unchecked Sendable {
         var date: Date?
         var calls = 0
         var lastURL: URL?
+        /// Runs while the answer is awaited, for a wait that takes time.
+        var onRead: (() -> Void)?
         func readTime(from url: URL) async -> Date? {
             calls += 1
             lastURL = url
+            onRead?()
             return date
         }
     }
@@ -70,27 +73,53 @@ final class GameClockTests: XCTestCase {
         XCTAssertEqual(makeClock().now(), at(600))
     }
 
-    func testARestartFallsBackToThePhonesClock() {
+    func testAfterARestartItHoldsUntilTheWebCheckAndAFailedCheckFallsBackToThePhonesClock() async {
         XCTAssertEqual(makeClock().now(), t0)
         boot.id = "boot-2"
         boot.up = 30
         phone.now = at(5_000)
-        XCTAssertEqual(makeClock().now(), at(5_000))
+        let clock = makeClock()
+        XCTAssertEqual(clock.now(), t0, "the phone's clock may have been changed, so game time holds until the check ends")
+        let catchUp = await clock.checkWebTime()
+        XCTAssertTrue(catchUp, "the hold ended, so the game catches up")
+        XCTAssertEqual(clock.now(), at(5_000))
     }
 
-    func testTheTimeSinceRestartGoingBackwardsCountsAsARestart() {
+    func testAfterARestartAClockPushedForwardIsNotUsedWhenTheWebAnswers() async {
+        XCTAssertEqual(makeClock().now(), t0)
+        // The phone restarts with its clock 7 hours ahead; a minute of real time passes; the phone is online.
+        boot.id = "boot-2"
+        boot.up = 30
+        phone.now = at(25_200)
+        web.date = at(60)
+        let clock = makeClock()
+        XCTAssertEqual(clock.now(), t0)
+        let catchUp = await clock.checkWebTime()
+        XCTAssertTrue(catchUp)
+        XCTAssertEqual(clock.now(), at(60))
+    }
+
+    func testTheTimeSinceRestartGoingBackwardsCountsAsARestart() async {
         XCTAssertEqual(makeClock().now(), t0)
         boot.up = 10
         phone.now = at(700)
-        XCTAssertEqual(makeClock().now(), at(700))
+        let clock = makeClock()
+        XCTAssertEqual(clock.now(), t0)
+        _ = await clock.checkWebTime()
+        XCTAssertEqual(clock.now(), at(700))
     }
 
-    func testWithNoRestartIDTheSavedEstimateIsNotTrusted() {
+    func testWithNoRestartIDTheSavedEstimateGoesOnUntilTheTimeSinceRestartGoesBackwards() async {
         boot.id = nil
         XCTAssertEqual(makeClock().now(), t0)
         boot.up += 60
         phone.now = at(9_000)
-        XCTAssertEqual(makeClock().now(), at(9_000))
+        XCTAssertEqual(makeClock().now(), at(60), "opened again with no sign of a restart: the pushed clock is not read")
+        boot.up = 10
+        let clock = makeClock()
+        XCTAssertEqual(clock.now(), at(60), "a restart: held until the web check ends")
+        _ = await clock.checkWebTime()
+        XCTAssertEqual(clock.now(), at(9_000))
     }
 
     func testGameTimeAheadOfRealTimeStandsStillUntilRealTimeCatchesUp() async {
@@ -108,12 +137,42 @@ final class GameClockTests: XCTestCase {
         XCTAssertEqual(clock.now(), at(3_601), "real time caught up, so game time moves again")
     }
 
-    func testAPhoneClockSetBackAfterARestartStandsStill() {
+    func testAPhoneClockSetBackAfterARestartStandsStill() async {
         XCTAssertEqual(makeClock().now(), t0)
         boot.id = "boot-2"
         boot.up = 30
         phone.now = at(-1_000)
-        XCTAssertEqual(makeClock().now(), t0)
+        let clock = makeClock()
+        XCTAssertEqual(clock.now(), t0)
+        _ = await clock.checkWebTime()
+        XCTAssertEqual(clock.now(), t0)
+    }
+
+    func testAReadingIsMatchedToTheMiddleOfTheWait() async {
+        web.date = t0
+        web.onRead = { [boot] in boot.up += 4 }
+        let clock = makeClock()
+        _ = await clock.checkWebTime()
+        XCTAssertEqual(clock.now(), at(2))
+    }
+
+    func testAnAnswerThatTookTooLongIsNotUsed() async {
+        web.date = at(-500)
+        web.onRead = { [boot] in boot.up += GameClock.longestWait + 1 }
+        let clock = makeClock()
+        let catchUp = await clock.checkWebTime()
+        XCTAssertFalse(catchUp)
+        XCTAssertEqual(clock.now(), t0)
+    }
+
+    func testALaterReadingReplacesTheFirst() async {
+        web.date = t0
+        let clock = makeClock()
+        _ = await clock.checkWebTime()
+        boot.up += 60
+        web.date = at(90)
+        _ = await clock.checkWebTime()
+        XCTAssertEqual(clock.now(), at(90))
     }
 
     func testAFailedWebCheckIsSilentAndChangesNothing() async {

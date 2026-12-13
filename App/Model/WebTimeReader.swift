@@ -1,14 +1,15 @@
 import Foundation
 
 /// Reads the time from the Date line of a web answer (phase 4 spec section 5.1), behind a protocol so tests use a fake.
-protocol WebTimeReader {
+protocol WebTimeReader: Sendable {
     /// The time in the Date line of the answer from `url`, nil on any failure. The status does not matter: a missing page
     /// has the line too.
     func readTime(from url: URL) async -> Date?
 }
 
 /// A HEAD request over HTTPS with no cookies and no cache, given up after 5 seconds. It sends nothing about the player and
-/// reads nothing but the Date line.
+/// reads nothing but the Date line. The app's name stands in for the usual app, version and system line, and the phone's
+/// languages are not sent.
 struct HTTPDateReader: WebTimeReader {
     static let timeout: TimeInterval = 5
 
@@ -20,6 +21,7 @@ struct HTTPDateReader: WebTimeReader {
         config.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         config.timeoutIntervalForRequest = Self.timeout
         config.timeoutIntervalForResource = Self.timeout
+        config.httpAdditionalHeaders = ["User-Agent": "Mergevale", "Accept-Language": "en"]
         let session = URLSession(configuration: config)
         defer { session.finishTasksAndInvalidate() }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: Self.timeout)
