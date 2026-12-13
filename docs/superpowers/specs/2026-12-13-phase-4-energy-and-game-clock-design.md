@@ -54,7 +54,7 @@ The generator cooldown is left out (decision 3).
 ### 4.1 Energy
 
 - Energy is a whole number from 0 to 100. Before it turns on, the game has no energy at all: taps are free and nothing shows.
-- Energy turns on, full, when the town's first cottage is finished. That is when catch-up finishes it, so a cottage that finished while the app was closed turns energy on at that cottage's end time. The finish banner adds "Energy starts now: each generator tap uses 1, and 1 comes back every 2 minutes." If that would run the banner past 3 lines, the energy sentence shows as the next banner.
+- Energy turns on, full, when the town's first cottage is finished. That is when catch-up finishes it, so a cottage that finished while the app was closed turns energy on at that cottage's end time. The finish banner ends with "Energy is on: each tap uses 1, and 1 comes back every 2 min." It is short so the first cottage's banner ("Cottage finished! The Flour sack has arrived." and this) stays within 3 lines.
 - A generator tap that drops a piece uses 1 energy. A refused tap uses none. Tapping a bread basket, moving, merging, sending to town, buying in the shop and everything in the town use none.
 - Below 100, energy comes back 1 point per full 2 minutes, counted from the last moment it was counted; the leftover seconds carry over, as cottage coins do. At 100 the count stops, so time spent full is not banked. A clock set back adds nothing.
 - Each new town level sets energy to 100. The level banner adds "Energy refilled."
@@ -95,8 +95,9 @@ What a player sees: nothing, unless they change the phone's clock. Pushing it fo
 ## 6. Saves
 
 - Version 6 adds the energy points and the moment energy was last counted. Neither is present before energy turns on.
-- A version 5 save reads with energy on and full when the town has a finished cottage, counted from the first catch-up after reading; otherwise energy is off.
-- A save with energy outside 0 to 100, or energy on with no finished cottage, cannot be read, like the other impossible shapes since 3A.
+- A version 5 save reads with energy off. When the town has a finished cottage, the first catch-up after reading turns energy on, full, with the "Energy is on" sentence, so the player hears about it once.
+- Energy points outside 0 to 100 are held in range, as coins are: the cap is a number to tune, so a strange amount should not send the save away.
+- Energy on with no finished cottage cannot be read, like the other impossible shapes since 3A.
 
 ## 7. Code layout
 
