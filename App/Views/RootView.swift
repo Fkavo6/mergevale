@@ -15,6 +15,14 @@ struct RootView: View {
                 .tabItem { Label("Town", systemImage: "house.fill") }
         }
         .tint(Palette.newGame)
+        // The notes card covers both screens and the tab bar while it asks (phase 4 spec section 5.2).
+        .overlay {
+            if model.isAskingAboutNotes {
+                NotesAskCard(model: model)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: model.isAskingAboutNotes)
         // One announcement per notice, whichever screen is showing it. `initial` also reads out a banner set while the model
         // was made, before any view existed (builds that ended while the app was closed).
         .onChange(of: model.notice?.id, initial: true) {
@@ -22,17 +30,25 @@ struct RootView: View {
                 AccessibilityNotification.Announcement(notice.text).post()
             }
         }
-        // Builds that ended while the app was in the background are reported when it comes back, and the time is read
-        // from the web again.
+        // Coming back to the front removes the notes, reports builds that ended meanwhile and reads the time from the web
+        // again. Going to the background schedules the notes.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
-                model.catchUp()
+            switch phase {
+            case .active:
+                model.appBecameActive()
                 Task { await readWebTime() }
+            case .background:
+                model.appWentToBackground()
+            default:
+                break
             }
         }
-        // The first open reads the time from the web too. The once a minute limit stops a second read when the scene
-        // also turns active.
-        .task { await readWebTime() }
+        // The first open does the same as coming back. Catching up twice finds nothing the second time, and the once a
+        // minute limit stops a second web read when the scene also turns active.
+        .task {
+            model.appBecameActive()
+            await readWebTime()
+        }
         // Wakes at the next build end, counted in game time. A new end restarts the task. The loop covers a wake before the
         // end (game time stood still): it waits again. The wait is capped at an hour, so a bad saved end cannot overflow
         // the sleep.

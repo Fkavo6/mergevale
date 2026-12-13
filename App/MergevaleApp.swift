@@ -9,7 +9,11 @@ struct MergevaleApp: App {
     init() {
         let clock = GameClock.live()
         _gameClock = State(initialValue: clock)
-        _model = State(initialValue: GameModel(clock: { clock.now() }))
+        _model = State(initialValue: GameModel(
+            clock: { clock.now() },
+            notes: SystemNoteCenter(),
+            settings: UserDefaults.standard
+        ))
     }
 
     var body: some Scene {

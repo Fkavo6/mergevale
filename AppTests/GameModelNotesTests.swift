@@ -197,4 +197,10 @@ final class GameModelNotesTests: XCTestCase {
         XCTAssertEqual(notes.removals, 1)
         XCTAssertEqual(model.notice?.text, "Cottage finished!")
     }
+
+    func testTheCardAsksInTheSpecsWords() {
+        XCTAssertEqual(NotesAskCard.question, "Get a note when energy is full or a build finishes?")
+        XCTAssertEqual(NotesAskCard.yes, "Yes")
+        XCTAssertEqual(NotesAskCard.notNow, "Not now")
+    }
 }
