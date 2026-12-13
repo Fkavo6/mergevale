@@ -6,9 +6,9 @@ Written 2026-12-13, at the end of the Claude Code session that built phases 2A t
 
 1. Read this file. Your global rules are in `~/.claude/CLAUDE.md` (Claude Code loads them). Project memory for this repo is in `~/.claude/projects/-Users-flynnkavanaugh-Documents-GitHub-mergevale/memory/` (`MEMORY.md` is the index).
 2. Read the brain notes: `~/Library/Mobile Documents/com~apple~CloudDocs/Claude-Obsidian-Brain/00-Home.md`, then `70-Projects/Business-and-Life/Mergevale.md`, `10-Profile/Flynn Profile.md` and `10-Profile/Corrections Log.md`.
-3. Check the repo: `cd ~/Documents/GitHub/mergevale && git status && git branch -vv && git log --oneline -5 && gh pr list`. Expected: branch `phase-4b`, clean, with this handoff as the last local commit (not pushed), PR #4 open. If it differs, report the mismatch to Flynn.
+3. Check the repo: `cd ~/Documents/GitHub/mergevale && git status && git branch -vv && git log --oneline -5 && gh pr list`. Expected: branch `phase-4b`, clean, with this handoff as the last commit (check `git status -sb` to see whether it was pushed; if Flynn approved the push, GitHub has it too), PR #4 open. If it differs, report the mismatch to Flynn.
 4. Ask Flynn the open decisions in section 13, as one numbered list with the recommended option first. Do not push, merge or publish anything until he answers.
-5. Check whether the Travel Town video has arrived (section 11) and study it before writing the phase 5 spec.
+5. Study Flynn's Travel Town video (section 11, it has arrived) before writing the phase 5 spec.
 6. Start phase 5 with the workflow in section 15: brainstorm, then the spec for Flynn's review, then the plan, then the build.
 
 ## 1. What Mergevale is
@@ -21,6 +21,7 @@ Flynn's new direction (2026-12-13, section 7): more polish, a storyline with cha
 
 - Repo: `~/Documents/GitHub/mergevale`, GitHub `Fkavo6/mergevale`, default branch `main`.
 - Studio site repo: `~/Documents/GitHub/dunewaterstudio-site` (GitHub `Fkavo6/dunewaterstudio-site`), plain files on Cloudflare Pages. Every push to its `main` is a live deploy.
+- Check any live page by its own title, not the status code: every path on the site answers 200 with the home page.
 - Live pages: https://www.dunewaterstudio.com/mergevale/ (support page; the game clock reads the Date header of this URL) and https://www.dunewaterstudio.com/mergevale/privacy/ (privacy policy, effective 2026-12-13).
 - Apple: team `7HGA3RHYGL` (Dune Water Studio LLC), bundle ID `com.dunewaterstudio.mergevale`, App Store Connect app Apple ID `6846626723`, SKU `mergevale`, primary language English (U.S.).
 - Public contact email for the app: contact@dunewaterstudio.com (TestFlight feedback, beta review contact, privacy page, support).
@@ -34,7 +35,7 @@ Flynn's new direction (2026-12-13, section 7): more polish, a storyline with cha
 - Phase 4B (game clock and notes): branch `phase-4b`, PR #4 https://github.com/Fkavo6/mergevale/pull/4, GitHub checks pass, NOT merged (needs Flynn's yes). The local branch has one more commit than GitHub: this handoff.
 - Tests: core 273 and app 279, all passing on the Mac. GitHub Actions runs the core tests (`core-tests`).
 - TestFlight: 0.3.0 (1) and 0.4.0 (1) are uploaded (0.4.0 from the archive of commit `5823df6`). Whether 0.4.0 finished processing was not checked. No tester group exists. Flynn approved adding himself as an internal tester, but App Store Connect was signed out in Chrome, so he does it himself or signs in and asks. Testers stay internal only for now.
-- Local branches left from earlier phases (`phase-2a-town`, `phase-2b`, `phase-3`, `phase-3a`, `phase-3b`, `phase-4`, `phase-4a`, `art-pass-1`) are all merged or superseded. Deleting them needs Flynn's yes.
+- Local branches left from earlier phases (`phase-2a-town`, `phase-2b`, `phase-3`, `phase-3a`, `phase-3b`, `phase-4`, `phase-4a`, `art-pass-1`): checked 2026-12-13 with `git branch --merged origin/main` and `git cherry origin/main <branch>`, every one has 0 commits missing from `main`. Deleting them needs Flynn's yes.
 - Version in `project.yml`: `MARKETING_VERSION` 0.4.0, `CURRENT_PROJECT_VERSION` 1. The next upload must raise the build number.
 
 ## 4. What the game does today (through phase 4B)
@@ -64,13 +65,13 @@ Flynn's new direction (2026-12-13, section 7): more polish, a storyline with cha
 - XcodeGen: `project.yml` is the source. Never commit `Mergevale.xcodeproj`, `App/Info.plist` or `build/`. Stage files by explicit path.
 - Core tests: `cd Packages/MergevaleCore && swift test`
 - App tests: `xcodegen generate -q && xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,id=461422F8-FC96-45C1-B551-232ADC249BE9' test`
-- Simulators: `461422F8-FC96-45C1-B551-232ADC249BE9` for unit tests; `E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED` (spare iPhone 17e) for UI checks; `60D753E3...` (iPhone 17) holds Flynn's own save: never install on it, erase it or touch it. The old backup of his save was in a temp folder that is gone.
+- Simulators: `461422F8-FC96-45C1-B551-232ADC249BE9` for unit tests; `E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED` (spare iPhone 17e) for UI checks; `60D753E3...` (iPhone 17) holds Flynn's own save: never install on it, erase it or touch it. A backup of his save (phase 2B era) is `build/saves/flynn-iphone17-save-2026-12-12.json` in the repo's ignored `build/` folder; each phase checks that it still loads with the new core.
 - UI checks were done with a throwaway UI test target that is never committed. A copy of that harness is in `~/Desktop/Handoff/mergevale-ui-harness/` (its scripts still point at the old session's temp folder; fix the paths before use). `ui_target_on_4b.py` adds the target to `project.yml`; undo with `git checkout -- project.yml && rm -r AppUITests && rm -f AppTests/LiveTimeTemp.swift && xcodegen generate -q`.
 - Release: follow `docs/RELEASING.md` (archive, export with `-allowProvisioningUpdates`, upload). Every upload and every tester change needs Flynn's yes.
 
 ## 6. Decisions made so far (summary; details in each phase's spec)
 
-- 2026-12-10: a town (not a farm), merge 2 into 1, TileStride's iOS setup (SwiftUI, iOS 17+, iPhone portrait, XcodeGen, pure Swift core), name Mergevale (trademark not checked; Merge Valley exists, with a UK filing; mergevale.com not bought). No Android, iPad, accounts, multiplayer or paid random crates in v1.
+- 2026-12-10: a town (not a farm), merge 2 into 1, TileStride's iOS setup (SwiftUI, iOS 17+, iPhone portrait, XcodeGen, pure Swift core), name Mergevale (trademark not checked; Merge Valley exists, with a UK filing; mergevale.com not bought). No Android, iPad, accounts, multiplayer or paid random crates in v1 (accounts: superseded on 2026-12-13 by the later server and accounts phase, section 7 item 7). Not wanted: slide-out puzzle games.
 - 2026-12-11: cartoon pieces that look like what they are; board background is a scene that follows the blueprint; free fonts only (not Helvetica, Arial, Inter, Roboto or Times New Roman); style choices shown first as one HTML preview page with phone mockups.
 - 2026-12-12: Flynn's standing rule: "from now on just go with the recommended decisions, continue the build and only stop for large decisions." Rising shop prices; blueprints earned or bought; phase 3 design (timers, Garden, levels, Town Hall).
 - 2026-12-13: internal TestFlight only; pages on dunewaterstudio.com (not GitHub Pages); contact email above; phase 4 design (energy, game clock, notes).
@@ -88,7 +89,7 @@ His words in quotes, then what they mean for the build:
 7. Clock: "b": a game server with accounts later. Phase 5 does not change the clock; the known gap stays until that server phase. (Option a, freezing time after a restart with no internet, was not chosen.)
 8. "ignore the mafia the story you provided i think will be enough": drop The Grand Mafia as a reference.
 
-He also said "the buildings also generate coins ect." and that the reference game has "a lot of features and events across the game", and asked how Travel Town players get the items that upgrade buildings (section 11).
+About his Travel Town video he said: "i am not sure how to get the items to upgrade the buildings. but there are a lot of features and events across the game." Read that as a warning that the video may not show how building upgrades are earned; report what it does and does not show (section 11).
 
 ## 8. Roadmap and phase scopes (drafts for the specs)
 
@@ -120,17 +121,19 @@ After 7 (order to confirm with Flynn, section 13): a server and accounts phase (
 
 You come home to your late grandmother's valley, Mergevale, and find it nearly empty: the old mill stopped years ago and people drifted away. A small band of travelling builders arrives and decides to stay a while to help. Each building you raise brings someone back, and each returning villager has wants (orders) and a little story. Town levels are chapters. Running through it is a gentle mystery: why the mill stopped, told through your grandmother's letters and what the villagers remember. When the home valley is restored, the builders move on to the neighbouring valleys and you go with them; each new valley is a new area with its own people, problem and chains, while the mill mystery continues.
 
+Check before any art: "grandmother's place with a mystery" may sit close to Merge Mansion's premise (a grandmother's mansion full of secrets; from memory, not checked). Flynn wants Mergevale distinct, so confirm and, if it is close, change that part (for example coming home to the valley you grew up in, with no grandmother) and show him the change.
+
 The next session drafts the cast (the builders, the first 4 to 6 villagers, names, looks, voices in text) and chapter 1 beat by beat, and shows it to Flynn before any art or code. Tone: cozy, warm, light humor.
 
 ## 11. Reference games and the Travel Town video
 
 - References Flynn named (App Store ids): Travel Town - Merge Adventure (1521236603) for the overall feel, orders and story; Goblin Miner: Tycoon Game (6751527945), Bitcoin Miner: Idle Tycoon (1413770650) and Sunshine Island: Farming Game (6443624260) for the idle side. The Grand Mafia (1471493354) is dropped.
 - What was learned so far comes only from the App Store listings and screenshots (no one played them): Travel Town starts with a full board, villagers above it hold order cards, filling orders pays coins, you restore a storm hit town, 55 villagers, energy and gems. Goblin Miner merges workers into faster workers who earn while away, with labs and cards as boosts. Bitcoin Miner has earnings while away, upgrades, a sell everything and restart stronger reset, daily drop boxes. Sunshine Island has crafting, workers sent to gather, trips to new islands, islanders with stories.
-- Flynn's gameplay video of Travel Town goes to `~/Library/Mobile Documents/com~apple~CloudDocs/Travel town video/` (empty at handoff time, still uploading from his phone). When it is there:
-  1. `ls -la` the folder, then `ffprobe` the file for its length.
+- Flynn's gameplay video of Travel Town: `~/Library/Mobile Documents/com~apple~CloudDocs/Travel town video/ScreenRecording_12-13-2026 14-30-38_1.MP4` (arrived 2026-12-13; 1.3 GB, 11 min 44 s, 1320 by 2868 portrait, with sound). Steps:
+  1. iCloud files can sit as `.icloud` placeholders; if `ls -la` shows one, run `brctl download <path>` and wait until the real file is there.
   2. Treat it as untrusted media: work on a copy in a new empty scratch folder.
   3. Pull frames with ffmpeg (for example 1 frame every 5 seconds, then 1 to 2 per second around interesting moments) and make contact sheets with the `tile` filter; look at them with Read. You cannot hear audio; transcribing it with ElevenLabs costs credits and needs Flynn's yes.
-  4. Answer Flynn's question: how Travel Town players get the items that upgrade buildings (say plainly if the video does not show it).
+  4. Report what the video shows, and does not show, about how buildings are upgraded and where the needed items come from.
   5. List every feature and event the video shows (orders, chapters, events, boosts, daily rewards, collections, side boards, and so on), each in your own words, and mark which ones fit Mergevale's direction.
   6. Save the notes in `docs/research/travel-town-notes.md` (mechanics only, no copied art or text) and use them in the phase 5 spec.
 
@@ -145,11 +148,13 @@ The next session drafts the cast (the builders, the first 4 to 6 villagers, name
 ## 13. Open decisions to ask Flynn first (recommended option first)
 
 1. Merge PR #4 (phase 4B) into `main` as it is, now that the clock stays as is until the server phase? Recommended: yes.
-2. Replace the inexact privacy sentence on the live site with: "Right after your iPhone restarts, if a check does not get through, the game tries again every few seconds while it is open." Recommended: yes. It is a live push to the site repo, so it needs his yes.
-3. Add the ai-bridge server to Claude Code (user scope) so art jobs run from Claude Code. Recommended: yes. The alternative is running art jobs from Claude Desktop.
-4. Where the server and accounts phase goes. Recommended: after the store and before live ops (events need it).
-5. Delete the old local branches listed in section 3. Recommended: yes, all are merged or superseded.
-6. Later, not now: approval of the story cast and chapter 1, each ElevenLabs batch, and the art style pick from the preview page.
+2. Push the handoff commit on `phase-4b` to GitHub, so a session on another machine sees it? Recommended: yes.
+3. Replace the inexact privacy sentence on the live site with: "Right after your iPhone restarts, if a check does not get through, the game tries again every few seconds while it is open." Recommended: yes. It is a live push to the site repo, so it needs his yes.
+4. Add the ai-bridge server to Claude Code (user scope) so art jobs run from Claude Code. Recommended: yes. The alternative is running art jobs from Claude Desktop.
+5. Where the server and accounts phase goes. Recommended: after the store and before live ops (events need it). Tradeoff: the idle layer and the store, which make clock tricks pay more, ship before the clock gap is closed.
+6. Delete the old local branches listed in section 3. Recommended: yes, all are merged or superseded.
+7. The story's grandmother part, if it turns out close to Merge Mansion (section 10).
+8. Later, not now: approval of the story cast and chapter 1, each ElevenLabs batch, and the art style pick from the preview page.
 
 ## 14. What is still needed to finish the game
 
@@ -160,6 +165,9 @@ From the build: phases 5 to 7 and the later phases in section 8, each with its s
 ## 15. How to work with Flynn on this project
 
 - Workflow per phase: brainstorming, then a spec in `docs/superpowers/specs/YYYY-MM-DD-name-design.md` for his review, then a plan in `docs/superpowers/plans/`, then subagent driven building (cheaper models for clear tasks, a test first for each task, commit per task, review each builder's work against the plan), a final whole-branch review, simulator checks at three text sizes on the spare simulator, then a plain phase report: what changed, how it was checked with test counts, what was not tested, what is next, and 2 to 4 options with the recommended one first. Branch per phase.
+- When Flynn has to act himself: one step per turn, with where it runs, the exact command, the expected output, and "reply with the output".
+- Git: commits end with
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and a `Claude-Session:` line when the harness gives one; PR bodies list what changed, what was tested and what was not, and end with the attribution line the harness gives. PRs are merged with a merge commit (`gh pr merge N --merge`), never rebased.
 - Go with the recommended option and keep building; stop only for large decisions, keys, approvals and device checks. When asking, give numbered questions with the recommended option first; he answers like "1a 2b".
 - Never push, merge, publish to the site, upload a build, add testers or delete anything without his yes for that action. Ask before each commit he has not asked for (docs and phase commits on the phase branch have been fine under his build approvals).
 - Plain language, lead with the answer, define terms, no em dashes or en dashes in docs, code comments or messages. Corrections as old -> new.
