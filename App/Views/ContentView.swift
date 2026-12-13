@@ -16,6 +16,8 @@ struct ContentView: View {
                     .minimumScaleFactor(0.6)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 Spacer(minLength: 0)
+                EnergyCount(model: model)
+                    .layoutPriority(-1)
                 CoinCount(coins: model.state.coins)
                 Button {
                     confirmingNewGame = true
