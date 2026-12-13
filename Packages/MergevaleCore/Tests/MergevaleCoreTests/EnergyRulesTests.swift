@@ -75,4 +75,53 @@ final class EnergyRulesTests: XCTestCase {
         XCTAssertFalse(news.energyRefilled)
         XCTAssertFalse(news.isEmpty)
     }
+
+    func testAGeneratorTapUsesOneEnergy() {
+        var g = game(cottages: 1)
+        g.energy = Energy(points: 5, countedSince: t0)
+        var rng = SeededRNG(seed: 7)
+        guard case .spawned = g.tap(GameState.toolShedStart, now: t0, rng: &rng) else { return XCTFail("no piece") }
+        XCTAssertEqual(g.energy?.points, 4)
+    }
+
+    func testWithNoEnergyATapIsRefusedAndNothingChanges() {
+        var g = game(cottages: 1)
+        g.energy = Energy(points: 0, countedSince: t0)
+        let before = g
+        var rng = SeededRNG(seed: 7)
+        XCTAssertEqual(
+            g.tap(GameState.toolShedStart, now: t0.addingTimeInterval(28), rng: &rng),
+            .outOfEnergy(nextIn: 92)
+        )
+        XCTAssertEqual(g, before)
+    }
+
+    func testBeforeEnergyIsOnTapsAreFree() {
+        var g = GameState.newGame()
+        var rng = SeededRNG(seed: 7)
+        guard case .spawned = g.tap(GameState.toolShedStart, now: t0, rng: &rng) else { return XCTFail("no piece") }
+        XCTAssertNil(g.energy)
+    }
+
+    func testAFullBoardRefusesTheTapWithoutUsingEnergy() {
+        var g = game(cottages: 1)
+        g.energy = Energy(points: 5, countedSince: t0)
+        for y in 0..<Board.height {
+            for x in 0..<Board.width where g.board[Coord(x, y)] == nil {
+                g.board[Coord(x, y)] = .item(Item(chain: .stone, tier: 1))
+            }
+        }
+        var rng = SeededRNG(seed: 7)
+        XCTAssertEqual(g.tap(GameState.toolShedStart, now: t0, rng: &rng), .boardFull)
+        XCTAssertEqual(g.energy?.points, 5)
+    }
+
+    func testABreadBasketTapUsesNoEnergy() {
+        var g = game(cottages: 1)
+        g.energy = Energy(points: 0, countedSince: t0)
+        g.board[Coord(0, 0)] = .basket(Basket())
+        var rng = SeededRNG(seed: 7)
+        guard case .spawned = g.tap(Coord(0, 0), now: t0, rng: &rng) else { return XCTFail("no piece") }
+        XCTAssertEqual(g.energy?.points, 0)
+    }
 }

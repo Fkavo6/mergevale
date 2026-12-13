@@ -143,7 +143,7 @@ final class TownHallTests: XCTestCase {
         XCTAssertEqual(g.nextNeededPart, parkBed)
         g.board[Coord(0, 0)] = .basket(Basket())
         var rng = SeededRNG(seed: 1)
-        XCTAssertEqual(g.tap(Coord(0, 0), rng: &rng), .spawned(at: Coord(1, 0), item: Item(chain: .garden, tier: 2)))
+        XCTAssertEqual(g.tap(Coord(0, 0), now: .distantPast, rng: &rng), .spawned(at: Coord(1, 0), item: Item(chain: .garden, tier: 2)))
     }
 
     func testAFinishedTownHallMakesNothingAndReadsBackFromASave() throws {

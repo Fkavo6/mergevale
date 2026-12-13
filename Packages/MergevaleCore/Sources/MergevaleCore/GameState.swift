@@ -1,3 +1,5 @@
+import Foundation
+
 /// What a move did (spec section 2).
 public enum MoveResult: Equatable, Sendable {
     /// Nothing changed: same cell, empty source, or a cell off the board.
@@ -13,6 +15,9 @@ public enum TapResult: Equatable, Sendable {
     case notAGenerator
     /// The generator or bread basket had no empty cell to drop into. Nothing changed.
     case boardFull
+    /// A generator tap with no energy left (phase 4 spec section 4.1). `nextIn` is the seconds until the next point.
+    /// Nothing changed.
+    case outOfEnergy(nextIn: TimeInterval)
     case spawned(at: Coord, item: Item)
 }
 
@@ -189,15 +194,22 @@ public struct GameState: Hashable, Codable, Sendable {
     /// The chains a bread basket picks from when no blueprint is waiting.
     public static let basketChains: [ChainID] = [.lumber, .stone, .roofing]
 
-    /// Taps the cell `c`. A generator drops one item into the nearest empty cell. A bread basket drops one tier 2
-    /// piece of the next part's chain (random among the building chains with no blueprint); its last piece lands in
-    /// its own cell.
+    /// Taps the cell `c` at `now`. A generator drops one item into the nearest empty cell and uses 1 energy once energy is
+    /// on; with none left the tap is refused. A bread basket drops one tier 2 piece of the next part's chain (random among
+    /// the building chains with no blueprint) and uses no energy; its last piece lands in its own cell. A refused tap
+    /// changes nothing.
     @discardableResult
-    public mutating func tap(_ c: Coord, rng: inout SeededRNG) -> TapResult {
+    public mutating func tap(_ c: Coord, now: Date, rng: inout SeededRNG) -> TapResult {
         guard Board.contains(c) else { return .notAGenerator }
         switch board[c] {
         case .generator(let generator)?:
             guard let spot = board.nearestEmpty(to: c) else { return .boardFull }
+            if var meter = energy {
+                guard meter.spend(now: now) else {
+                    return .outOfEnergy(nextIn: meter.secondsToNext(at: now) ?? Energy.secondsPerPoint)
+                }
+                energy = meter
+            }
             let weights = Catalog.generator(generator.chain).dropWeights
             let item = Item(chain: generator.chain, tier: rng.pickWeighted(weights) + 1)
             board[spot] = .item(item)

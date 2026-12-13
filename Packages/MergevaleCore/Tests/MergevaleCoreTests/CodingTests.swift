@@ -7,7 +7,7 @@ final class CodingTests: XCTestCase {
         var game = GameState.newGame()
         var rng = SeededRNG(seed: 5)
         for _ in 0..<10 {
-            game.tap(GameState.quarryCartStart, rng: &rng)
+            game.tap(GameState.quarryCartStart, now: .distantPast, rng: &rng)
         }
         game.move(from: Coord(2, 4), to: Coord(4, 4))
 

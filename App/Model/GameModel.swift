@@ -102,7 +102,7 @@ final class GameModel {
         switch state.board[c] {
         case .some(.generator), .some(.basket):
             var generatorRNG = rng
-            let result = state.tap(c, rng: &generatorRNG)
+            let result = state.tap(c, now: clock(), rng: &generatorRNG)
             rng = generatorRNG
             if result == .boardFull {
                 show(.boardFull, "The board is full. Merge or move pieces to make room.")
