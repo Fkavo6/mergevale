@@ -52,10 +52,14 @@ final class GameModel {
     /// then shows follows this text (see `show`), so news that is told only once is never replaced. It is set by
     /// `caughtUpNow()` and cleared when the action ends, so it never reaches a later, unrelated banner.
     @ObservationIgnored private var catchUpText: String?
-    /// True while the Shop sheet, the Build menu or the Start over question covers the screen (the views say so through
-    /// `setCovered`). Every catch-up then (one with no tap, like a build ending, and the one before an action) keeps its
-    /// news in `heldNews` instead of showing it under the cover, where it would time out unseen.
+    /// True while something covers the screen: the Shop sheet, the Build menu or the Start over question (the views say so
+    /// through `setCovered`), the notes card, or the system's prompt after it. Every catch-up then (one with no tap, like a
+    /// build ending, and the one before an action) keeps its news in `heldNews` instead of showing it under the cover,
+    /// where it would time out unseen. Worked out in `updateCover`.
     @ObservationIgnored private var isCovered = false
+    /// What the views last said through `setCovered`, kept apart from the card and the system prompt so neither closing
+    /// uncovers a sheet that is still open.
+    @ObservationIgnored private var viewCovered = false
     /// Catch-up news found while the screen was covered, told when the cover closes.
     @ObservationIgnored private var heldNews: String?
     /// The notice showing when the cover opened, so closing can tell a banner an action showed under the cover from an
@@ -161,8 +165,14 @@ final class GameModel {
     /// the catch-up news that waited meanwhile, so a finish or a level is never told only under a cover: in front of a
     /// banner an action showed under the cover (as it would have read with no cover), or alone.
     func setCovered(_ covered: Bool) {
-        // The notes card and the system prompt after it cover the screen whatever another view says.
-        let covered = covered || isAskingAboutNotes || awaitingSystemAnswer
+        viewCovered = covered
+        updateCover()
+    }
+
+    /// Works out `isCovered` from the views, the notes card and the system prompt, and tells the news that waited when
+    /// nothing covers the screen any more.
+    private func updateCover() {
+        let covered = viewCovered || isAskingAboutNotes || awaitingSystemAnswer
         if covered, !isCovered {
             noticeIDAtCover = notice?.id
         }
@@ -546,7 +556,7 @@ final class GameModel {
         guard notes != nil, !isAskingAboutNotes, !isCovered,
               settings.object(forKey: Self.notesAskedKey) as? Bool != true else { return }
         isAskingAboutNotes = true
-        setCovered(true)
+        updateCover()
     }
 
     /// The answer on the notes card: Yes shows the system's prompt, Not now shows nothing more (spec section 5.2). Either
@@ -558,14 +568,14 @@ final class GameModel {
         isAskingAboutNotes = false
         settings.set(true, forKey: Self.notesAskedKey)
         guard yes, let notes else {
-            setCovered(false)
+            updateCover()
             return
         }
         awaitingSystemAnswer = true
         notes.askSystem { [weak self] in
             guard let self else { return }
             self.awaitingSystemAnswer = false
-            self.setCovered(false)
+            self.updateCover()
         }
     }
 

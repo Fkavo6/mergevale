@@ -29,6 +29,7 @@ struct NotesAskCard: View {
         // VoiceOver moves to the question once the card has faded in; set at once, the move is often lost.
         .task {
             try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
             questionFocused = true
         }
     }

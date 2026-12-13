@@ -16,12 +16,12 @@ final class GameClockTests: XCTestCase {
         var date: Date?
         var calls = 0
         var lastURL: URL?
-        /// Runs while the answer is awaited, for a wait that takes time.
-        var onRead: (() -> Void)?
+        /// Runs while the answer is awaited, for a wait that takes time or something that happens meanwhile.
+        var onRead: (@MainActor () async -> Void)?
         func readTime(from url: URL) async -> Date? {
             calls += 1
             lastURL = url
-            onRead?()
+            await onRead?()
             return date
         }
     }
@@ -41,7 +41,15 @@ final class GameClockTests: XCTestCase {
     /// A clock on the shared fakes and store. A second one made later is the app opened again.
     private func makeClock() -> GameClock {
         let phone = self.phone
-        return GameClock(boot: boot, web: web, store: store, phoneClock: { phone.now })
+        return GameClock(boot: boot, web: web, store: store, phoneClock: { phone.now }, pause: { _ in })
+    }
+
+    /// The phone restarts with its clock pushed `ahead` seconds forward, 30 seconds before the app opens again.
+    private func restart(clockAhead ahead: TimeInterval) {
+        XCTAssertEqual(makeClock().now(), t0)
+        boot.id = "boot-2"
+        boot.up = 30
+        phone.now = at(ahead)
     }
 
     func testWithNothingReadOrSavedItIsThePhonesClock() {
@@ -97,6 +105,100 @@ final class GameClockTests: XCTestCase {
         let catchUp = await clock.checkWebTime()
         XCTAssertTrue(catchUp)
         XCTAssertEqual(clock.now(), at(60))
+    }
+
+    func testAfterARestartTheNetworkComingUpDuringTheRetriesIsUsed() async {
+        // The app opens before the network is up: the first try fails at once, the second answers.
+        restart(clockAhead: 25_200)
+        let clock = makeClock()
+        let answer = at(60)
+        web.onRead = { [web] in if web.calls == 2 { web.date = answer } }
+        XCTAssertEqual(clock.now(), t0)
+        let catchUp = await clock.checkWebTime()
+        XCTAssertTrue(catchUp)
+        XCTAssertEqual(web.calls, 2)
+        XCTAssertEqual(clock.now(), answer, "the pushed clock was never used")
+    }
+
+    func testAfterARestartOnlyQuickFailuresInARowLetThePhonesClockIn() async {
+        restart(clockAhead: 5_000)
+        let clock = makeClock()
+        let catchUp = await clock.checkWebTime()
+        XCTAssertTrue(catchUp)
+        XCTAssertEqual(web.calls, GameClock.offlineTries)
+        XCTAssertEqual(clock.now(), at(5_000), "offline after a restart: the designed gap")
+    }
+
+    func testAfterARestartASlowAnswerKeepsTheHold() async {
+        // The app is left at once, so the first answer waits more than `longestWait`; the next try answers in time.
+        restart(clockAhead: 25_200)
+        let clock = makeClock()
+        let answer = at(90)
+        web.onRead = { [boot, web] in
+            if web.calls == 1 {
+                boot.up += GameClock.longestWait + 1
+                web.date = .distantFuture
+            } else {
+                web.date = answer
+            }
+        }
+        let catchUp = await clock.checkWebTime()
+        XCTAssertTrue(catchUp)
+        XCTAssertEqual(web.calls, 2)
+        XCTAssertEqual(clock.now(), answer)
+    }
+
+    func testAfterARestartAFailureAcrossATripToTheBackgroundDoesNotCountAsOffline() async {
+        // Try 1 fails after the app went to the background, tries 2 and 3 fail at once, try 4 answers. Had try 1 counted,
+        // try 3 would have let the pushed clock in.
+        restart(clockAhead: 25_200)
+        let clock = makeClock()
+        let answer = at(120)
+        web.onRead = { [boot, web] in
+            if web.calls == 1 {
+                clock.appWentToBackground()
+                boot.up += 90
+            } else if web.calls == 4 {
+                web.date = answer
+            }
+        }
+        let catchUp = await clock.checkWebTime()
+        XCTAssertTrue(catchUp)
+        XCTAssertEqual(web.calls, 4)
+        XCTAssertEqual(clock.now(), answer)
+    }
+
+    func testAfterARestartACheckStartedWhileOneWaitsAddsNothingAndTheFirstGoesOn() async {
+        // The request is paused in the background for more than a minute; coming back starts another check meanwhile.
+        restart(clockAhead: 25_200)
+        let clock = makeClock()
+        let answer = at(100)
+        web.onRead = { [boot, web] in
+            if web.calls == 1 {
+                clock.appWentToBackground()
+                boot.up += 70
+                let second = await clock.checkWebTime()
+                XCTAssertFalse(second, "one check at a time")
+            } else {
+                web.date = answer
+            }
+        }
+        let catchUp = await clock.checkWebTime()
+        XCTAssertTrue(catchUp)
+        XCTAssertEqual(web.calls, 2)
+        XCTAssertEqual(clock.now(), answer)
+    }
+
+    func testACancelledCheckAfterARestartKeepsTheHold() async {
+        restart(clockAhead: 25_200)
+        let clock = makeClock()
+        XCTAssertEqual(clock.now(), t0)
+        web.onRead = { withUnsafeCurrentTask { $0?.cancel() } }
+        let check = Task { await clock.checkWebTime() }
+        let catchUp = await check.value
+        XCTAssertFalse(catchUp)
+        XCTAssertEqual(web.calls, 1)
+        XCTAssertEqual(clock.now(), t0, "still holding: a cancelled try says nothing about the network")
     }
 
     func testTheTimeSinceRestartGoingBackwardsCountsAsARestart() async {
@@ -180,6 +282,7 @@ final class GameClockTests: XCTestCase {
         let clock = makeClock()
         let read = await clock.checkWebTime()
         XCTAssertFalse(read)
+        XCTAssertEqual(web.calls, 1, "with nothing held there is nothing to try again for")
         XCTAssertEqual(clock.now(), t0)
     }
 

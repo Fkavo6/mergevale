@@ -184,6 +184,24 @@ final class GameModelNotesTests: XCTestCase {
         XCTAssertEqual(model.notice?.text, "Cottage finished!")
     }
 
+    func testTheSystemAnswerDoesNotUncoverAShopOpenedMeanwhile() throws {
+        var g = game(energy: 0, countedSecondsAgo: 28)
+        let id = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        if let i = g.town.buildings.firstIndex(where: { $0.id == id }) {
+            g.town.buildings[i].buildEndsAt = clock.now.addingTimeInterval(30)
+        }
+        let model = try makeModel(g)
+        model.tapCell(GameState.toolShedStart)
+        model.answerNotesAsk(yes: true)
+        model.setCovered(true)
+        notes.answerSystem?()
+        clock.now = clock.now.addingTimeInterval(31)
+        model.catchUp()
+        XCTAssertNotEqual(model.notice?.text, "Cottage finished!", "the Shop still covers the screen")
+        model.setCovered(false)
+        XCTAssertEqual(model.notice?.text, "Cottage finished!")
+    }
+
     func testAnotherViewUncoveringDoesNotUncoverTheCard() throws {
         var g = game(energy: 0, countedSecondsAgo: 28)
         let id = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)

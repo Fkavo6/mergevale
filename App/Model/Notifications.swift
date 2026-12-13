@@ -24,7 +24,9 @@ protocol NoteCenter: AnyObject {
 final class SystemNoteCenter: NoteCenter {
     private let center = UNUserNotificationCenter.current()
     /// Counts schedules and removals. The permission check answers later, off the main thread, so a schedule whose answer
-    /// comes after a newer removal (the app came straight back) adds nothing.
+    /// comes after a newer removal (the app came straight back) adds nothing. The check of the count and the system calls
+    /// that follow it run under the lock, as does a removal, so a removal cannot slip in between. The system calls return
+    /// at once and never call back into the lock.
     private let round = OSAllocatedUnfairLock(initialState: 0)
 
     func askSystem(then answered: @escaping @MainActor @Sendable () -> Void) {
@@ -41,22 +43,28 @@ final class SystemNoteCenter: NoteCenter {
             return count
         }
         center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized, round.withLock({ $0 }) == mine else { return }
-            center.removeAllPendingNotificationRequests()
-            for note in notes {
-                let content = UNMutableNotificationContent()
-                content.body = note.text
-                content.sound = .default
-                // The system refuses a gap of 0 or less, so a note that is due shows after 1 second.
-                let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, note.after), repeats: false)
-                center.add(UNNotificationRequest(identifier: note.id, content: content, trigger: trigger))
+            guard settings.authorizationStatus == .authorized else { return }
+            round.withLock { count in
+                guard count == mine else { return }
+                center.removeAllPendingNotificationRequests()
+                for note in notes {
+                    let content = UNMutableNotificationContent()
+                    content.body = note.text
+                    content.sound = .default
+                    // The system refuses a gap of 0 or less, so a note that is due shows after 1 second.
+                    let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, note.after), repeats: false)
+                    center.add(UNNotificationRequest(identifier: note.id, content: content, trigger: trigger))
+                }
             }
         }
     }
 
     func removeAll() {
-        round.withLock { $0 += 1 }
-        center.removeAllPendingNotificationRequests()
-        center.removeAllDeliveredNotifications()
+        let center = self.center
+        round.withLock { count in
+            count += 1
+            center.removeAllPendingNotificationRequests()
+            center.removeAllDeliveredNotifications()
+        }
     }
 }

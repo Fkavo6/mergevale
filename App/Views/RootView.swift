@@ -40,6 +40,7 @@ struct RootView: View {
                 model.appBecameActive()
                 Task { await readWebTime() }
             case .background:
+                gameClock.appWentToBackground()
                 model.appWentToBackground()
             default:
                 break

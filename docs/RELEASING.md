@@ -102,7 +102,7 @@ On the first tester build (after phase 4B), also try:
 - New game is now the round arrow at the top right; it still asks before starting over.
 - Run out of energy, or put the last part into a second cottage: a card asks about notes. Yes shows the system prompt; Not now does not ask again, also after New game.
 - With notes allowed, start a build or spend some energy and leave the app: a note says "Cottage is finished." or "Energy is full." at about the right time. Open the app: leftover notes are gone.
-- While online, push the phone's clock a few hours forward and open the app: builds and energy do not jump. Then restart the phone with the clock still pushed forward and open the app online: they still do not jump. Set the clock back to automatic afterwards.
+- Clock check, in this order: open 0.4.0 once with the clock on automatic (the very first launch has no saved game time, so it takes the phone's clock as it is). Then, online, push the phone's clock a few hours forward and open the app: builds and energy do not jump. Then restart the phone with the clock still pushed forward, wait until a page loads in Safari, and open the app: they still do not jump. Set the clock back to automatic afterwards. If builds did jump, game time stays ahead until real time catches up, and only deleting the app resets it. In Console (the phone selected, subsystem com.dunewaterstudio.mergevale), the line "Restart id readable: true" or "false" shows at launch.
 
 ## Run log
 

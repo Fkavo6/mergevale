@@ -79,14 +79,14 @@ The core already takes every "now" from the app, and the app passes the phone's 
   2. with no web reading since the phone restarted: the last saved estimate plus the same change, when the phone has not restarted since it was saved;
   3. otherwise the phone's clock.
 - A restart is spotted when the phone's restart id has changed (the time since restart going backwards also counts). With no restart id to read, the time since restart going backwards is the only sign; a restart it misses leaves the estimate behind real time, never ahead, until the next web reading. (Added in the 4B review: the draft did not trust a saved estimate without a restart id.)
-- After a restart, game time holds at the last game time used until the first web check of the run answers or fails (at most 5 seconds), and nothing is remembered while it holds. (Added in the 4B review: the catch-up when the app opens runs before the first web check, so without the hold it read a phone clock pushed forward and kept it, even online.)
+- After a restart, game time holds at the last game time used, and nothing is remembered while it holds, until a web reading comes in or the phone is found offline: 3 tries in a row that each failed within 6 seconds (the reader gives up after 5), 2 seconds apart, with no trip to the background in between. A slow answer, a failure across a trip to the background or a cancelled check says nothing about the network, so the hold goes on and the check tries again (at most 10 tries; coming back to the front starts a new check). One check runs at a time. Offline, the hold lasts about 4 seconds when the phone has no network at all and at most about 19 seconds when requests time out. (Added in the 4B reviews: the catch-up when the app opens runs before the first web check, so without the hold it read a phone clock pushed forward and kept it, even online; and the first version let any finished check end the hold, so a check that failed before the network was up, or one paused by leaving the app, still let the pushed clock in.)
 - A web answer is matched to the middle of its wait, and one that took more than 10 seconds is not used (the app was most likely paused).
 - Kept in the app's own settings store, not in the game save: the last game time used, the last estimate with the time since restart at that moment, and the restart id. Start over keeps them.
 - The day for shop prices and the daily gift is the game time's day in the phone's time zone.
 - The web request is a HEAD request to `https://www.dunewaterstudio.com/mergevale/` over HTTPS, with no cookies, no cache and no player data; its user agent is just "Mergevale" and it sends no phone languages. Only the Date line of the answer is read, whatever the page returns, so a missing page still gives the time.
 - The app's wait for the next build end is counted in game time and is at most a minute, so a reading that moves game time forward cannot leave a build finishing late on screen.
 
-What a player sees: nothing, unless they change the phone's clock (and, after a restart, timers wait up to 5 seconds for the first web check). Pushing it forward does nothing while online, or while the phone has not restarted. The one gap is pushing it forward, restarting the phone and playing offline. Then the game runs ahead and stands still afterwards until real time catches up; Start over keeps the clock, so only deleting the app undoes it (a limit is a choice for Flynn, not designed here).
+What a player sees: nothing, unless they change the phone's clock (and, after a restart, timers wait a few seconds for the first web reading, up to about 19 seconds offline). Pushing it forward does nothing while online, or while the phone has not restarted. The one gap is pushing it forward, restarting the phone and playing offline. Then the game runs ahead and stands still afterwards until real time catches up; Start over keeps the clock, so only deleting the app undoes it (a limit is a choice for Flynn, not designed here).
 
 ### 5.2 Notifications
 
@@ -111,8 +111,8 @@ What a player sees: nothing, unless they change the phone's clock (and, after a 
   - `GameState.tap` gains `now:`. `TapResult` gains `.outOfEnergy(nextIn:)`.
 - App:
   - `GameModel` shows the energy count, banners and VoiceOver text.
-  - `GameClock.swift`: the game clock, with the web time reader and the time since restart behind small protocols, so tests use fakes.
-  - `Notifications.swift`: the ask card and scheduling, behind a protocol for tests.
+  - `GameClock.swift`: the game clock. The parts it uses sit behind small protocols, so tests use fakes: `WebTimeReader.swift` (the web time reader), `BootClock.swift` (the time since restart and the restart id) and `KeyValueStore.swift` (the settings store).
+  - `Notifications.swift`: scheduling and the system prompt, behind a protocol for tests; `App/Views/NotesAskCard.swift`: the ask card.
   - `PrivacyInfo.xcprivacy` gains the system boot time API with reason 35F9.1 and, since the clock and the card's answer are kept in UserDefaults, the UserDefaults API with reason CA92.1; its comment changes. (The draft named only 35F9.1.)
 
 ## 8. Tests
