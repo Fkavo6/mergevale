@@ -123,6 +123,14 @@ final class GameModelEnergyTests: XCTestCase {
         XCTAssertEqual(model.state.energy?.points, 100)
     }
 
+    func testNewGameTurnsEnergyOff() throws {
+        let model = try makeModel(game(energy: 40))
+        model.newGame()
+        XCTAssertNil(model.state.energy)
+        XCTAssertNil(try saved().energy)
+        XCTAssertNil(model.energyNow())
+    }
+
     func testANewLevelSaysEnergyRefilledRightAfterTheLevel() throws {
         var g = game(energy: 10)
         g.town.buildings += [finishedCottage(id: 2, at: Coord(3, 0)), finishedCottage(id: 3, at: Coord(5, 0))]

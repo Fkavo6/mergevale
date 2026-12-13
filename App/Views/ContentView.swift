@@ -6,8 +6,9 @@ struct ContentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // The title and the button stop growing at the largest standard text size, so the header never takes
-            // the board's room at the accessibility sizes. The hint below grows one size further (see BoardHintPanel).
+            // The title and the counts stop growing at the largest standard text size and the New game icon never
+            // grows, so the header never takes the board's room at the accessibility sizes. The hint below grows one
+            // size further (see BoardHintPanel).
             // Only the title gives way: the energy count and the coins keep their full width, so they always show whole,
             // and the title shrinks to half size when the row is tight. New game is an icon to leave the room.
             HStack(spacing: 8) {
@@ -34,6 +35,10 @@ struct ContentView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("New game")
                 .accessibilityHint("Asks before starting over")
+                // The icon does not grow with the text size, so a long press shows its name large.
+                .accessibilityShowsLargeContentViewer {
+                    Label("New game", systemImage: "arrow.counterclockwise")
+                }
             }
             BoardHintPanel(model: model)
             BoardView(model: model)

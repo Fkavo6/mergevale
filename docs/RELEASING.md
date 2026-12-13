@@ -82,7 +82,7 @@ On the 0.2.0 build (phase 2B), also try:
 - Get the Warehouse blueprint (free after 3 finished cottages, or buy it for 120 coins sooner), fill it with 4 Timber walls, 2 Stone foundations and 1 Roof, and see storage go from 6 to 16. Storage shows one slot per kind of piece with a count.
 - Open the Shop and buy a tier 3 or tier 4 piece: it lands on the board, and that piece costs more each time you buy it (a tier 3 piece goes 15, 25, 40). Prices start over the next calendar day.
 
-On the next tester build (after phase 3B), also try:
+On the first tester build (after phase 4B), also try:
 
 - Fill a second cottage: the banner says it is being built, and a chip on it counts down from 15 min.
 - While that cottage is being built, place the Warehouse and fill it: it shows "Waiting" and starts when the cottage is done.
@@ -92,6 +92,10 @@ On the next tester build (after phase 3B), also try:
 - Reach level 3 (or buy the Town Hall at level 2 for 300 coins), fill it with 4 Timber walls, 3 Stone foundations, 2 Roofs and a Park bed, and watch the meadow scene while it needs its Park bed.
 - When the Town Hall finishes, two buildings can be built at once. Tap its gift bubble: 25 coins and a bread basket. The next gift comes the next calendar day.
 - Open the Shop while a build is about to end and close it after: the finish banner shows when the Shop closes.
+- Generator taps are free until the first cottage is finished. Its banner then says energy is on, and a bolt with 100 shows beside the coins.
+- Tap generators until energy runs out: "Out of energy. 1 more in ..." shows, and a bread basket still gives pieces. Tap the bolt to see how long until it is full.
+- Leave the app closed for a while: energy comes back, 1 every 2 minutes. Reaching a new town level fills it ("Energy refilled.").
+- New game is now the round arrow at the top right; it still asks before starting over.
 
 ## Run log
 

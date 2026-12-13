@@ -8,10 +8,10 @@ Design spec: `docs/superpowers/specs/2026-12-10-mergevale-design.md`. Phase 1 pl
 
 Same setup as TileStride.
 
-- `Packages/MergevaleCore/` pure Swift package: catalog, board, generators, moves, the town (buildings, roads, earning, storage, coins), the oven and bread baskets, blueprints and their goals, the shop's rising prices, builders and build timers, town levels and the daily gift, and saving (save version 5; phase 1, 2A, 2B and 3A saves still load, and a save with an impossible building is kept aside as `.corrupt`). No UI imports.
+- `Packages/MergevaleCore/` pure Swift package: catalog, board, generators, moves, the town (buildings, roads, earning, storage, coins), the oven and bread baskets, blueprints and their goals, the shop's rising prices, builders and build timers, town levels and the daily gift, energy, and saving (save version 6; phase 1, 2A, 2B, 3A and 3B saves still load, and a save with an impossible building is kept aside as `.corrupt`). No UI imports.
 - `App/` the SwiftUI app (iOS 17+, iPhone, portrait). `App/Resources/` holds the bundled fonts (SIL Open Font License texts beside them) and the asset catalog.
 - `Art/` the cartoon drawings as SVG (`pieces.svg` for Lumber, generators and the soft shading filter; `stone.svg` for Stone; `roofing.svg` for Roofing and the Clay pit; `bakery.svg` for Bakery, the Flour sack and the bread basket; `garden.svg` for Garden and the Flower basket; `town.svg` for the cottage, the Warehouse, the Town Hall, the coin and the energy bolt). `tools/art/` renders them, the lumberyard, quarry and meadow scenes (`scene.mjs`) and the app icon (`icon.mjs`, drawn from the cottage) into the asset catalog.
-- `AppTests/` app tests (the game model, its town and bakery actions and notices, how storage groups pieces, art names, that every picture and font is bundled, text contrast), run on an iPhone simulator.
+- `AppTests/` app tests (the game model, its town, bakery and energy actions and notices, how storage groups pieces, art names, that every picture and font is bundled, text contrast), run on an iPhone simulator.
 - `project.yml` XcodeGen spec. `Mergevale.xcodeproj` and `App/Info.plist` are generated and not committed.
 - `.github/workflows/core-tests.yml` runs the core tests on Linux.
 - `docs/RELEASING.md` the TestFlight steps and the run log of each build.

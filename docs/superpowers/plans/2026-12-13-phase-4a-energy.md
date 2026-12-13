@@ -58,7 +58,7 @@ cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && xcodegen generate -q && x
 - Create: `Packages/MergevaleCore/Sources/MergevaleCore/Energy.swift`
 - Test: `Packages/MergevaleCore/Tests/MergevaleCoreTests/EnergyTests.swift`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `Packages/MergevaleCore/Tests/MergevaleCoreTests/EnergyTests.swift`:
 
@@ -162,11 +162,11 @@ final class EnergyTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run the core tests and check they fail**
+- [x] **Step 2: Run the core tests and check they fail**
 
 Run the core test command. Expected: compile errors, `cannot find 'Energy' in scope`.
 
-- [ ] **Step 3: Write `Energy.swift`**
+- [x] **Step 3: Write `Energy.swift`**
 
 Create `Packages/MergevaleCore/Sources/MergevaleCore/Energy.swift`:
 
@@ -271,11 +271,11 @@ public struct Energy: Hashable, Codable, Sendable {
 }
 ```
 
-- [ ] **Step 4: Run the core tests and check they pass**
+- [x] **Step 4: Run the core tests and check they pass**
 
 Expected: `Executed N tests, with 0 failures` (N is 248 plus the 10 new ones).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add Packages/MergevaleCore/Sources/MergevaleCore/Energy.swift Packages/MergevaleCore/Tests/MergevaleCoreTests/EnergyTests.swift
@@ -291,7 +291,7 @@ git commit -m "Core: the energy value (refill every 2 minutes up to 100, spendin
 - Modify: `Packages/MergevaleCore/Tests/MergevaleCoreTests/SaveUpgradeTests.swift`
 - Modify: `Packages/MergevaleCore/Tests/MergevaleCoreTests/GameStateTownTests.swift`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Add these three tests to `SaveUpgradeTests` (inside the class, after `testAnAmountOutOfRangeIsClampedAndTheSaveStillReads`). They use the file's existing helpers `gameWithCottage()` and `json(of:edit:)`:
 
@@ -339,11 +339,11 @@ grep -n "version, [56])\|currentVersion, [56])" SaveUpgradeTests.swift GameState
 
 Expected: every line printed ends in `6)` (5 lines in `SaveUpgradeTests.swift`, 1 in `GameStateTownTests.swift`).
 
-- [ ] **Step 2: Run the core tests and check they fail**
+- [x] **Step 2: Run the core tests and check they fail**
 
 Expected: compile error, `value of type 'GameState' has no member 'energy'`.
 
-- [ ] **Step 3: Add `energy` to `GameState`**
+- [x] **Step 3: Add `energy` to `GameState`**
 
 In `GameState.swift`:
 
@@ -401,11 +401,11 @@ and after `version = GameState.currentVersion` add:
         try container.encodeIfPresent(energy, forKey: .energy)
 ```
 
-- [ ] **Step 4: Run the core tests and check they pass**
+- [x] **Step 4: Run the core tests and check they pass**
 
 Expected: 0 failures.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add Packages/MergevaleCore/Sources/MergevaleCore/GameState.swift Packages/MergevaleCore/Tests/MergevaleCoreTests/SaveUpgradeTests.swift Packages/MergevaleCore/Tests/MergevaleCoreTests/GameStateTownTests.swift
@@ -423,7 +423,7 @@ git commit -m "Core: energy in the save (version 6); energy with no finished cot
 - Create: `Packages/MergevaleCore/Tests/MergevaleCoreTests/EnergyRulesTests.swift`
 - Modify: `Packages/MergevaleCore/Tests/MergevaleCoreTests/BlueprintTests.swift`, `BakeryTests.swift` (the `reachMilestones()` calls)
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `Packages/MergevaleCore/Tests/MergevaleCoreTests/EnergyRulesTests.swift`:
 
@@ -516,11 +516,11 @@ sed -i '' 's/reachMilestones()/reachMilestones(now: .distantPast)/g' BlueprintTe
 grep -rn "reachMilestones()" . || echo "none left"
 ```
 
-- [ ] **Step 2: Run the core tests and check they fail**
+- [x] **Step 2: Run the core tests and check they fail**
 
 Expected: compile errors, `value of type 'MilestoneNews' has no member 'energyStarted'` and an extra argument `now`.
 
-- [ ] **Step 3: Write the rule**
+- [x] **Step 3: Write the rule**
 
 In `GameState+Milestones.swift`:
 
@@ -586,11 +586,11 @@ Keep everything after `arrive(.bakery, news: &news)` as it is. Add `import Found
         return .decorPlaced(id: id, news: reachMilestones(now: now))
 ```
 
-- [ ] **Step 4: Run the core tests and check they pass**
+- [x] **Step 4: Run the core tests and check they pass**
 
 Expected: 0 failures. If an existing test now fails only because a `MilestoneNews` or `TownNews` it compares whole has `energyStarted` or `energyRefilled` set, add that flag to the test's expected value (ground rules) and list the test in your report.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add Packages/MergevaleCore/Sources/MergevaleCore Packages/MergevaleCore/Tests/MergevaleCoreTests
@@ -607,7 +607,7 @@ git commit -m "Core: energy turns on, full, with the first finished cottage and 
 - Modify: the tests that call `tap(_:rng:)`: `GameStateTests.swift`, `CodingTests.swift`, `BakeryTests.swift`, `TownHallTests.swift`
 - Modify: `App/Model/GameModel.swift` (one line, so the app still builds)
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Add to `EnergyRulesTests` (inside the class, at the end):
 
@@ -672,11 +672,11 @@ grep -n "\.tap(" GameStateTests.swift CodingTests.swift BakeryTests.swift TownHa
 
 If a call is printed as missing `now:`, add `now: .distantPast, ` before its `rng:` by hand.
 
-- [ ] **Step 2: Run the core tests and check they fail**
+- [x] **Step 2: Run the core tests and check they fail**
 
 Expected: compile errors, an extra argument `now`, and `type 'TapResult' has no member 'outOfEnergy'`.
 
-- [ ] **Step 3: Write the rule**
+- [x] **Step 3: Write the rule**
 
 In `GameState.swift`:
 
@@ -720,11 +720,11 @@ Leave the `.basket` and `default` cases as they are.
 
 3. In `App/Model/GameModel.swift`, in `tapCell(_:)`, change `let result = state.tap(c, rng: &generatorRNG)` to `let result = state.tap(c, now: clock(), rng: &generatorRNG)`. Task 6 adds the banner for the new result.
 
-- [ ] **Step 4: Run the core tests and the app tests and check they pass**
+- [x] **Step 4: Run the core tests and the app tests and check they pass**
 
 Expected: core 0 failures; app builds and 0 failures.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add Packages/MergevaleCore/Sources/MergevaleCore/GameState.swift Packages/MergevaleCore/Tests/MergevaleCoreTests App/Model/GameModel.swift
@@ -739,7 +739,7 @@ git commit -m "Core: a generator tap uses 1 energy once energy is on; with none 
 - Create: `App/Model/EnergyText.swift`
 - Test: `AppTests/EnergyTextTests.swift`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `AppTests/EnergyTextTests.swift`:
 
@@ -781,11 +781,11 @@ final class EnergyTextTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run the app tests and check they fail**
+- [x] **Step 2: Run the app tests and check they fail**
 
 Expected: compile errors, `cannot find 'EnergyText' in scope`.
 
-- [ ] **Step 3: Write `EnergyText.swift`**
+- [x] **Step 3: Write `EnergyText.swift`**
 
 Create `App/Model/EnergyText.swift`:
 
@@ -856,11 +856,11 @@ enum EnergyText {
 }
 ```
 
-- [ ] **Step 4: Run the app tests and check they pass**
+- [x] **Step 4: Run the app tests and check they pass**
 
 Expected: 0 failures.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add App/Model/EnergyText.swift AppTests/EnergyTextTests.swift
@@ -877,7 +877,7 @@ git commit -m "App: every energy sentence (banners, VoiceOver, milestones)"
 - Modify: `App/Views/NoticeBanner.swift` (only if it no longer compiles)
 - Test: `AppTests/GameModelEnergyTests.swift`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `AppTests/GameModelEnergyTests.swift`:
 
@@ -1003,11 +1003,11 @@ final class GameModelEnergyTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run the app tests and check they fail**
+- [x] **Step 2: Run the app tests and check they fail**
 
 Expected: compile errors, `value of type 'GameModel' has no member 'energyNow'` and `type 'Notice.Kind' has no member 'energy'`.
 
-- [ ] **Step 3: Write the model changes**
+- [x] **Step 3: Write the model changes**
 
 1. In `App/Model/Notice.swift`, add a kind after `notAllowed`:
 
@@ -1079,11 +1079,11 @@ with
 
 5. Change the comment on `clock` from "Phase 4 moves it to server time." to "Phase 4B moves it to the game clock."
 
-- [ ] **Step 4: Run the app tests and check they pass**
+- [x] **Step 4: Run the app tests and check they pass**
 
 Expected: the 7 new tests pass. Existing tests that check the first cottage's banner or a level banner will now fail, because those banners gain the energy sentences. For each, update only the expected text to what the app now shows (ground rules), and list every test you changed in your report. Then run again: 0 failures.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add App/Model AppTests App/Views/NoticeBanner.swift
@@ -1100,7 +1100,7 @@ git commit -m "App: the out-of-energy banner, energy read from the clock, and th
 - Modify: `App/Model/ArtNames.swift`
 - Create (by the export): `App/Resources/Assets.xcassets/Art/energy.imageset/`
 
-- [ ] **Step 1: Draw the bolt**
+- [x] **Step 1: Draw the bolt**
 
 In `Art/town.svg`, right after the `</symbol>` that closes `<symbol id="coin" ...>` and before `</defs>`, add:
 
@@ -1115,7 +1115,7 @@ In `Art/town.svg`, right after the `</symbol>` that closes `<symbol id="coin" ..
 
 A bolt, not a circle, so it never reads as a second coin.
 
-- [ ] **Step 2: Add it to the export list**
+- [x] **Step 2: Add it to the export list**
 
 In `tools/art/export.mjs`, in the `ART` list, change
 
@@ -1132,7 +1132,7 @@ to
 ];
 ```
 
-- [ ] **Step 3: Export, and keep only the new picture**
+- [x] **Step 3: Export, and keep only the new picture**
 
 ```bash
 cd /Users/flynnkavanaugh/Documents/GitHub/mergevale
@@ -1144,7 +1144,7 @@ ls App/Resources/Assets.xcassets/Art/energy.imageset
 
 Expected: the last `git status` shows only `?? App/Resources/Assets.xcassets/Art/energy.imageset/`, and the folder holds `Contents.json`, `energy@2x.png` and `energy@3x.png`. Look at `energy@3x.png` with the Read tool: a yellow bolt with an orange shadow on a transparent background.
 
-- [ ] **Step 4: Name it in `ArtNames`**
+- [x] **Step 4: Name it in `ArtNames`**
 
 In `App/Model/ArtNames.swift`, after `static let coin = "coin"`, add:
 
@@ -1155,7 +1155,7 @@ In `App/Model/ArtNames.swift`, after `static let coin = "coin"`, add:
 
 and change the type's doc comment "there is one `coin` and one bread basket" to "there is one `coin`, one `energy` bolt and one bread basket".
 
-- [ ] **Step 5: Build and commit**
+- [x] **Step 5: Build and commit**
 
 Run the app tests (expect 0 failures), then:
 
@@ -1172,7 +1172,7 @@ git commit -m "Art: the energy bolt"
 - Create: `App/Views/EnergyCount.swift`
 - Modify: `App/Views/ContentView.swift`
 
-- [ ] **Step 1: Write the view**
+- [x] **Step 1: Write the view**
 
 Create `App/Views/EnergyCount.swift`:
 
@@ -1226,7 +1226,7 @@ struct EnergyCount: View {
 }
 ```
 
-- [ ] **Step 2: Put it in the header**
+- [x] **Step 2: Put it in the header**
 
 In `App/Views/ContentView.swift`, change
 
@@ -1244,11 +1244,11 @@ to
                 CoinCount(coins: model.state.coins)
 ```
 
-- [ ] **Step 3: Build and run the app tests**
+- [x] **Step 3: Build and run the app tests**
 
 Run the app test command. Expected: 0 failures.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add App/Views/EnergyCount.swift App/Views/ContentView.swift
@@ -1262,8 +1262,8 @@ git commit -m "App: the energy count beside the coins on the board"
 **Files:**
 - Modify: `README.md`, `docs/superpowers/plans/2026-12-13-phase-4a-energy.md` (a Status section at the end)
 
-- [ ] **Step 1: Run both suites.** Record the counts.
-- [ ] **Step 2: Simulator check on the spare iPhone 17e (UDID E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED), from seeded saves, at the large, xxxLarge and largest accessibility text sizes:**
+- [x] **Step 1: Run both suites.** Record the counts.
+- [x] **Step 2: Simulator check on the spare iPhone 17e (UDID E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED), from seeded saves, at the large, xxxLarge and largest accessibility text sizes:**
   - a new game: no energy count in the header;
   - the first cottage finishing: the banner "Cottage finished! The Flour sack has arrived. Energy is on: ..." shows whole within 3 lines, and the count appears at 100;
   - energy at 0: a generator tap shows "Out of energy. 1 more in ..."; a bread basket tap still drops a piece;
@@ -1273,7 +1273,37 @@ git commit -m "App: the energy count beside the coins on the board"
   - the header holds the title, the energy count, the coins and New game on one line, each button with 44 points of tap room, and the board cells stay the size they were before 4A;
   - on a new game (no energy), the header looks the same as in a 3B screenshot: if the gap before the coins grew, the empty `TimelineView` takes spacing, so move the `if let` outside the `TimelineView`.
   If the header does not fit at the largest sizes, the fallbacks in order: remove `.layoutPriority(-1)` from `EnergyCount` in `ContentView` (it squeezes the count before the title shrinks); lower `EnergyCount`'s `dynamicTypeSize` cap to `.xLarge`; let the title's `minimumScaleFactor` go to 0.5. Record what was done.
-- [ ] **Step 3: The owner's backup** `build/saves/flynn-iphone17-save-2026-12-12.json` still decodes with the 4A core (version 6, energy off since it has no finished cottage).
-- [ ] **Step 4: README:** add energy to what the game does now, in one line.
-- [ ] **Step 5: Plan Status:** what changed from this plan, the checks and their results, what was left for later.
-- [ ] **Step 6: Commit** `Docs: phase 4A checks`.
+- [x] **Step 3: The owner's backup** `build/saves/flynn-iphone17-save-2026-12-12.json` still decodes with the 4A core (version 6, energy off since it has no finished cottage).
+- [x] **Step 4: README:** add energy to what the game does now, in one line.
+- [x] **Step 5: Plan Status:** what changed from this plan, the checks and their results, what was left for later.
+- [x] **Step 6: Commit** `Docs: phase 4A checks`.
+
+## Status
+
+Built on `phase-4a`, 2026-12-13. Core tests 273 (248 before 4A), app tests 222 (206 before), all passing.
+
+What was built:
+- `Energy` (points 0 to 100, 1 back every 2 minutes, leftover seconds kept, nothing banked while full, never counted backwards) and `GameState.energy`, nil until the first finished cottage. Saves are version 6; older saves load with energy off and the first catch-up turns it on, full, with its sentence.
+- `reachMilestones(now:)` turns energy on with the first finished cottage and fills it on each new level; `tap(_:now:rng:)` spends 1 per generator tap and refuses with `.outOfEnergy(nextIn:)` when there is none. Bread baskets, merges and the town use none.
+- The banners: "Out of energy. 1 more in 1 min 32 s.", "Energy 57 of 100. Full in 1 h 26 min." when the count is tapped, "Energy refilled." right after a level, "Energy is on: ..." at the end of the first cottage's banner.
+- The energy bolt (in `Art/town.svg`) and the count beside the coins on the board, hidden until energy is on, redrawn every 5 seconds, with a VoiceOver label.
+
+What changed from this plan:
+- Task 8's `.layoutPriority(-1)` on the energy count hid its number at the default text size (the simulator showed only the bolt). The header now gives the energy count and the coins their full width (`.fixedSize`), lets the title shrink to half size, uses spacing 8, and New game is a 44 point round arrow icon (VoiceOver: "New game"; it still asks first). The count shows only when energy is on, so a new game's header has no empty slot.
+- Review fixes: one definition of a finished cottage in the save check; the catch-up comment no longer claims every action catches up first (a board tap does not; the app catches up around it); a wait that is not a number cannot crash; a wait of an hour or more (only after the clock was set back) reads like a build time ("24 h 2 min"); tests for energy with only a cottage under construction, a Park bed reaching a level, a refused tap writing no save, tapping a full count and tapping before energy is on, New game turning energy off; the bolt in `BundledArtTests`. The New game icon shows its name large on a long press (Large Content Viewer).
+- The spec now says energy turns on at the catch-up that finishes the first cottage (not at the cottage's end time), and that the rules sit in `GameState+Milestones.swift` and `GameState.swift` rather than a new file.
+- The plan's sed for the version number missed `object["version"] as? Int, 5` in `SaveUpgradeTests`; it was changed by hand. One core test (`TownLevelTests.testBelowLevel2ThereIsNoLevelNewsAndNoFlowerBasket`) got an energy seed so its "no news" assert keeps its meaning. 14 app tests gained an energy sentence in their expected banner, and nothing else.
+
+Checks:
+- Reviews: core tasks 1 to 4 approved; app tasks 5 to 8 approved after fixes; the final whole-branch review found nothing critical and called the code ready, with minor fixes (README and RELEASING lines, two comments, the Large Content Viewer, the New game test), all made. It also checked that no action can write a save with energy on and no finished cottage, and that 0.3.0 can still read a version 6 save.
+- Simulator (spare iPhone 17e, a throwaway UI test from seeded saves, not committed), at the default, xxxLarge and the largest accessibility text sizes: a new game has no count; the first cottage's banner shows whole in 3 lines and the count reads full; at 0 energy a generator tap shows "Out of energy. 1 more in 1 min 22 s." and a bread basket still drops a piece; tapping the count shows "Energy 0 of 100. Full in 3 h 20 min."; reaching level 2 shows "Cottage finished! Town level 2! Energy refilled. The Warehouse blueprint is free to build. The Flower basket has arrived." in 3 lines at the largest size; the count went from 57 to 58 on its own 13 seconds after launch. Board cells stayed 43 points in every case, the same as before 4A. With 1,234 and 12,345 coins the counts stay whole at every size.
+- The owner's save backup (`build/saves/flynn-iphone17-save-2026-12-12.json`) reads with the 4A core as version 6 with energy off and no news.
+
+Left for later:
+- At xxxLarge and above with a 5 digit coin balance, the title shortens to "Mergev...". The counts stay whole.
+- "Energy refilled." is said on a new level even when the bar was already full.
+- Pacing, an estimate from the code: an average tap gives 1.15 tier 1 pieces, a cottage needs 128, so level 2 (2 more cottages after energy turns on) takes about 223 taps against a full bar of 100, roughly 4 hours of refill before bread baskets and shop pieces. The numbers (cap 100, 2 minutes a point) are constants in `Energy.swift` to tune after testers play.
+- Two rare banners likely need 4 lines where the banner shows 3 (measured by the final review with the bundled font, not seen on the simulator): opening a save from before 3B with finished cottages (about 175 characters; the cut text is "Energy is on...") and one action catching up two build ends that reach a level (about 170). No tester has such a save. VoiceOver reads the whole text. The fallback is dropping "Energy refilled." from a banner that already has 3 sentences, or letting such a banner run to 4 lines.
+- A generator tap in the half second between a build's end and the app's wake-up for it is counted before that build's news (for example refused at 0 energy just before a level refills it).
+- The core tests have not run on GitHub Actions for this branch: it is not pushed.
+- Not tested: a real phone, VoiceOver start to finish, a narrower phone than the 17e.

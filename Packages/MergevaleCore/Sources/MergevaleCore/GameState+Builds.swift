@@ -43,8 +43,8 @@ extension GameState {
     /// Nothing ever finishes before its end, so setting the clock back changes nothing.
     ///
     /// Safe to call any time; calling it twice with the same `now` finds nothing the second time. Every town action that
-    /// takes `now` calls it first. A board tap does not, since its result cannot carry the news; the app catches up before
-    /// a tap and also on its own, and shows what it returns.
+    /// takes `now` calls it first. A board tap does not, since its result cannot carry the news; the app catches up on its
+    /// own when it opens, when it comes to the front and at each build end, and shows what it returns.
     @discardableResult
     public mutating func catchUp(now: Date) -> TownNews {
         var news = TownNews()
