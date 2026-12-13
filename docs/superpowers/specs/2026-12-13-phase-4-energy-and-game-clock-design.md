@@ -1,6 +1,6 @@
 # Mergevale phase 4 design: energy and the game clock
 
-Date: 2026-12-13. Status: draft for Flynn. Flynn asked to start planning Phase 4 and, as his standing rule, to go with the recommended option and stop only for large decisions. Every choice below is the recommended one; the six large decisions in section 2 wait for Flynn's yes. Builds on the main spec (`2026-12-10-mergevale-design.md`) and phase 3 (`2026-12-12-phase-3-builds-and-levels-design.md`). Branch `phase-4`, made from `phase-3b` (PR #2, not merged yet).
+Date: 2026-12-13. Status: decided. Flynn asked to start planning Phase 4 and, as his standing rule, to go with the recommended option and stop only for large decisions. Every choice below is the recommended one; Flynn approved the design, including the six large decisions in section 2, on 2026-12-13. Builds on the main spec (`2026-12-10-mergevale-design.md`) and phase 3 (`2026-12-12-phase-3-builds-and-levels-design.md`). Branch `phase-4`, on `main` after PR #2 (3A and 3B) was merged; 4A is built on `phase-4a`.
 
 ## 1. Goal
 
@@ -14,7 +14,7 @@ Phase 4 adds:
 
 The generator cooldown is left out (decision 3).
 
-## 2. Large decisions taken with the recommended option (Flynn to confirm)
+## 2. Large decisions taken with the recommended option (approved 2026-12-13)
 
 1. Two parts, each with its own plan, branch and review:
    - 4A, energy. It runs on the phone's clock, as every timer does today. It has no network and needs no new art beyond an energy symbol.
@@ -26,7 +26,7 @@ The generator cooldown is left out (decision 3).
 3. No generator rests in Phase 4. With the game plan's "rest 1 hour after 20 taps", one Timber wall (about 28 Tool shed taps) would rest the Tool shed at least once, and the first cottage would take hours. Energy is the one gate until tester numbers say otherwise.
 4. The game clock needs no server of our own:
    - Between checks, time is measured with the phone's time since it was last restarted, which the clock setting does not change.
-   - When online, the time is read from the Date line of the game's own web page on GitHub Pages (`https://fkavo6.github.io/mergevale/`), the page that will also hold the privacy policy. GitHub Pages already serves TileStride's privacy policy; on 2026-12-13 its Date line matched the Mac's clock to the second, on a cache hit as well as a miss.
+   - When online, the time is read from the Date line of the game's own web page on GitHub Pages (`https://fkavo6.github.io/mergevale/`), the page that will also hold the privacy policy, with contact@dunewaterstudio.com as its contact (Flynn, 2026-12-13). GitHub Pages already serves TileStride's privacy policy; on 2026-12-13 its Date line matched the Mac's clock to the second, on a cache hit as well as a miss.
    - Game time never goes back. If it ever got ahead of real time, it stands still until real time catches up, so nothing finished is undone.
    - This is the app's first network request. It sends no player data. The privacy manifest gains the "time since restart" reason, and the App Privacy answers should stay "Data Not Collected" (to confirm in App Store Connect).
    - Other options: (b) a small server of our own (for example a free Cloudflare Worker), which needs a new account and something to keep running; (c) keep the phone's clock until the store in Phase 5, when skipping timers costs Gems.
