@@ -4364,7 +4364,7 @@ Every edit in Tasks 1 to 11 was applied in order to a scratch clone of `phase-3b
 
 ## Status
 
-Built on `phase-3b`, 2026-12-12. Core tests 245 (191 before 3B), app tests 203 (168 before), all passing after each task; after the Task 12 fixes, core 247 and app 204.
+Built on `phase-3b`, 2026-12-12. Core tests 245 (191 before 3B), app tests 203 (168 before), all passing after each task; after the Task 12 fixes and the final review's, core 248 and app 205.
 
 What was built:
 - The Garden chain (Bud, Flower, Bouquet, Planter, Flower bed, Park bed), the Flower basket, the Park bed and Town Hall buildings with their pictures, and the meadow scene while the Town Hall needs its Park bed.
@@ -4390,9 +4390,12 @@ Task 12 (the controller's checks), 2026-12-12:
 - The level line moved beside the Town title (`1622287`): under it, the header was 20 points taller and town tiles were 42 points at xxxLarge and up. Beside it the header is as tall as in 3A, the level wraps to two lines at those sizes, and the bar shows only up to the standard text size. This is the plan's Task 10 fallback, keeping the bar where it fits. Spec 5.7, the README and RELEASING say "beside".
 - The throwaway UI test (9 scenarios, on a spare iPhone 17e, not the one named above, so it did not collide with the reviewer) passed; the list is in the RELEASING run log. Two points differ from the list above: the save sits at `Library/Application Support/mergevale-save.json`; and banner timing was not measured on screen, because XCUITest's launch returns only after the banner is up, so the test checks only that a 104 character banner goes within 9 seconds of launch. The time rule itself is pinned by the app's unit tests.
 - Not checked: the gift bubble appearing at midnight by moving the simulator clock; a real phone; VoiceOver from start to finish.
-- The version is 0.3.0 (1) (`b1a87f2`). The Release compile check, the archive (`build/Mergevale.xcarchive`) and the compliance scan passed; details are in the RELEASING run log. No upload.
+- The version is 0.3.0 (1) (`b1a87f2`). The Release compile check, the archive (`build/Mergevale.xcarchive`, made again from `4c7e764` after the final review) and the compliance scan passed; details are in the RELEASING run log. No upload.
+- The final whole-branch review (`79bad0b..c057d10`) found no critical or important issues and called the branch ready for the tester build. Fixed from its minor findings: the full storage exception had let storage take every part the blueprint still needed (it could read "15 of 6"); it now takes one when storage is exactly full (`2698b6f`). The Town Hall tile's gift text is now tested through the model, not only the label function (`4c7e764`). Left, and listed below: two catch-ups held under a cover read as two sentences, and crossing two levels at once groups the sentences by kind.
 
 Left for later:
+- News held under a cover from two separate catch-ups is joined as two sentences ("Cottage finished! Warehouse finished! Storage holds 16.") where spec 4.3 gives "Cottage and Warehouse finished!" for finishes in one catch-up. Holding the merged news and wording it once at close would fix it.
+- Crossing two levels in one catch-up (only an old save with 8 cottages can) groups the sentences by kind: both levels, then both freed blueprints, then the arrivals, about 150 characters. Pairing each level with its own unlock would read better.
 - Held catch-up news lives only in memory. If the app is closed while a sheet or dialog is open, the game is already saved with the new level or finished building, but the news that waited is not told.
 - The board's resting hint still names only the Tool shed, Clay pit and Quarry cart.
 - Tapping the Town Hall while its gift waits and the board is full shows the full board banner each time, so the tap never picks the Town Hall up for moving. Long press, or VoiceOver's "Pick up to move", still does.
