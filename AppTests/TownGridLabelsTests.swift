@@ -38,6 +38,14 @@ final class TownGridLabelsTests: XCTestCase {
         XCTAssertEqual(label(.warehouse, waiting: 0), "Warehouse, storage for 10 more, column 3, row 8")
     }
 
+    func testAParkBedReadsItsCharm() {
+        XCTAssertEqual(label(.parkbed, waiting: 0), "Park bed, 5 Charm, column 3, row 8")
+    }
+
+    func testTheTownHallReadsItsName() {
+        XCTAssertEqual(label(.townhall, waiting: 0), "Town Hall, column 3, row 8")
+    }
+
     // MARK: Buildings under way
 
     private func underWay(_ kind: BuildingKind) -> Building {

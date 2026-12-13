@@ -89,4 +89,59 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(Economy.roadPrice, 5)
         XCTAssertEqual(Economy.startingRoad, [Coord(3, 7), Coord(3, 8), Coord(3, 9)])
     }
+
+    // MARK: Phase 3B
+
+    func testGardenChainMatchesTheSpec() {
+        let garden = Catalog.chain(.garden)
+        XCTAssertEqual(garden.name, "Garden")
+        XCTAssertEqual(garden.tierNames, ["Bud", "Flower", "Bouquet", "Planter", "Flower bed", "Park bed"])
+        XCTAssertEqual(garden.townPieceKind, .decor)
+        XCTAssertEqual(Catalog.generator(.garden).name, "Flower basket")
+        XCTAssertEqual(Catalog.generator(.garden).dropWeights, [85, 15])
+    }
+
+    func testParkBedSpec() {
+        let bed = Catalog.building(.parkbed)
+        XCTAssertEqual(bed.name, "Park bed")
+        XCTAssertEqual(bed.width, 1)
+        XCTAssertEqual(bed.height, 1)
+        XCTAssertEqual(bed.parts, [PartNeed(item: Item(chain: .garden, tier: 6), count: 1)])
+        XCTAssertEqual(bed.output, .nothing)
+        XCTAssertFalse(bed.makesSomething, "it needs no road")
+        XCTAssertEqual(bed.buildSeconds, 0)
+        XCTAssertFalse(Catalog.isOnePerTown(.parkbed), "any number")
+    }
+
+    func testTownHallSpec() {
+        let hall = Catalog.building(.townhall)
+        XCTAssertEqual(hall.name, "Town Hall")
+        XCTAssertEqual(hall.width, 3)
+        XCTAssertEqual(hall.height, 3)
+        XCTAssertEqual(hall.parts, [
+            PartNeed(item: Item(chain: .lumber, tier: 6), count: 4),
+            PartNeed(item: Item(chain: .stone, tier: 6), count: 3),
+            PartNeed(item: Item(chain: .roofing, tier: 6), count: 2),
+            PartNeed(item: Item(chain: .garden, tier: 6), count: 1),
+        ], "walls, foundations, roofs, then the Park bed")
+        XCTAssertEqual(hall.partCount, 10)
+        XCTAssertEqual(hall.output, .nothing)
+        XCTAssertFalse(hall.makesSomething, "it works with or without a road")
+        XCTAssertEqual(hall.buildSeconds, 4 * 3600)
+        XCTAssertTrue(Catalog.isOnePerTown(.townhall))
+    }
+
+    func testPhase3BNumbers() {
+        XCTAssertEqual(Economy.townHallBuildSeconds, 14_400)
+        XCTAssertEqual(Economy.townHallBuilders, 1)
+        XCTAssertEqual(Economy.residentsPerCottage, 2)
+        XCTAssertEqual(Economy.charmPerParkBed, 5)
+        XCTAssertEqual(Economy.levelPoints, [6, 16])
+        XCTAssertEqual(Economy.flowerBasketLevel, 2)
+        XCTAssertEqual(Economy.warehouseLevel, 2)
+        XCTAssertEqual(Economy.townHallLevel, 3)
+        XCTAssertEqual(Economy.townHallBuyableFromLevel, 2)
+        XCTAssertEqual(Economy.townHallBlueprintPrice, 300)
+        XCTAssertEqual(Economy.giftCoins, 25)
+    }
 }

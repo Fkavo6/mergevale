@@ -1,10 +1,13 @@
 import Foundation
 
-/// A building the town can hold. Phase 2B adds the oven and the Warehouse.
+/// A building the town can hold. Phase 2B adds the oven and the Warehouse; phase 3B the Park bed and the Town Hall.
 public enum BuildingKind: String, Codable, CaseIterable, Sendable {
     case cottage
     case oven
     case warehouse
+    /// A Park bed placed on the town as decor. It raises Town Charm (phase 3 spec section 5.1).
+    case parkbed
+    case townhall
 }
 
 /// How many of one town piece a blueprint needs.
@@ -132,6 +135,31 @@ extension Catalog {
                 output: .nothing,
                 buildSeconds: Economy.warehouseBuildSeconds
             )
+        case .parkbed:
+            return BuildingSpec(
+                kind: .parkbed,
+                name: "Park bed",
+                width: 1,
+                height: 1,
+                parts: [PartNeed(item: Item(chain: .garden, tier: 6), count: 1)],
+                output: .nothing,
+                buildSeconds: 0
+            )
+        case .townhall:
+            return BuildingSpec(
+                kind: .townhall,
+                name: "Town Hall",
+                width: 3,
+                height: 3,
+                parts: [
+                    PartNeed(item: Item(chain: .lumber, tier: 6), count: 4),
+                    PartNeed(item: Item(chain: .stone, tier: 6), count: 3),
+                    PartNeed(item: Item(chain: .roofing, tier: 6), count: 2),
+                    PartNeed(item: Item(chain: .garden, tier: 6), count: 1),
+                ],
+                output: .nothing,
+                buildSeconds: Economy.townHallBuildSeconds
+            )
         }
     }
 
@@ -148,7 +176,7 @@ extension Catalog {
 
     /// True for a building the town may have only one of, blueprint or finished.
     public static func isOnePerTown(_ kind: BuildingKind) -> Bool {
-        kind == .warehouse
+        kind == .warehouse || kind == .townhall
     }
 
     /// The building a producer piece becomes when it is put on the town: the top tier piece of a producer chain, by its
@@ -157,7 +185,7 @@ extension Catalog {
         guard item.isTopTier, chain(item.chain).townPieceKind == .producer else { return nil }
         switch item.chain {
         case .bakery: return .oven
-        case .lumber, .stone, .roofing: return nil
+        case .lumber, .stone, .roofing, .garden: return nil
         }
     }
 }

@@ -270,8 +270,8 @@ struct TownGridView: View {
         return "\(b.spec.name), being built, ready in \(BuildTime.spoken(timeLeft)), \(place)"
     }
 
-    /// What VoiceOver reads for a finished building: the cottage's coins, the oven's bread baskets, or the Warehouse's
-    /// storage.
+    /// What VoiceOver reads for a finished building: the cottage's coins, the oven's bread baskets, the Warehouse's
+    /// storage, a Park bed's Charm, or the Town Hall.
     static func finishedLabel(_ b: Building, waiting: Int, needsRoad: Bool, place: String) -> String {
         switch b.kind {
         case .cottage:
@@ -283,6 +283,10 @@ struct TownGridView: View {
             return "\(b.spec.name), \(baskets) to collect\(road), \(place)"
         case .warehouse:
             return "\(b.spec.name), storage for \(Economy.warehouseStorage) more, \(place)"
+        case .parkbed:
+            return "\(b.spec.name), \(Economy.charmPerParkBed) Charm, \(place)"
+        case .townhall:
+            return "\(b.spec.name), \(place)"
         }
     }
 }

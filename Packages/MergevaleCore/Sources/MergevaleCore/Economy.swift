@@ -28,4 +28,26 @@ public enum Economy {
     public static let cottageBuildSeconds: TimeInterval = 15 * 60
     /// Seconds a builder takes for the Warehouse.
     public static let warehouseBuildSeconds: TimeInterval = 60 * 60
+    /// Seconds a builder takes for the Town Hall (phase 3 spec section 3).
+    public static let townHallBuildSeconds: TimeInterval = 4 * 60 * 60
+    /// Builders a finished Town Hall adds.
+    public static let townHallBuilders = 1
+    /// Residents each finished cottage brings (phase 3 spec section 5.3).
+    public static let residentsPerCottage = 2
+    /// Town Charm each Park bed placed as decor brings.
+    public static let charmPerParkBed = 5
+    /// Town points that reach level 2 and level 3. Level 1 needs none; level 3 is the top level in phase 3.
+    public static let levelPoints = [6, 16]
+    /// The town level at which the Flower basket arrives on the board.
+    public static let flowerBasketLevel = 2
+    /// The town level that makes the Warehouse blueprint free.
+    public static let warehouseLevel = 2
+    /// The town level that makes the Town Hall blueprint free.
+    public static let townHallLevel = 3
+    /// The town level from which the Town Hall blueprint can be bought. It needs a Park bed, which needs the Garden.
+    public static let townHallBuyableFromLevel = 2
+    /// Coins that buy the Town Hall blueprint before its level is reached.
+    public static let townHallBlueprintPrice = 300
+    /// Coins in the Town Hall's daily gift. The gift also drops one bread basket.
+    public static let giftCoins = 25
 }
