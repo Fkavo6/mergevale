@@ -14,6 +14,68 @@ final class ViewTextTests: XCTestCase {
         XCTAssertEqual(Catalog.building(.warehouse).buyTitle(price: 120), "Buy Warehouse blueprint, 120 coins")
     }
 
+    /// A new game with `cottages` finished cottages and `parkBeds` Park beds placed as decor, its milestones handed out.
+    private func town(cottages: Int, parkBeds: Int = 0) -> GameState {
+        var g = GameState.newGame()
+        for i in 0..<cottages {
+            var b = Building(id: i + 1, kind: .cottage, origin: Coord((i % 4) * 2, (i / 4) * 2))
+            b.parts = Catalog.building(.cottage).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+            b.isFinished = true
+            g.town.buildings.append(b)
+        }
+        for j in 0..<parkBeds {
+            var bed = Building(id: cottages + j + 1, kind: .parkbed, origin: Coord(7, 9 - j))
+            bed.parts = [Item(chain: .garden, tier: 6)]
+            bed.isFinished = true
+            g.town.buildings.append(bed)
+        }
+        g.town.nextBuildingID = cottages + parkBeds + 1
+        g.catchUp(now: Date(timeIntervalSince1970: 3_000_000))
+        return g
+    }
+
+    func testAtLevel1TheMenuOffersTheCottageAndTheWarehouseAndSaysWhenTheTownHallCanBeBought() {
+        let g = town(cottages: 0)
+        XCTAssertEqual(
+            TownToolRow.menuButtons(in: g).map(\.title),
+            ["Cottage, 2 by 2", "Buy Warehouse blueprint, 120 coins"],
+            "no Town Hall button below level 2"
+        )
+        XCTAssertEqual(TownToolRow.menuMessage(in: g), [
+            "Cottage, 2 by 2: needs 2 Timber walls, 1 Stone foundation, 1 Roof",
+            "Warehouse: free at town level 2 (you are level 1), or buy it now for 120 coins.",
+            "Town Hall: free at town level 3 (you are level 1). It can be bought from level 2.",
+        ].joined(separator: "\n"))
+    }
+
+    func testAtLevel2TheMenuOffersToBuyTheTownHall() {
+        let g = town(cottages: 3)
+        XCTAssertEqual(
+            TownToolRow.menuButtons(in: g),
+            [
+                TownToolRow.MenuButton(title: "Cottage, 2 by 2", kind: .cottage, buys: false),
+                TownToolRow.MenuButton(title: "Warehouse, 3 by 2", kind: .warehouse, buys: false),
+                TownToolRow.MenuButton(title: "Buy Town Hall blueprint, 300 coins", kind: .townhall, buys: true),
+            ]
+        )
+        XCTAssertEqual(TownToolRow.menuMessage(in: g), [
+            "Cottage, 2 by 2: needs 2 Timber walls, 1 Stone foundation, 1 Roof",
+            "Warehouse, 3 by 2: needs 4 Timber walls, 2 Stone foundations, 1 Roof",
+            "Town Hall: free at town level 3 (you are level 2), or buy it now for 300 coins.",
+        ].joined(separator: "\n"))
+    }
+
+    func testAtLevel3TheMenuOffersAllThreeBlueprints() {
+        let g = town(cottages: 8)
+        XCTAssertEqual(
+            TownToolRow.menuButtons(in: g).map(\.title),
+            ["Cottage, 2 by 2", "Warehouse, 3 by 2", "Town Hall, 3 by 3"]
+        )
+        XCTAssertTrue(
+            TownToolRow.menuMessage(in: g).hasSuffix("Town Hall, 3 by 3: needs 4 Timber walls, 3 Stone foundations, 2 Roofs, 1 Park bed")
+        )
+    }
+
     // MARK: Tool row
 
     private func instruction(_ mode: TownMode, _ state: GameState = GameState.newGame()) -> String {

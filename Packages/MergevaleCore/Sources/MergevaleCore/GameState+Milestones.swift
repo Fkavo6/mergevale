@@ -26,9 +26,9 @@ extension GameState {
     }
 
     /// Hands out what the town has earned so far: each town level reached since the last call (phase 3 spec section 5.3),
-    /// the Flour sack once a cottage is finished, the Flower basket at level 2, and each blueprint whose cottage goal is
-    /// reached. Safe to call any time; a milestone already reached does nothing. Called at the end of every
-    /// `catchUp(now:)`.
+    /// the Flour sack once a cottage is finished, the Flower basket at level 2, and each blueprint whose level is reached
+    /// (the Warehouse at 2, the Town Hall at 3). Safe to call any time; a milestone already reached does nothing. Called at
+    /// the end of every `catchUp(now:)`.
     @discardableResult
     public mutating func reachMilestones() -> MilestoneNews {
         var news = MilestoneNews()
@@ -44,8 +44,9 @@ extension GameState {
             arrive(.garden, news: &news)
         }
         for kind in Catalog.blueprintKinds {
-            guard let unlock = Catalog.unlock(kind), !ownedBlueprints.contains(kind),
-                  finishedCottages >= unlock.cottagesNeeded else { continue }
+            guard let unlock = Catalog.unlock(kind), !ownedBlueprints.contains(kind), level >= unlock.levelNeeded else {
+                continue
+            }
             ownedBlueprints.insert(kind)
             news.unlocked.append(kind)
         }

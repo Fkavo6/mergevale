@@ -1,0 +1,126 @@
+import MergevaleCore
+import XCTest
+@testable import Mergevale
+
+/// Phase 3B through the model: the Town Hall blueprint, its second builder and its daily gift, and where a Park bed goes.
+@MainActor
+final class GameModelGardenTests: XCTestCase {
+    private var folder: URL!
+    private final class Clock {
+        var now = Date(timeIntervalSince1970: 3_000_000)
+    }
+    private let clock = Clock()
+    private let parkBed = Item(chain: .garden, tier: 6)
+    /// Where the tests put the Town Hall: 3 by 3 from (0,4), clear of the cottages and the road.
+    private let hallTile = Coord(0, 4)
+
+    override func setUpWithError() throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+
+    override func tearDownWithError() throws {
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    // MARK: Helpers
+
+    private var saveURL: URL { folder.appendingPathComponent("save.json") }
+
+    /// Days start at midnight in GMT+14, as in `GameModelBakeryTests`: the clock's 3,000,000 seconds is 07:20 on 5 Feb
+    /// 1970 there, and the next midnight is at 3,060,000.
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 14 * 3600) ?? .gmt
+        return calendar
+    }
+
+    private func makeModel(_ state: GameState) throws -> GameModel {
+        try JSONEncoder().encode(state).write(to: saveURL)
+        let clock = self.clock
+        return GameModel(saveURL: saveURL, clock: { clock.now }, calendar: calendar)
+    }
+
+    private func saved() throws -> GameState {
+        try JSONDecoder().decode(GameState.self, from: Data(contentsOf: saveURL))
+    }
+
+    private func parts(_ kind: BuildingKind) -> [Item] {
+        Catalog.building(kind).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+    }
+
+    private func finished(_ kind: BuildingKind, id: Int, at origin: Coord) -> Building {
+        var b = Building(id: id, kind: kind, origin: origin)
+        b.parts = parts(kind)
+        b.isFinished = true
+        b.earningSince = clock.now
+        return b
+    }
+
+    /// A new game with `cottages` finished cottages along the top rows (ids from 1), its milestones handed out, so a model
+    /// made from it opens with no banner; then `storage` goes into storage.
+    private func town(cottages: Int, storage: [Item] = []) -> GameState {
+        var g = GameState.newGame()
+        for i in 0..<cottages {
+            g.town.buildings.append(finished(.cottage, id: i + 1, at: Coord((i % 4) * 2, (i / 4) * 2)))
+        }
+        g.town.nextBuildingID = cottages + 1
+        g.catchUp(now: clock.now)
+        g.storage = storage
+        return g
+    }
+
+    /// Puts a blueprint of `kind` at `origin` and fills it through the core, leaving out the parts in `missing`. Storage is
+    /// kept as it was. Returns the blueprint's id.
+    @discardableResult
+    private func addBlueprint(_ kind: BuildingKind, at origin: Coord, missing: [Item] = [], to g: inout GameState) -> Int {
+        let kept = g.storage
+        g.ownedBlueprints.insert(kind)
+        guard case .placed(let id) = g.placeBlueprint(kind, at: origin) else {
+            XCTFail("the \(kind) blueprint did not fit")
+            return 0
+        }
+        var partsIn = parts(kind)
+        for item in missing {
+            partsIn.remove(at: partsIn.firstIndex(of: item)!)
+        }
+        g.storage = partsIn
+        while !g.storage.isEmpty {
+            _ = g.addPart(fromStorage: 0, now: clock.now)
+        }
+        g.storage = kept
+        return id
+    }
+
+    /// A level 2 town (3 cottages) with a finished Town Hall at (0,4).
+    private func townWithFinishedHall() -> (GameState, Int) {
+        var g = town(cottages: 3)
+        let id = g.town.nextBuildingID
+        g.town.buildings.append(finished(.townhall, id: id, at: hallTile))
+        g.town.nextBuildingID += 1
+        return (g, id)
+    }
+
+    // MARK: Level 3 and the Town Hall blueprint
+
+    func testLevel3FreesTheTownHallBlueprint() throws {
+        var g = town(cottages: 7)  // 14 points: level 2
+        addBlueprint(.cottage, at: Coord(6, 2), to: &g)  // the eighth, ready in 15 minutes
+        let model = try makeModel(g)
+        XCTAssertNil(model.notice)
+        clock.now = clock.now.addingTimeInterval(901)
+        model.catchUp()
+        XCTAssertEqual(model.notice?.text, "Cottage finished! Town level 3! The Town Hall blueprint is free to build.")
+        XCTAssertTrue(try saved().owns(.townhall))
+    }
+
+    func testTheTownHallCannotBeBoughtAtLevel1() throws {
+        var g = town(cottages: 1)
+        g.coins = 1_000
+        let model = try makeModel(g)
+        model.buyBlueprint(.townhall)
+        XCTAssertEqual(model.state.coins, 1_000)
+        XCTAssertFalse(model.state.owns(.townhall))
+        XCTAssertEqual(model.townMode, .idle)
+    }
+}

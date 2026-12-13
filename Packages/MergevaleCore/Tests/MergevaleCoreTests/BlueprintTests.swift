@@ -69,18 +69,18 @@ final class BlueprintTests: XCTestCase {
         XCTAssertEqual(g.collect(from: id, now: start), .nothingToCollect)
     }
 
-    func testTheBuildMenuOffersTheCottageAndTheWarehouse() {
-        XCTAssertEqual(Catalog.blueprintKinds, [.cottage, .warehouse])
+    func testTheBuildMenuOffersTheCottageTheWarehouseAndTheTownHall() {
+        XCTAssertEqual(Catalog.blueprintKinds, [.cottage, .warehouse, .townhall])
         XCTAssertNil(Catalog.unlock(.cottage))
-        XCTAssertEqual(Catalog.unlock(.warehouse), BlueprintUnlock(cottagesNeeded: 3, price: 120))
+        XCTAssertEqual(Catalog.unlock(.warehouse), BlueprintUnlock(levelNeeded: 2, price: 120, buyableFromLevel: 1))
         XCTAssertTrue(Catalog.isOnePerTown(.warehouse))
         XCTAssertFalse(Catalog.isOnePerTown(.cottage))
     }
 
     func testTheWarehouseGoalAndPriceComeFromEconomy() {
-        XCTAssertEqual(Economy.warehouseCottageGoal, 3)
+        XCTAssertEqual(Economy.warehouseLevel, 2)
         XCTAssertEqual(Economy.warehouseBlueprintPrice, 120)
-        XCTAssertEqual(Catalog.unlock(.warehouse), BlueprintUnlock(cottagesNeeded: Economy.warehouseCottageGoal, price: Economy.warehouseBlueprintPrice))
+        XCTAssertEqual(Catalog.unlock(.warehouse), BlueprintUnlock(levelNeeded: Economy.warehouseLevel, price: Economy.warehouseBlueprintPrice, buyableFromLevel: 1))
     }
 
     func testTheOvenIsNotOwnedLikeABlueprint() {
@@ -93,7 +93,7 @@ final class BlueprintTests: XCTestCase {
     func testBlueprintStatus() {
         var g = GameState.newGame()
         XCTAssertEqual(g.blueprintStatus(.cottage), .ready)
-        XCTAssertEqual(g.blueprintStatus(.warehouse), .toGet(price: 120, cottagesNeeded: 3, cottagesFinished: 0))
+        XCTAssertEqual(g.blueprintStatus(.warehouse), .toGet(price: 120, levelNeeded: 2, buyableFromLevel: 1, level: 1))
         g.ownedBlueprints = [.warehouse]
         XCTAssertEqual(g.blueprintStatus(.warehouse), .ready)
         _ = g.placeBlueprint(.warehouse, at: Coord(0, 0))
@@ -157,7 +157,7 @@ final class BlueprintTests: XCTestCase {
         build(.cottage, at: Coord(1, 6), in: &g)
         let second = build(.cottage, at: Coord(4, 6), in: &g)
         XCTAssertEqual(second.milestones.unlocked, [])
-        XCTAssertEqual(g.blueprintStatus(.warehouse), .toGet(price: 120, cottagesNeeded: 3, cottagesFinished: 2))
+        XCTAssertEqual(g.blueprintStatus(.warehouse), .toGet(price: 120, levelNeeded: 2, buyableFromLevel: 1, level: 1))
         let third = build(.cottage, at: Coord(1, 8), in: &g)
         XCTAssertEqual(third.milestones.unlocked, [.warehouse])
         XCTAssertTrue(g.owns(.warehouse))
@@ -173,5 +173,97 @@ final class BlueprintTests: XCTestCase {
         }
         XCTAssertEqual(unlocked, [])
         XCTAssertEqual(g.reachMilestones().unlocked, [])
+    }
+
+    // MARK: Unlocks by town level (phase 3B)
+
+    /// `count` finished cottages along the top rows, ids from 1.
+    func cottages(_ count: Int) -> [Building] {
+        (0..<count).map { i in
+            var b = Building(id: i + 1, kind: .cottage, origin: Coord((i % 4) * 2, (i / 4) * 2))
+            b.parts = Catalog.building(.cottage).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+            b.isFinished = true
+            b.earningSince = start
+            return b
+        }
+    }
+
+    /// A new game with `count` finished cottages, its milestones handed out.
+    func game(cottages count: Int) -> GameState {
+        var g = GameState.newGame()
+        g.town.buildings = cottages(count)
+        g.town.nextBuildingID = count + 1
+        g.catchUp(now: start)
+        return g
+    }
+
+    func testTheTownHallIsFreeAtLevel3OrBoughtFromLevel2() {
+        XCTAssertEqual(Catalog.unlock(.townhall), BlueprintUnlock(levelNeeded: 3, price: 300, buyableFromLevel: 2))
+        XCTAssertNil(Catalog.unlock(.parkbed), "a Park bed is never a blueprint")
+        XCTAssertFalse(Catalog.blueprintKinds.contains(.parkbed))
+    }
+
+    func testTheBlueprintStatusCarriesTheLevelsTheMenuNeeds() {
+        let level1 = game(cottages: 0)
+        XCTAssertEqual(level1.blueprintStatus(.townhall), .toGet(price: 300, levelNeeded: 3, buyableFromLevel: 2, level: 1))
+        let level2 = game(cottages: 3)
+        XCTAssertEqual(level2.blueprintStatus(.warehouse), .ready, "free at level 2")
+        XCTAssertEqual(level2.blueprintStatus(.townhall), .toGet(price: 300, levelNeeded: 3, buyableFromLevel: 2, level: 2))
+    }
+
+    func testTheTownHallCannotBeBoughtAtLevel1() {
+        var g = game(cottages: 0)
+        g.coins = 1_000
+        XCTAssertEqual(g.buyBlueprint(.townhall), .notYet(fromLevel: 2))
+        XCTAssertEqual(g.coins, 1_000)
+        XCTAssertFalse(g.owns(.townhall))
+        XCTAssertEqual(g.placeBlueprint(.townhall, at: Coord(0, 4)), .notOwned)
+    }
+
+    func testTheTownHallIsBoughtFromLevel2() {
+        var g = game(cottages: 3)
+        g.coins = 299
+        XCTAssertEqual(g.buyBlueprint(.townhall), .notEnoughCoins(price: 300))
+        g.coins = 300
+        XCTAssertEqual(g.buyBlueprint(.townhall), .bought)
+        XCTAssertEqual(g.coins, 0)
+        XCTAssertTrue(g.owns(.townhall))
+        XCTAssertEqual(g.placeBlueprint(.townhall, at: Coord(0, 4)), .placed(id: 4))
+        XCTAssertEqual(g.blueprintStatus(.townhall), .alreadyInTown)
+        XCTAssertEqual(g.placeBlueprint(.townhall, at: Coord(4, 4)), .alreadyInTown, "one per town")
+    }
+
+    func testTheWarehouseCanStillBeBoughtAtLevel1() {
+        var g = game(cottages: 0)
+        g.coins = 120
+        XCTAssertEqual(g.buyBlueprint(.warehouse), .bought)
+    }
+
+    func testLevel3MakesTheTownHallFreeAndABoughtOneIsNotNewsAgain() {
+        var free = game(cottages: 7)  // 14 points: level 2
+        XCTAssertFalse(free.owns(.townhall))
+        free.town.buildings = cottages(8)  // the eighth is finished too
+        free.town.nextBuildingID = 9
+        let news = free.catchUp(now: start)
+        XCTAssertEqual(news.milestones.levels, [3])
+        XCTAssertEqual(news.milestones.unlocked, [.townhall])
+
+        var bought = game(cottages: 7)
+        bought.coins = 300
+        XCTAssertEqual(bought.buyBlueprint(.townhall), .bought)
+        bought.town.buildings = cottages(8)
+        bought.town.nextBuildingID = 9
+        let later = bought.catchUp(now: start)
+        XCTAssertEqual(later.milestones.levels, [3], "the level is still news")
+        XCTAssertEqual(later.milestones.unlocked, [], "but the blueprint is owned already")
+    }
+
+    func testCrossingBothLevelsFreesBothBlueprints() {
+        var g = GameState.newGame()
+        g.town.buildings = cottages(8)
+        g.town.nextBuildingID = 9
+        let news = g.catchUp(now: start)
+        XCTAssertEqual(news.milestones.levels, [2, 3])
+        XCTAssertEqual(news.milestones.unlocked, [.warehouse, .townhall])
     }
 }

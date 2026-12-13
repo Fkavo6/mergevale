@@ -324,12 +324,16 @@ final class GameModelBakeryTests: XCTestCase {
 
     func testTheLockedBlueprintLineSaysTheGoalAndThePrice() {
         XCTAssertEqual(
-            Catalog.building(.warehouse).unlockText(price: 120, cottagesNeeded: 3, cottagesFinished: 1),
-            "Warehouse: free once 3 cottages are finished (1 of 3 so far), or buy it now for 120 coins."
+            Catalog.building(.warehouse).unlockText(price: 120, levelNeeded: 2, buyableFromLevel: 1, level: 1),
+            "Warehouse: free at town level 2 (you are level 1), or buy it now for 120 coins."
         )
         XCTAssertEqual(
-            Catalog.building(.warehouse).unlockText(price: 120, cottagesNeeded: 1, cottagesFinished: 0),
-            "Warehouse: free once 1 cottage is finished (0 of 1 so far), or buy it now for 120 coins."
+            Catalog.building(.townhall).unlockText(price: 300, levelNeeded: 3, buyableFromLevel: 2, level: 1),
+            "Town Hall: free at town level 3 (you are level 1). It can be bought from level 2."
+        )
+        XCTAssertEqual(
+            Catalog.building(.townhall).unlockText(price: 300, levelNeeded: 3, buyableFromLevel: 2, level: 2),
+            "Town Hall: free at town level 3 (you are level 2), or buy it now for 300 coins."
         )
     }
 

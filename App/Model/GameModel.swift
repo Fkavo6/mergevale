@@ -266,6 +266,9 @@ final class GameModel {
             // The catch-up above just made it free: go on to placing it, as after a buy. A blueprint owned before
             // (which the menu never offers to buy) still does nothing.
             if !ownedBefore { beginPlacing(kind) }
+        case .notYet:
+            // Below the level it can be bought from, the menu offers no button, so the screen never asks for this.
+            break
         }
     }
 

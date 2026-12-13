@@ -21,15 +21,17 @@ public struct PartNeed: Hashable, Sendable {
     }
 }
 
-/// How a blueprint that is not there from the start is earned (spec 2B section 4.4): free once `cottagesNeeded`
-/// cottages are finished, or bought sooner for `price` coins.
+/// How a blueprint that is not there from the start is earned (phase 3 spec section 5.4): free once the town reaches
+/// level `levelNeeded`, or bought sooner for `price` coins from level `buyableFromLevel`.
 public struct BlueprintUnlock: Hashable, Sendable {
-    public let cottagesNeeded: Int
+    public let levelNeeded: Int
     public let price: Int
+    public let buyableFromLevel: Int
 
-    public init(cottagesNeeded: Int, price: Int) {
-        self.cottagesNeeded = cottagesNeeded
+    public init(levelNeeded: Int, price: Int, buyableFromLevel: Int) {
+        self.levelNeeded = levelNeeded
         self.price = price
+        self.buyableFromLevel = buyableFromLevel
     }
 }
 
@@ -163,15 +165,25 @@ extension Catalog {
         }
     }
 
-    /// The blueprints the Build menu can offer, in menu order. The oven is never a blueprint: its piece goes straight
-    /// onto the town.
-    public static let blueprintKinds: [BuildingKind] = [.cottage, .warehouse]
+    /// The blueprints the Build menu can offer, in menu order. The oven and the Park bed are never blueprints: their
+    /// pieces go straight onto the town.
+    public static let blueprintKinds: [BuildingKind] = [.cottage, .warehouse, .townhall]
 
-    /// The goal and price of a blueprint that must be earned, nil for one there from the start (the cottage).
+    /// The level and price of a blueprint that must be earned, nil for one there from the start (the cottage) and for a
+    /// kind that is not a blueprint.
     public static func unlock(_ kind: BuildingKind) -> BlueprintUnlock? {
-        kind == .warehouse
-            ? BlueprintUnlock(cottagesNeeded: Economy.warehouseCottageGoal, price: Economy.warehouseBlueprintPrice)
-            : nil
+        switch kind {
+        case .warehouse:
+            return BlueprintUnlock(levelNeeded: Economy.warehouseLevel, price: Economy.warehouseBlueprintPrice, buyableFromLevel: 1)
+        case .townhall:
+            return BlueprintUnlock(
+                levelNeeded: Economy.townHallLevel,
+                price: Economy.townHallBlueprintPrice,
+                buyableFromLevel: Economy.townHallBuyableFromLevel
+            )
+        case .cottage, .oven, .parkbed:
+            return nil
+        }
     }
 
     /// True for a building the town may have only one of, blueprint or finished.

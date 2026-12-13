@@ -22,32 +22,50 @@ struct TownToolRow: View {
         .background { FrostedPanel(cornerRadius: 14, shadowRadius: 6, shadowY: 3) }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .confirmationDialog("Build", isPresented: $choosingBuilding, titleVisibility: .visible) {
-            ForEach(Catalog.blueprintKinds, id: \.self) { kind in
-                // A blueprint already in the town gives no entry.
-                switch model.state.blueprintStatus(kind) {
-                case .ready:
-                    Button(Catalog.building(kind).offerTitle) { model.startPlacing(kind) }
-                case .toGet(let price, _, _):
-                    Button(Catalog.building(kind).buyTitle(price: price)) { model.buyBlueprint(kind) }
-                case .alreadyInTown, .notABlueprint:
-                    EmptyView()
+            ForEach(Self.menuButtons(in: model.state), id: \.kind) { button in
+                Button(button.title) {
+                    if button.buys { model.buyBlueprint(button.kind) } else { model.startPlacing(button.kind) }
                 }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(menuMessage)
+            Text(Self.menuMessage(in: model.state))
+        }
+    }
+
+    /// One Build menu button: its title, the blueprint, and whether tapping it buys the blueprint first.
+    struct MenuButton: Equatable {
+        let title: String
+        let kind: BuildingKind
+        let buys: Bool
+    }
+
+    /// The Build menu's buttons in menu order (phase 3 spec section 5.4): each blueprint ready to place, and each one not
+    /// owned yet that the town's level lets it buy. A blueprint already in the town gives none, and so does one below the
+    /// level it can be bought from (the Town Hall at level 1); the message says when it can be.
+    static func menuButtons(in state: GameState) -> [MenuButton] {
+        Catalog.blueprintKinds.compactMap { kind in
+            let spec = Catalog.building(kind)
+            switch state.blueprintStatus(kind) {
+            case .ready:
+                return MenuButton(title: spec.offerTitle, kind: kind, buys: false)
+            case .toGet(let price, _, let buyableFromLevel, let level):
+                return level >= buyableFromLevel ? MenuButton(title: spec.buyTitle(price: price), kind: kind, buys: true) : nil
+            case .alreadyInTown, .notABlueprint:
+                return nil
+            }
         }
     }
 
     /// The menu's message: what each blueprint ready to place needs, and how to get each one that is not owned yet.
-    private var menuMessage: String {
+    static func menuMessage(in state: GameState) -> String {
         Catalog.blueprintKinds.compactMap { kind in
             let spec = Catalog.building(kind)
-            switch model.state.blueprintStatus(kind) {
+            switch state.blueprintStatus(kind) {
             case .ready:
                 return spec.offerText
-            case .toGet(let price, let cottagesNeeded, let cottagesFinished):
-                return spec.unlockText(price: price, cottagesNeeded: cottagesNeeded, cottagesFinished: cottagesFinished)
+            case .toGet(let price, let levelNeeded, let buyableFromLevel, let level):
+                return spec.unlockText(price: price, levelNeeded: levelNeeded, buyableFromLevel: buyableFromLevel, level: level)
             case .alreadyInTown, .notABlueprint:
                 return nil
             }

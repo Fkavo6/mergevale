@@ -18,10 +18,8 @@ public enum Economy {
     public static let shopTier3StartPrice = 15
     /// What the shop asks for a tier 4 piece (Beam, Brick stack, Gutter) on the first buy of a day.
     public static let shopTier4StartPrice = 30
-    /// Coins that buy the Warehouse blueprint before its goal is reached.
+    /// Coins that buy the Warehouse blueprint before its level is reached.
     public static let warehouseBlueprintPrice = 120
-    /// Finished cottages that make the Warehouse blueprint free.
-    public static let warehouseCottageGoal = 3
     /// Builders a town has from the start (phase 3 spec section 3). The Town Hall adds one in 3B.
     public static let startingBuilders = 1
     /// Seconds a builder takes for a cottage. The town's first cottage takes none (phase 3 spec section 4.2).
