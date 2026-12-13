@@ -247,4 +247,84 @@ final class BuildTests: XCTestCase {
         XCTAssertEqual(last, .allPartsIn(id: id, news: TownNews()))
         XCTAssertEqual(g.town.building(id: id)?.buildState, .waitingForBuilder)
     }
+
+    // MARK: Every action catches up first
+
+    // Each test below sets a build that ends unseen (the app was closed), then acts at a later moment. If the action did
+    // not catch up first it would work on a town where that build is still under way. `amountWaiting` never catches up,
+    // so a test that reads an amount calls `catchUp` at the read moment first: it changes nothing when the action already
+    // caught up, and it is what shows the wrong answer when the action did not.
+
+    /// A town whose second cottage (the returned id) is being built at `origin` and ends, unseen, at the returned moment.
+    func gameWithASecondCottageBeingBuilt(at origin: Coord) -> (game: GameState, id: Int, ends: Date) {
+        var g = gameWithFinishedCottage()
+        let id = addFull(.cottage, at: origin, to: &g)
+        g.catchUp(now: t0)
+        XCTAssertEqual(g.town.building(id: id)?.buildState, .beingBuilt(endsAt: t0.addingTimeInterval(900)))
+        return (g, id, t0.addingTimeInterval(900))
+    }
+
+    func testLayingRoadStartsEarningFromTheLayingAfterABuildEndedUnseen() {
+        var (g, id, ends) = gameWithASecondCottageBeingBuilt(at: Coord(6, 0))  // touches no road
+        let later = ends.addingTimeInterval(3600)
+        g.town.roadStock = 1
+        XCTAssertEqual(g.layRoad(at: Coord(5, 0), now: later), .laid)  // beside the cottage
+        g.catchUp(now: later)
+        XCTAssertEqual(g.amountWaiting(in: id, now: later), 20, "the hour before the road was laid earned nothing")
+    }
+
+    func testLiftingRoadPaysTheHourItWasThereAfterABuildEndedUnseen() {
+        var (g, id, ends) = gameWithASecondCottageBeingBuilt(at: Coord(4, 7))
+        g.town.roads = [Coord(3, 7)]  // the only road beside the cottage
+        XCTAssertTrue(g.town.touchesRoad(g.town.building(id: id)!))
+        let later = ends.addingTimeInterval(3600)
+        XCTAssertEqual(g.liftRoad(at: Coord(3, 7), now: later), .lifted)
+        let afterThat = ends.addingTimeInterval(7200)
+        g.catchUp(now: afterThat)
+        XCTAssertEqual(g.amountWaiting(in: id, now: afterThat), 30, "20 to start plus 10 for the hour on the road")
+    }
+
+    func testMovingABuildingOntoTheRoadStartsEarningFromTheMoveAfterABuildEndedUnseen() {
+        var (g, id, ends) = gameWithASecondCottageBeingBuilt(at: Coord(4, 0))  // touches no road
+        let later = ends.addingTimeInterval(3600)
+        XCTAssertEqual(g.moveBuilding(id, to: Coord(4, 7), now: later), .moved)  // beside the road at (3,7)
+        g.catchUp(now: later)
+        XCTAssertEqual(g.amountWaiting(in: id, now: later), 20, "the hour before the move earned nothing")
+    }
+
+    func testTheLastPartStartsTheBuildWhenTheBuilderCameFreeNotAtTheEarlierEnd() {
+        var (g, _, _) = gameWithASecondCottageBeingBuilt(at: Coord(4, 0))  // ends at t0 + 900
+        g.ownedBlueprints.insert(.warehouse)
+        guard case .placed(let warehouse) = g.placeBlueprint(.warehouse, at: Coord(0, 0)) else { return XCTFail() }
+        g.storage = Catalog.building(.warehouse).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+        while g.storage.count > 1 { _ = g.addPart(fromStorage: 0, now: t0.addingTimeInterval(60)) }
+        XCTAssertEqual(g.town.building(id: warehouse)?.buildState, .blueprint)
+        // The cottage ended unseen at t0 + 900, so the builder is free when the last part goes in at t0 + 2000.
+        guard case .allPartsIn = g.addPart(fromStorage: 0, now: t0.addingTimeInterval(2000)) else { return XCTFail() }
+        XCTAssertEqual(
+            g.town.building(id: warehouse)?.buildState,
+            .beingBuilt(endsAt: t0.addingTimeInterval(2000 + 3600)),
+            "a builder that came free at t0 + 900 and was not asked until t0 + 2000 starts then, not at t0 + 900"
+        )
+    }
+
+    func testPlacingAProducerFindsABuildThatEndedUnseenFinished() {
+        var (g, id, ends) = gameWithASecondCottageBeingBuilt(at: Coord(4, 0))
+        g.storage = [Item(chain: .bakery, tier: 6)]
+        guard case .placed = g.placeProducer(fromStorage: 0, at: Coord(6, 6), now: ends.addingTimeInterval(60)) else {
+            return XCTFail("the oven should be placed")
+        }
+        XCTAssertEqual(g.town.building(id: id)?.buildState, .finished)
+    }
+
+    func testBuyingAPieceFindsABuildThatEndedUnseenFinished() {
+        var (g, id, ends) = gameWithASecondCottageBeingBuilt(at: Coord(4, 0))
+        g.coins = 100
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        guard case .bought = g.buyPiece(Item(chain: .lumber, tier: 3), now: ends.addingTimeInterval(60), calendar: calendar) else {
+            return XCTFail("the piece should be bought")
+        }
+        XCTAssertEqual(g.town.building(id: id)?.buildState, .finished)
+    }
 }
