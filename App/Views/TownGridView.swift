@@ -258,7 +258,7 @@ struct TownGridView: View {
                     .contentShape(Rectangle())
                     .allowsHitTesting(false)
                     .accessibilityElement()
-                    .accessibilityLabel(tileLabel(c, building: b))
+                    .accessibilityLabel(Self.tileLabel(c, building: b, model: model))
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { model.tapTownTile(c) }
                     .accessibilityActions {
@@ -271,7 +271,9 @@ struct TownGridView: View {
         }
     }
 
-    private func tileLabel(_ c: Coord, building b: Building?) -> String {
+    /// What VoiceOver reads for tile `c`, which building `b` (if any) covers. Static and given the model, so a test can
+    /// check that the label follows the model, such as the Town Hall's gift going once it is collected.
+    static func tileLabel(_ c: Coord, building b: Building?, model: GameModel) -> String {
         let place = "column \(c.x + 1), row \(c.y + 1)"
         guard let b else {
             return model.state.town.roads.contains(c) ? "Road, \(place)" : "Grass, \(place)"

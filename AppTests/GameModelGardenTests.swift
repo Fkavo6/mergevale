@@ -234,6 +234,19 @@ final class GameModelGardenTests: XCTestCase {
 
     // MARK: The daily gift (spec 5.5)
 
+    func testTheTownHallTileSaysItsGiftIsReadyUntilItIsCollected() throws {
+        let (g, id) = townWithFinishedHall()
+        let model = try makeModel(g)
+        let hall = try XCTUnwrap(model.state.town.building(id: id))
+        let place = "column \(hall.origin.x + 1), row \(hall.origin.y + 1)"
+        XCTAssertEqual(
+            TownGridView.tileLabel(hall.origin, building: hall, model: model),
+            "Town Hall, gift ready to collect, \(place)"
+        )
+        model.collectGift()
+        XCTAssertEqual(TownGridView.tileLabel(hall.origin, building: hall, model: model), "Town Hall, \(place)")
+    }
+
     func testAFinishedTownHallHasAGiftThatGives25CoinsAndABreadBasket() throws {
         var (g, _) = townWithFinishedHall()
         g.coins = 10
