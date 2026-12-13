@@ -73,6 +73,10 @@ public struct GameState: Hashable, Codable, Sendable {
         case version, board, discovered, town, storage, coins, pendingGenerators, ownedBlueprints, shop
     }
 
+    /// The most coins a save may hold. More reads as this many, and a negative count as 0: an amount is a number to
+    /// tune, so a strange one is held in range instead of sending the save away.
+    static let maxCoins = 1_000_000_000
+
     /// Reads saves from every phase (spec section 5). A phase 1 save has no version, town, storage or coins. It loads
     /// with its board and discovered pieces unchanged, a new town, and the Clay pit added to the board. Milestones (the
     /// Flour sack, the Warehouse blueprint) are not handed out here: the app runs `catchUp(now:)` after reading a save and
@@ -84,7 +88,7 @@ public struct GameState: Hashable, Codable, Sendable {
         discovered = try container.decode(Set<Item>.self, forKey: .discovered)
         town = try container.decodeIfPresent(Town.self, forKey: .town) ?? Town()
         storage = try container.decodeIfPresent([Item].self, forKey: .storage) ?? []
-        coins = try container.decodeIfPresent(Int.self, forKey: .coins) ?? 0
+        coins = min(max(try container.decodeIfPresent(Int.self, forKey: .coins) ?? 0, 0), GameState.maxCoins)
         pendingGenerators = try container.decodeIfPresent([ChainID].self, forKey: .pendingGenerators) ?? []
         ownedBlueprints = try container.decodeIfPresent(Set<BuildingKind>.self, forKey: .ownedBlueprints) ?? []
         shop = try container.decodeIfPresent(ShopLedger.self, forKey: .shop) ?? ShopLedger()

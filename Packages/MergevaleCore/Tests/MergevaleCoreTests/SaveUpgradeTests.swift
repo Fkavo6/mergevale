@@ -257,33 +257,100 @@ final class SaveUpgradeTests: XCTestCase {
         XCTAssertNotNil(buildings[1]["buildEndsAt"])
     }
 
-    func testABuildingThatCannotBeRightMakesTheSaveUnreadable() throws {
-        func game(_ edit: (inout Building) -> Void) -> GameState {
-            var g = GameState.newGame()
-            var b = finishedCottage(id: 1, at: Coord(1, 6))
-            edit(&b)
-            g.town.buildings = [b]
-            g.town.nextBuildingID = 2
-            return g
-        }
-        let cases: [(String, GameState)] = [
-            ("2 by 2 with part of it off the grid", game { $0.origin = Coord(7, 9) }),
-            ("origin left of the grid", game { $0.origin = Coord(-1, 0) }),
-            ("origin far off the grid", game { $0.origin = Coord(Int.max, Int.max) }),
-            ("bubble below 0", game { $0.bubble = -1 }),
-            ("bubble above the cap", game { $0.bubble = 31 }),
-            ("3 Timber walls in a cottage", game { $0.parts = [wallPart, wallPart, wallPart]; $0.isFinished = false }),
-            ("an oven piece in a cottage", game { $0.parts = [Item(chain: .bakery, tier: 6)]; $0.isFinished = false }),
-            ("finished with 3 of its 4 parts", game { $0.parts = [wallPart, wallPart, foundationPart] }),
-            ("being built with 3 of its 4 parts", game {
+    /// A new game whose town is one finished cottage (id 1) at (1, 6), changed by `edit`, with the town changed by
+    /// `editTown` after it.
+    private func gameWithCottage(
+        _ edit: (inout Building) -> Void = { _ in },
+        town editTown: (inout Town) -> Void = { _ in }
+    ) -> GameState {
+        var g = GameState.newGame()
+        var b = finishedCottage(id: 1, at: Coord(1, 6))
+        edit(&b)
+        g.town.buildings = [b]
+        g.town.nextBuildingID = 2
+        editTown(&g.town)
+        return g
+    }
+
+    func testAShapeThatCannotExistMakesTheSaveUnreadable() throws {
+        let oven = Item(chain: .bakery, tier: 6)
+        // Each case says what the error must mention, so a case cannot pass because of some other problem.
+        let cases: [(String, GameState, String)] = [
+            ("2 by 2 with part of it off the grid", gameWithCottage { $0.origin = Coord(7, 9) }, "not on the grid"),
+            ("origin left of the grid", gameWithCottage { $0.origin = Coord(-1, 0) }, "not on the grid"),
+            ("origin far off the grid", gameWithCottage { $0.origin = Coord(Int.max, 0) }, "not on the grid"),
+            ("3 Timber walls in a cottage blueprint", gameWithCottage {
+                $0.parts = [wallPart, wallPart, wallPart]
+                $0.isFinished = false
+            }, "more of a part than it needs"),
+            ("an oven piece in a cottage blueprint", gameWithCottage {
+                $0.parts = [oven]
+                $0.isFinished = false
+            }, "a part its blueprint does not take"),
+            ("being built with 3 of its 4 parts", gameWithCottage {
                 $0.parts = [wallPart, wallPart, foundationPart]
                 $0.isFinished = false
                 $0.buildEndsAt = Date(timeIntervalSinceReferenceDate: 800_000_000)
-            }),
+            }, "being built without all its parts"),
+            ("a road off the right edge", gameWithCottage(town: { $0.roads.insert(Coord(8, 0)) }), "road"),
+            ("a road far off the grid", gameWithCottage(town: { $0.roads.insert(Coord(Int.min, 0)) }), "road"),
+            ("the next id equal to a building's id", gameWithCottage(town: { $0.nextBuildingID = 1 }), "nextBuildingID"),
+            ("the next id above a billion", gameWithCottage(town: { $0.nextBuildingID = 2_000_000_000 }), "nextBuildingID"),
         ]
-        for (name, bad) in cases {
+        for (name, bad, mentions) in cases {
             let data = try JSONEncoder().encode(bad)
-            XCTAssertThrowsError(try JSONDecoder().decode(GameState.self, from: data), name)
+            XCTAssertThrowsError(try JSONDecoder().decode(GameState.self, from: data), name) { error in
+                guard case DecodingError.dataCorrupted(let context) = error else {
+                    return XCTFail("\(name): expected a corrupted-data error, got \(error)")
+                }
+                XCTAssertTrue(context.debugDescription.contains(mentions), "\(name): \(context.debugDescription)")
+            }
+        }
+    }
+
+    func testAnAmountOutOfRangeIsClampedAndTheSaveStillReads() throws {
+        func decoded(_ game: GameState) throws -> GameState {
+            try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(game))
+        }
+        XCTAssertEqual(try decoded(gameWithCottage { $0.bubble = -1 }).town.buildings[0].bubble, 0)
+        XCTAssertEqual(try decoded(gameWithCottage { $0.bubble = 30 }).town.buildings[0].bubble, 30)
+        XCTAssertEqual(try decoded(gameWithCottage { $0.bubble = 31 }).town.buildings[0].bubble, 30)
+        XCTAssertEqual(try decoded(gameWithCottage { $0.bubble = Int.max }).town.buildings[0].bubble, 30)
+        var oven = Building(id: 1, kind: .oven, origin: Coord(0, 0))
+        oven.parts = [Item(chain: .bakery, tier: 6)]
+        oven.isFinished = true
+        oven.bubble = 99
+        var withOven = GameState.newGame()
+        withOven.town.buildings = [oven]
+        withOven.town.nextBuildingID = 2
+        XCTAssertEqual(try decoded(withOven).town.buildings[0].bubble, oven.spec.bubbleCap, "each kind clamps to its own cap")
+
+        var rich = gameWithCottage()
+        rich.coins = Int.max
+        XCTAssertEqual(try decoded(rich).coins, 1_000_000_000)
+        var owing = gameWithCottage()
+        owing.coins = -5
+        XCTAssertEqual(try decoded(owing).coins, 0)
+        var stocked = gameWithCottage()
+        stocked.town.roadStock = Int.max
+        XCTAssertEqual(try decoded(stocked).town.roadStock, 1_000_000)
+        var negative = gameWithCottage()
+        negative.town.roadStock = -5
+        XCTAssertEqual(try decoded(negative).town.roadStock, 0)
+        // The amounts a save may hold are still usable: clamped values do not trap the next actions.
+        var game = try decoded(rich)
+        XCTAssertEqual(game.buyRoad(), .bought)
+    }
+
+    func testAFinishedBuildingsPartsAreNotChecked() throws {
+        let oven = Item(chain: .bakery, tier: 6)
+        // Part lists are starting values to tune, so a later change must not send a finished building's save away.
+        let threeOfFour = gameWithCottage { $0.parts = [wallPart, wallPart, foundationPart] }
+        let foreignPart = gameWithCottage { $0.parts = [wallPart, wallPart, foundationPart, oven] }
+        let extraWall = gameWithCottage { $0.parts = cottageParts() + [wallPart] }
+        for (name, game) in [("3 of 4 parts", threeOfFour), ("a part it does not take", foreignPart), ("a third Timber wall", extraWall)] {
+            let decoded = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(game))
+            XCTAssertEqual(decoded, game, name)
         }
     }
 
