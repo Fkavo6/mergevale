@@ -25,26 +25,41 @@ final class GameModel {
     }
     /// What the next tap on the town grid does.
     private(set) var townMode: TownMode = .idle
+    /// True while the game's own card asks whether to send notes (phase 4 spec section 5.2).
+    private(set) var isAskingAboutNotes = false
     /// The picture behind both screens: it follows the part the blueprint needs next (spec 2B section 4.6).
     var scene: SceneKind { SceneKind(nextPart: state.nextNeededPart) }
     /// The coins just collected, for the rising number over the cottage.
     private(set) var collectFlash: CollectFlash? = nil
     @ObservationIgnored private var flashCount = 0
-    /// Where "now" comes from. The phone clock in the app; a fixed clock in tests. Phase 4B moves it to the game clock.
+    /// Where "now" comes from: the game clock in the app (`GameClock`, phase 4 spec section 5.1), a fixed clock in tests.
     @ObservationIgnored private let clock: () -> Date
     /// Where a day starts, for the shop's daily prices. The phone's calendar in the app, so a time zone change while the
     /// app runs is followed; a fixed one in tests.
     @ObservationIgnored private let calendar: Calendar
+    /// Schedules and removes local notes; nil in tests that do not look at notes, so nothing asks or schedules there.
+    @ObservationIgnored private let notes: NoteCenter?
+    /// Where "the notes card has asked" is kept: the phone's settings in the app, memory in tests. Outside the game save,
+    /// so Start over does not ask again.
+    @ObservationIgnored private let settings: KeyValueStore
+    /// The settings key for "the notes card has asked".
+    static let notesAskedKey = "notes.asked"
+    /// True from a yes on the notes card until the system's own prompt is answered: that prompt covers the screen too.
+    @ObservationIgnored private var awaitingSystemAnswer = false
 
     @ObservationIgnored private var noticeCount = 0
     /// What the catch-up at the start of the action now running showed, nil when it found nothing. Any banner the action
     /// then shows follows this text (see `show`), so news that is told only once is never replaced. It is set by
     /// `caughtUpNow()` and cleared when the action ends, so it never reaches a later, unrelated banner.
     @ObservationIgnored private var catchUpText: String?
-    /// True while the Shop sheet, the Build menu or the Start over question covers the screen (the views say so through
-    /// `setCovered`). Every catch-up then (one with no tap, like a build ending, and the one before an action) keeps its
-    /// news in `heldNews` instead of showing it under the cover, where it would time out unseen.
+    /// True while something covers the screen: the Shop sheet, the Build menu or the Start over question (the views say so
+    /// through `setCovered`), the notes card, or the system's prompt after it. Every catch-up then (one with no tap, like a
+    /// build ending, and the one before an action) keeps its news in `heldNews` instead of showing it under the cover,
+    /// where it would time out unseen. Worked out in `updateCover`.
     @ObservationIgnored private var isCovered = false
+    /// What the views last said through `setCovered`, kept apart from the card and the system prompt so neither closing
+    /// uncovers a sheet that is still open.
+    @ObservationIgnored private var viewCovered = false
     /// Catch-up news found while the screen was covered, told when the cover closes.
     @ObservationIgnored private var heldNews: String?
     /// The notice showing when the cover opened, so closing can tell a banner an action showed under the cover from an
@@ -54,14 +69,26 @@ final class GameModel {
     @ObservationIgnored private var rng: SeededRNG
     private let saveURL: URL
 
+    /// True while the game clock holds after a restart (phase 4 spec section 5.1). Game time is then the held time, so an
+    /// action that starts a timer, spends energy or depends on the day would gain the hold's gap when it ends: it waits.
+    @ObservationIgnored private let clockHolds: () -> Bool
+    /// The banner for an action that waits for the clock.
+    static let clockHoldsText = "Checking the time. Try again in a moment."
+
     init(
         saveURL: URL = GameModel.defaultSaveURL(),
         clock: @escaping () -> Date = { Date() },
-        calendar: Calendar = .autoupdatingCurrent
+        calendar: Calendar = .autoupdatingCurrent,
+        notes: NoteCenter? = nil,
+        settings: KeyValueStore = MemoryStore(),
+        clockHolds: @escaping () -> Bool = { false }
     ) {
         self.saveURL = saveURL
         self.clock = clock
+        self.clockHolds = clockHolds
         self.calendar = calendar
+        self.notes = notes
+        self.settings = settings
         rng = SeededRNG(seed: UInt64.random(in: 0...UInt64.max))
         state = GameModel.loadOrStartNew(from: saveURL)
         // Builds that ended while the app was closed finish now, and milestones that reading a save no longer hands out
@@ -101,6 +128,7 @@ final class GameModel {
         }
         switch state.board[c] {
         case .some(.generator), .some(.basket):
+            if refusedWhileClockHolds() { return }
             var generatorRNG = rng
             let result = state.tap(c, now: clock(), rng: &generatorRNG)
             rng = generatorRNG
@@ -109,6 +137,7 @@ final class GameModel {
                 show(.boardFull, "The board is full. Merge or move pieces to make room.")
             case .outOfEnergy(let nextIn):
                 show(.notAllowed, EnergyText.outOfEnergy(nextIn: nextIn))
+                askAboutNotesIfDue()
             case .spawned, .notAGenerator:
                 save()
             }
@@ -145,6 +174,14 @@ final class GameModel {
     /// the catch-up news that waited meanwhile, so a finish or a level is never told only under a cover: in front of a
     /// banner an action showed under the cover (as it would have read with no cover), or alone.
     func setCovered(_ covered: Bool) {
+        viewCovered = covered
+        updateCover()
+    }
+
+    /// Works out `isCovered` from the views, the notes card and the system prompt, and tells the news that waited when
+    /// nothing covers the screen any more.
+    private func updateCover() {
+        let covered = viewCovered || isAskingAboutNotes || awaitingSystemAnswer
         if covered, !isCovered {
             noticeIDAtCover = notice?.id
         }
@@ -299,6 +336,8 @@ final class GameModel {
     /// banner says the price. The town catches up first, so a blueprint a finished build just made free is not bought; it
     /// goes to placing all the same.
     func buyBlueprint(_ kind: BuildingKind) {
+        // At the held time a build that ended since (and would make the blueprint free) is not counted yet.
+        if refusedWhileClockHolds() { return }
         defer { catchUpText = nil }
         let ownedBefore = state.owns(kind)
         caughtUpNow()
@@ -349,6 +388,7 @@ final class GameModel {
     /// A tap on town tile `c`, read according to the mode. The town is brought up to now first, once, so a finish that is due
     /// is reported and the tap works on the town as it is.
     func tapTownTile(_ c: Coord) {
+        if refusedWhileClockHolds() { return }
         defer { catchUpText = nil }
         let now = caughtUpNow()
         switch townMode {
@@ -406,6 +446,7 @@ final class GameModel {
 
     /// The end of a drag of building `id` to a new top left tile.
     func dragBuilding(_ id: Int, to origin: Coord) {
+        if refusedWhileClockHolds() { return }
         defer { catchUpText = nil }
         townMode = .idle
         moveBuilding(id, to: origin, now: caughtUpNow())
@@ -413,6 +454,7 @@ final class GameModel {
 
     /// The end of a drag of the stored piece at `index` onto tile `c`.
     func dropPart(_ index: Int, on c: Coord) {
+        if refusedWhileClockHolds() { return }
         defer { catchUpText = nil }
         townMode = .idle
         let now = caughtUpNow()
@@ -466,6 +508,14 @@ final class GameModel {
         return newsText(news)
     }
 
+    /// True, with a banner, while the game clock holds after a restart: the action waits (see `clockHolds`). Merges, picks,
+    /// sending pieces to storage and the town's modes do not gain from the held time and are not refused.
+    private func refusedWhileClockHolds() -> Bool {
+        guard clockHolds() else { return false }
+        show(.notAllowed, Self.clockHoldsText)
+        return true
+    }
+
     /// Brings the town up to now before an action and hands back that same moment, so the action works on the town as it
     /// is. What the catch-up found is shown at once and kept in `catchUpText` for the action's own banner to follow; under
     /// a cover it is held instead, and the action's banner stands alone until the cover closes. Drawing never calls this.
@@ -487,6 +537,12 @@ final class GameModel {
 
     /// The earliest moment a build under way finishes, nil when none is. The app wakes then to catch up.
     var nextBuildEnd: Date? { state.nextBuildEnd }
+
+    /// Game seconds until the next build end, nil when no build is under way. The app sleeps that long and catches up; if
+    /// game time stood still meanwhile (it got ahead of real time), the build is not due yet and the app waits again.
+    var secondsToNextBuildEnd: TimeInterval? {
+        nextBuildEnd.map { $0.timeIntervalSince(clock()) }
+    }
 
     /// The time left on building `id` while a builder is on it, nil for a blueprint, a waiting building and a finished
     /// one. It is read from the clock and never catches up, so drawing the town never changes the game.
@@ -513,6 +569,78 @@ final class GameModel {
         show(.energy, EnergyText.banner(reading))
     }
 
+    // MARK: Notes
+
+    /// Opens the notes card the first time energy runs out or a timed build starts (phase 4 spec section 3). It asks once
+    /// ever: the answer is kept in the settings store. With no note center, or while another cover is open, it does not
+    /// ask; it asks the next time one of the two happens.
+    private func askAboutNotesIfDue() {
+        guard notes != nil, !isAskingAboutNotes, !isCovered,
+              settings.object(forKey: Self.notesAskedKey) as? Bool != true else { return }
+        isAskingAboutNotes = true
+        updateCover()
+    }
+
+    /// The answer on the notes card: Yes shows the system's prompt, Not now shows nothing more (spec section 5.2). Either
+    /// way the card does not come back. News that waited under the card is told when the screen is uncovered: at once after
+    /// Not now, and after the system's prompt is answered after Yes. The banner that opened the card is not shown again,
+    /// since the card may have been up long enough for it to be wrong (a countdown, a build since finished).
+    func answerNotesAsk(yes: Bool) {
+        guard isAskingAboutNotes else { return }
+        isAskingAboutNotes = false
+        settings.set(true, forKey: Self.notesAskedKey)
+        guard yes, let notes else {
+            updateCover()
+            return
+        }
+        awaitingSystemAnswer = true
+        notes.askSystem { [weak self] in
+            guard let self else { return }
+            self.awaitingSystemAnswer = false
+            self.updateCover()
+        }
+    }
+
+    /// The notes to schedule when the app goes to the background (spec section 5.2): "Energy is full." when energy is on
+    /// and below 100, at the game time it fills, then "<Building> is finished." for every build under way or waiting, at
+    /// the moment it would finish, found by catching up a copy of the game one build end at a time. Each fires after its
+    /// game-time gap from now. Read without changing the game.
+    func plannedNotes() -> [PlannedNote] {
+        let now = clock()
+        var planned: [PlannedNote] = []
+        if let full = state.energy?.secondsToFull(at: now) {
+            planned.append(PlannedNote(id: "energy", text: "Energy is full.", after: full))
+        }
+        var copy = state
+        copy.catchUp(now: now)
+        // Each step finishes at least one build, so the loop always ends. The town has room for fewer than 20 buildings that
+        // are not finished, so the cap only guards the loop and never drops a note.
+        var steps = 0
+        while let end = copy.nextBuildEnd, steps < 20 {
+            steps += 1
+            for id in copy.catchUp(now: end).finished {
+                guard let kind = copy.town.building(id: id)?.kind else { continue }
+                planned.append(PlannedNote(
+                    id: "build-\(id)",
+                    text: "\(Catalog.building(kind).name) is finished.",
+                    after: end.timeIntervalSince(now)
+                ))
+            }
+        }
+        return planned
+    }
+
+    /// The app went to the background: the notes are scheduled, if the system allows them.
+    func appWentToBackground() {
+        notes?.scheduleIfAllowed(plannedNotes())
+    }
+
+    /// The app opened or came back to the front: notes left from the last time are removed, and the town catches up.
+    func appBecameActive() {
+        notes?.removeAll()
+        catchUp()
+    }
+
     // MARK: Shop
 
     /// Today's price of shop piece `item`, nil for a piece the shop does not sell.
@@ -522,6 +650,7 @@ final class GameModel {
 
     /// Buys shop piece `item` at today's price. It lands on the board in the empty cell nearest the middle.
     func buyPiece(_ item: Item) {
+        if refusedWhileClockHolds() { return }
         defer { catchUpText = nil }
         let now = caughtUpNow()
         switch state.buyPiece(item, now: now, calendar: calendar) {
@@ -548,6 +677,9 @@ final class GameModel {
     /// true whenever the tap was used, so `tapTownTile` does not pick the building for moving.
     @discardableResult
     func collect(_ id: Int) -> Bool {
+        // A full bubble starts earning again from the moment it is emptied: emptied at the held time, it would fill again
+        // at once when the hold ends. The tap still counts as used.
+        if refusedWhileClockHolds() { return true }
         defer { catchUpText = nil }
         return collect(id, now: caughtUpNow())
     }
@@ -626,9 +758,12 @@ final class GameModel {
             } else if let spec = state.town.building(id: id)?.spec,
                       case .beingBuilt(let endsAt)? = state.town.building(id: id)?.buildState {
                 show(.townNews, "The \(spec.nameInSentence) is being built. Ready in \(BuildTime.short(endsAt.timeIntervalSince(now))).")
+                askAboutNotesIfDue()
             } else {
                 let name = state.town.building(id: id)?.spec.nameInSentence ?? "building"
                 show(.townNews, "All parts are in. The \(name) waits for a builder.")
+                // A building that waits means another one is being built, so a timed build is under way.
+                askAboutNotesIfDue()
             }
             save()
         case .added:
@@ -653,6 +788,7 @@ final class GameModel {
 
     /// Collects the Town Hall's gift: 25 coins, and a bread basket on the board nearest the middle.
     func collectGift() {
+        if refusedWhileClockHolds() { return }
         defer { catchUpText = nil }
         collectGift(now: caughtUpNow())
     }

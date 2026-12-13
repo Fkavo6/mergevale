@@ -35,10 +35,10 @@ final class GameModelGardenTests: XCTestCase {
         return calendar
     }
 
-    private func makeModel(_ state: GameState) throws -> GameModel {
+    private func makeModel(_ state: GameState, clockHolds: Bool = false) throws -> GameModel {
         try JSONEncoder().encode(state).write(to: saveURL)
         let clock = self.clock
-        return GameModel(saveURL: saveURL, clock: { clock.now }, calendar: calendar)
+        return GameModel(saveURL: saveURL, clock: { clock.now }, calendar: calendar, clockHolds: { clockHolds })
     }
 
     private func saved() throws -> GameState {
@@ -261,6 +261,15 @@ final class GameModelGardenTests: XCTestCase {
         )
         model.collectGift()
         XCTAssertEqual(TownGridView.tileLabel(hall.origin, building: hall, model: model), "Town Hall, \(place)")
+    }
+
+    func testTheGiftWaitsWhileTheClockHoldsAfterARestart() throws {
+        var (g, _) = townWithFinishedHall()
+        g.coins = 10
+        let model = try makeModel(g, clockHolds: true)
+        model.collectGift()
+        XCTAssertEqual(model.notice?.text, GameModel.clockHoldsText)
+        XCTAssertEqual(model.state.coins, 10, "a gift on the held day and another after the hold would be two")
     }
 
     func testAFinishedTownHallHasAGiftThatGives25CoinsAndABreadBasket() throws {

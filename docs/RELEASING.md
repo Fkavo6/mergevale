@@ -2,7 +2,7 @@
 
 Drafted 2026-12-12, adapted from TileStride's `docs/RELEASING.md` (repo `Fkavo6/wendway`), which uploads to the same Apple team.
 
-Status: 0.3.0 (1) UPLOADED 2026-12-13 from the archive of commit `4c7e764` (phase 3B, merged into `main` as PR #2). Processing finished: TestFlight shows build 1 of version 0.3.0 as "Ready to Submit", expiring in 90 days (checked 2026-12-13). No tester groups yet. The next build is 0.3.0 (2) or later; raise `CURRENT_PROJECT_VERSION` first. The first build is for 5 testers to try the board, the town, the bakery, builders and town levels together. The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log).
+Status: 0.3.0 (1) UPLOADED 2026-12-13 from the archive of commit `4c7e764` (phase 3B, merged into `main` as PR #2). Processing finished: TestFlight shows build 1 of version 0.3.0 as "Ready to Submit", expiring in 90 days (checked 2026-12-13). No tester groups yet. 0.4.0 (1) UPLOADED 2026-12-13 from the archive of commit `5823df6` (phase 4B, PR #4), for internal testers only (Flynn, 2026-12-13). Adding testers needs his yes (given 2026-12-13 for himself; not done yet because App Store Connect was signed out in Chrome). The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log).
 
 Rule for Claude: do not run any upload or submit step without Flynn's explicit yes in chat for that step. Registering the App ID, creating the App Store Connect record, adding testers and submitting for Beta App Review each need their own yes.
 
@@ -61,11 +61,15 @@ xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -configuration Release
 
 Contact email for the app (Flynn, 2026-12-13): contact@dunewaterstudio.com. Use it for the TestFlight feedback email, the Beta App Review contact, the privacy policy page and the App Store support contact.
 
+App Privacy in App Store Connect stays "Data Not Collected" (the clock request sends no player data); confirm it there only with Flynn's yes. The privacy policy is live at https://www.dunewaterstudio.com/mergevale/privacy/ (published 2026-12-13 with Flynn's yes, site commit `40f2563`); the support page is https://www.dunewaterstudio.com/mergevale/. Changes to either need his yes, and the policy must change before any version with purchases.
+
+Testers (Flynn, 2026-12-13): internal TestFlight only for now. Adding people to a group still needs his yes. The app's web pages (privacy policy, support) go on dunewaterstudio.com, from the `Fkavo6/dunewaterstudio-site` repo, which goes live on every push to `main`.
+
 From Apple's App Store Connect help, read 2026-12-12 (pages "Provide test information", "Invite external testers", "Add internal testers"):
 
 - Internal testers must be App Store Connect users on the team with access to the app, up to 100 per group. The pages mention no review for internal builds.
 - External testers are added by email, CSV or a public link (up to 10,000 per app). "The first build you submit requires a full review", so the first external build waits for Beta App Review. The Beta App Description is required.
-- UNVERIFIED: whether external testing needs a privacy policy URL. The pages read do not say. If it does, the policy has to be published first (TileStride's is on GitHub Pages); Mergevale collects no data, so the policy is short.
+- UNVERIFIED: whether external testing needs a privacy policy URL. The pages read do not say. If it does, the policy has to be published first, at `https://www.dunewaterstudio.com/mergevale/privacy/`; Mergevale collects no data, so the policy is short.
 
 ## 6. What testers try
 
@@ -96,8 +100,18 @@ On the first tester build (after phase 4B), also try:
 - Tap generators until energy runs out: "Out of energy. 1 more in ..." shows, and a bread basket still gives pieces. Tap the bolt to see how long until it is full.
 - Leave the app closed for a while: energy comes back, 1 every 2 minutes. Reaching a new town level fills it ("Energy refilled.").
 - New game is now the round arrow at the top right; it still asks before starting over.
+- Run out of energy, or put the last part into a second cottage: a card asks about notes. Yes shows the system prompt; Not now does not ask again, also after New game.
+- With notes allowed, start a build or spend some energy and leave the app: a note says "Cottage is finished." or "Energy is full." at about the right time. Open the app: leftover notes are gone.
+- Clock check, in this order: open 0.4.0 once with the clock on automatic (the very first launch has no saved game time, so it takes the phone's clock as it is). Then, online, push the phone's clock a few hours forward and open the app: builds and energy do not jump. Then restart the phone with the clock still pushed forward, wait until a page loads in Safari, and open the app: they still do not jump. Set the clock back to automatic afterwards. If builds did jump, game time stays ahead until real time catches up, and only deleting the app resets it. In Console (the phone selected, subsystem com.dunewaterstudio.mergevale), the line "Restart id readable: true" or "false" shows at launch. Known gap: opening the app before the network is up after a restart (within about 4 seconds) counts as offline and lets a pushed clock in.
+- Right after a restart, tap a generator at once: "Checking the time. Try again in a moment." may show for a moment, then taps work.
 
 ## Run log
+
+2026-12-13 (upload of 0.4.0 (1), with Flynn's yes):
+- `xcodebuild -exportArchive ... -allowProvisioningUpdates` with `build/ExportOptions.plist` on the archive of `5823df6`: `Upload succeeded`, `** EXPORT SUCCEEDED **`. Log in `build/upload-0.4.0-1.log`. Processing not checked yet (App Store Connect signed out in Chrome).
+
+2026-12-13 (archive of 0.4.0 (1), branch `phase-4b`, not uploaded):
+- Archive without `-allowProvisioningUpdates`: `** ARCHIVE SUCCEEDED **`, `build/Mergevale.xcarchive` from commit `5823df6`, 0.4.0 (1), signed "Apple Development", holds `PrivacyInfo.xcprivacy` and `Assets.car`. The 0.3.0 (1) archive was moved to `build/Mergevale-0.3.0.xcarchive`. If code changes before the upload, archive again.
 
 2026-12-13 (upload of 0.3.0 (1)):
 
