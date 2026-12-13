@@ -24,8 +24,8 @@ extension GameState {
     }
 
     /// Hands out what the town has earned so far: the Flour sack once a cottage is finished, and each blueprint whose
-    /// cottage goal is reached. Safe to call any time; a milestone already reached does nothing. Called after a building
-    /// is finished and after a save is read.
+    /// cottage goal is reached. Safe to call any time; a milestone already reached does nothing. Called at the end of
+    /// every `catchUp(now:)`.
     @discardableResult
     public mutating func reachMilestones() -> MilestoneNews {
         var news = MilestoneNews()

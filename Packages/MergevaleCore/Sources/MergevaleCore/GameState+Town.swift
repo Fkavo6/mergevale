@@ -119,6 +119,7 @@ extension GameState {
     /// Puts the producer piece at storage `index` on the town with its top left corner on `origin`. It is finished at
     /// once and starts making at `now`, with its starting amount already waiting.
     public mutating func placeProducer(fromStorage index: Int, at origin: Coord, now: Date) -> PlaceProducerResult {
+        catchUp(now: now)
         guard storage.indices.contains(index) else { return .noSuchPiece }
         guard let kind = Catalog.producerBuilding(for: storage[index]) else { return .notAProducer }
         guard town.fits(kind, at: origin) else { return .doesNotFit }
@@ -137,6 +138,7 @@ extension GameState {
     /// Moves the stored part at `index` into the blueprint. The last part finishes the building at `now`, with its
     /// starting amount already in the bubble.
     public mutating func addPart(fromStorage index: Int, now: Date) -> AddPartResult {
+        catchUp(now: now)
         guard storage.indices.contains(index) else { return .noSuchPart }
         guard let blueprint = town.blueprint, let i = town.index(of: blueprint.id) else { return .noBlueprint }
         let item = storage[index]
@@ -156,7 +158,8 @@ extension GameState {
     }
 
     /// Adds what every finished building earned up to `now`, under the roads it had until now. Every action that
-    /// changes roads or buildings calls this first, so a change never pays for the time before it.
+    /// changes roads or buildings calls this first, so a change never pays for the time before it. Actions call
+    /// `catchUp(now:)` before this, so a build that ended is finished and earning first.
     public mutating func settleTown(now: Date) {
         for i in town.buildings.indices {
             let onRoad = town.touchesRoad(town.buildings[i])
@@ -172,6 +175,7 @@ extension GameState {
 
     /// Moves building `id` so its top left corner sits on `origin`. It keeps its bubble.
     public mutating func moveBuilding(_ id: Int, to origin: Coord, now: Date) -> TownMoveResult {
+        catchUp(now: now)
         guard let i = town.index(of: id) else { return .noSuchBuilding }
         guard town.fits(town.buildings[i].kind, at: origin, ignoring: id) else { return .doesNotFit }
         settleTown(now: now)
@@ -189,6 +193,7 @@ extension GameState {
 
     /// Lays one road tile from the stock on the empty tile `c`.
     public mutating func layRoad(at c: Coord, now: Date) -> RoadResult {
+        catchUp(now: now)
         guard Town.contains(c) else { return .offGrid }
         guard !town.roads.contains(c), town.building(at: c) == nil else { return .occupied }
         guard town.roadStock > 0 else { return .noStock }
@@ -200,6 +205,7 @@ extension GameState {
 
     /// Lifts the road on `c` back into the stock.
     public mutating func liftRoad(at c: Coord, now: Date) -> RoadResult {
+        catchUp(now: now)
         guard town.roads.contains(c) else { return .notARoad }
         settleTown(now: now)
         town.roads.remove(c)
@@ -218,6 +224,7 @@ extension GameState {
     /// Hands over what finished building `id` holds: coins go to the total; bread baskets go to the board, one per
     /// empty cell nearest the middle, and any that find no cell stay in the oven.
     public mutating func collect(from id: Int, now: Date) -> CollectResult {
+        catchUp(now: now)
         guard let i = town.index(of: id), town.buildings[i].isFinished else { return .noSuchBuilding }
         settleTown(now: now)
         let amount = town.buildings[i].bubble

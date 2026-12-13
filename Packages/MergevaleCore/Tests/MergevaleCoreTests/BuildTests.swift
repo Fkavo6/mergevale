@@ -47,4 +47,163 @@ final class BuildTests: XCTestCase {
         XCTAssertEqual(g.removeBlueprint(1), .noSuchBlueprint)
         XCTAssertEqual(g.town.buildings.count, 1)
     }
+
+    /// A town with one finished cottage on the road at (2,8), so the next cottage takes its full build time.
+    func gameWithFinishedCottage() -> GameState {
+        var g = GameState()
+        var done = Building(id: 1, kind: .cottage, origin: Coord(1, 8))
+        done.parts = cottageParts()
+        done.isFinished = true
+        done.earningSince = t0
+        g.town.buildings = [done]
+        g.town.nextBuildingID = 2
+        return g
+    }
+
+    /// Adds a building of `kind` at `origin` with every part in and no builder yet. Returns its id.
+    @discardableResult
+    func addFull(_ kind: BuildingKind, at origin: Coord, to g: inout GameState) -> Int {
+        let id = g.town.nextBuildingID
+        g.town.nextBuildingID += 1
+        var b = Building(id: id, kind: kind, origin: origin)
+        b.parts = Catalog.building(kind).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+        g.town.buildings.append(b)
+        return id
+    }
+
+    func testCatchUpStartsAWaitingBuildingWhenABuilderIsFree() {
+        var g = gameWithFinishedCottage()
+        let id = addFull(.cottage, at: Coord(4, 0), to: &g)
+        let news = g.catchUp(now: t0)
+        XCTAssertEqual(news.finished, [])
+        XCTAssertEqual(g.town.building(id: id)?.buildState, .beingBuilt(endsAt: t0.addingTimeInterval(900)))
+        XCTAssertEqual(g.nextBuildEnd, t0.addingTimeInterval(900))
+        XCTAssertEqual(g.buildersBusy, 1)
+    }
+
+    func testABuildFinishesAtItsEndMomentAndNotBefore() {
+        var g = gameWithFinishedCottage()
+        let id = addFull(.cottage, at: Coord(4, 0), to: &g)
+        g.catchUp(now: t0)
+        XCTAssertEqual(g.catchUp(now: t0.addingTimeInterval(899)).finished, [])
+        XCTAssertEqual(g.catchUp(now: t0.addingTimeInterval(900)).finished, [id])
+        let b = g.town.building(id: id)
+        XCTAssertEqual(b?.isFinished, true)
+        XCTAssertNil(b?.buildEndsAt)
+        XCTAssertEqual(b?.bubble, 20, "the starting coins are added at the finish")
+        XCTAssertEqual(b?.earningSince, t0.addingTimeInterval(900), "earning counts from the finish, not from the check")
+        XCTAssertNil(g.nextBuildEnd)
+    }
+
+    func testEarningCountsFromTheFinishMomentWhenTheAppNoticesLater() {
+        var g = gameWithFinishedCottage()
+        let id = addFull(.cottage, at: Coord(4, 7), to: &g)  // touches the starting road at (3,7) and (3,8)
+        g.catchUp(now: t0)
+        let later = t0.addingTimeInterval(900 + 1800)
+        g.catchUp(now: later)
+        XCTAssertEqual(g.amountWaiting(in: id, now: later), 25, "20 to start plus 5 for the half hour since the finish")
+    }
+
+    func testTheTownsFirstCottageTakesNoTime() {
+        var g = GameState()
+        let id = addFull(.cottage, at: Coord(4, 0), to: &g)
+        let news = g.catchUp(now: t0)
+        XCTAssertEqual(news.finished, [id])
+        XCTAssertEqual(g.town.building(id: id)?.earningSince, t0)
+        XCTAssertEqual(news.milestones.landed.map(\.chain), [.bakery], "the Flour sack comes with the first cottage")
+    }
+
+    func testABuildingWaitsWhileTheBuilderIsBusyThenStartsWhenItIsFree() {
+        var g = gameWithFinishedCottage()
+        let cottage = addFull(.cottage, at: Coord(4, 0), to: &g)
+        g.catchUp(now: t0)
+        g.ownedBlueprints.insert(.warehouse)
+        let warehouse = addFull(.warehouse, at: Coord(0, 0), to: &g)
+        XCTAssertEqual(g.catchUp(now: t0.addingTimeInterval(60)).finished, [])
+        XCTAssertEqual(g.town.building(id: warehouse)?.buildState, .waitingForBuilder)
+        XCTAssertNil(g.town.blueprint, "a waiting building is not the blueprint")
+
+        // The app was closed: the cottage ended at t0+900, so the Warehouse started then, not when the app opened.
+        let news = g.catchUp(now: t0.addingTimeInterval(2000))
+        XCTAssertEqual(news.finished, [cottage])
+        XCTAssertEqual(g.town.building(id: warehouse)?.buildState, .beingBuilt(endsAt: t0.addingTimeInterval(900 + 3600)))
+    }
+
+    func testEverythingDueWhileClosedFinishesInTimeOrder() {
+        var g = gameWithFinishedCottage()
+        let cottage = addFull(.cottage, at: Coord(4, 0), to: &g)
+        g.catchUp(now: t0)
+        g.ownedBlueprints.insert(.warehouse)
+        let warehouse = addFull(.warehouse, at: Coord(0, 0), to: &g)
+        let news = g.catchUp(now: t0.addingTimeInterval(86_400))
+        XCTAssertEqual(news.finished, [cottage, warehouse])
+        XCTAssertEqual(g.storageCapacity, 16)
+    }
+
+    func testWaitingBuildingsStartOldestFirst() {
+        var g = gameWithFinishedCottage()
+        let a = addFull(.cottage, at: Coord(4, 0), to: &g)
+        g.catchUp(now: t0)
+        let b = addFull(.cottage, at: Coord(6, 0), to: &g)
+        let c = addFull(.cottage, at: Coord(4, 2), to: &g)
+        g.catchUp(now: t0.addingTimeInterval(901))
+        XCTAssertEqual(g.town.building(id: a)?.isFinished, true)
+        XCTAssertEqual(g.town.building(id: b)?.buildState, .beingBuilt(endsAt: t0.addingTimeInterval(1800)))
+        XCTAssertEqual(g.town.building(id: c)?.buildState, .waitingForBuilder)
+    }
+
+    func testSettingTheClockBackNeverFinishesABuildEarly() {
+        var g = gameWithFinishedCottage()
+        let id = addFull(.cottage, at: Coord(4, 0), to: &g)
+        g.catchUp(now: t0)
+        let before = g
+        XCTAssertTrue(g.catchUp(now: t0.addingTimeInterval(-3600)).isEmpty)
+        XCTAssertEqual(g, before)
+        XCTAssertEqual(g.catchUp(now: t0.addingTimeInterval(900)).finished, [id])
+    }
+
+    func testCatchUpHandsOutMilestonesWithNoBuildDue() {
+        var g = gameWithFinishedCottage()  // a finished cottage and no Flour sack, like a 2A save
+        XCTAssertEqual(g.catchUp(now: t0).milestones.landed.map(\.chain), [.bakery])
+        XCTAssertTrue(g.catchUp(now: t0).isEmpty, "only once")
+    }
+
+    func testABuildingBeingBuiltMovesButTakesNoParts() {
+        var g = gameWithFinishedCottage()
+        let id = addFull(.cottage, at: Coord(4, 0), to: &g)
+        g.catchUp(now: t0)
+        g.storage = [Item(chain: .lumber, tier: 6)]
+        XCTAssertEqual(g.addPart(fromStorage: 0, now: t0), .noBlueprint)
+        XCTAssertEqual(g.moveBuilding(id, to: Coord(4, 2), now: t0), .moved)
+        XCTAssertEqual(g.town.building(id: id)?.buildState, .beingBuilt(endsAt: t0.addingTimeInterval(900)))
+    }
+
+    func testAOneOfAKindBuildingBeingBuiltCountsAsInTheTown() {
+        var g = gameWithFinishedCottage()
+        g.ownedBlueprints.insert(.warehouse)
+        addFull(.warehouse, at: Coord(0, 0), to: &g)
+        g.catchUp(now: t0)
+        XCTAssertEqual(g.blueprintStatus(.warehouse), .alreadyInTown)
+        XCTAssertEqual(g.placeBlueprint(.warehouse, at: Coord(4, 0)), .alreadyInTown)
+    }
+
+    func testActionsCatchUpFirst() {
+        var g = gameWithFinishedCottage()
+        let id = addFull(.cottage, at: Coord(4, 0), to: &g)
+        g.catchUp(now: t0)
+        XCTAssertEqual(g.collect(from: id, now: t0.addingTimeInterval(960)), .collected(20),
+                       "the build ended at t0+900, so collecting at t0+960 finds a finished cottage")
+    }
+
+    func testTheOvenNeedsNoBuilder() {
+        var g = gameWithFinishedCottage()
+        addFull(.cottage, at: Coord(4, 0), to: &g)
+        g.catchUp(now: t0)
+        g.storage = [Item(chain: .bakery, tier: 6)]
+        guard case .placed(let oven) = g.placeProducer(fromStorage: 0, at: Coord(6, 6), now: t0) else {
+            return XCTFail("the oven should be placed")
+        }
+        XCTAssertEqual(g.town.building(id: oven)?.buildState, .finished)
+        XCTAssertEqual(g.buildersBusy, 1, "the builder is still on the cottage")
+    }
 }
