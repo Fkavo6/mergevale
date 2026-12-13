@@ -18,14 +18,14 @@ A free iPhone merge game by Dune Water Studio. Tap generators for pieces, merge 
 
 - The default branch is `main`. Phase 1, 2A and 2B are merged through PR #1; 3A and 3B through PR #2.
 - Phase 4A (energy) is on `phase-4a`, pushed, in PR #3 (checks pass, not merged). Phase 4B (the game clock and notes) is on `phase-4b`, cut from `phase-4a`, not pushed. Core 273 tests and app 262 tests pass on the Mac; the core tests also run on GitHub Actions (`core-tests`). Each phase's plan in `docs/superpowers/plans/` ends with a Status section.
-- The draft Mergevale page and privacy policy for dunewaterstudio.com were written in a scratch copy of `Fkavo6/dunewaterstudio-site` (folders `mergevale/` and `mergevale/privacy/`), not committed or pushed, waiting for Flynn's yes on the text.
+- The draft Mergevale page and privacy policy for dunewaterstudio.com are in a local clone at `~/Documents/GitHub/dunewaterstudio-site` (folders `mergevale/` and `mergevale/privacy/`, repo-local noreply git email set), not committed or pushed, waiting for Flynn's yes on the text. At publish: set the effective date to that day, and check the live pages by their own title (every path on the site answers 200 with the home page).
 - Build 0.3.0 (1) (phase 3B) is uploaded to TestFlight and processed ("Ready to Submit"); no tester groups yet. Steps and the run log are in `docs/RELEASING.md`.
 
 ## Next steps
 
 1. With Flynn's yes: push `phase-4b` and open its PR (after PR #3, or into `phase-4a`).
 2. With Flynn's yes on the text: publish the privacy page and the Mergevale page on dunewaterstudio.com (repo `Fkavo6/dunewaterstudio-site`, live on every push to `main`), then check them live by their own title.
-3. The internal TestFlight build 0.4.0 (1), following `docs/RELEASING.md`: the upload and adding testers each need his yes. On a real phone, check the clock-forward test and log whether the restart id can be read.
+3. The internal TestFlight build 0.4.0 (1), following `docs/RELEASING.md`: the upload and adding testers each need his yes. On a real phone, run the clock-forward test, and read the "Restart id readable" line in Console (subsystem com.dunewaterstudio.mergevale, category clock).
 
 ## How Flynn works
 

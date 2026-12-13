@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// The game clock (phase 4 spec section 5.1). Every timer runs on it instead of the phone's clock, so setting the phone's
 /// clock forward does not finish builds or fill energy. Game time is the later of the last game time used and the best
@@ -59,7 +60,12 @@ final class GameClock {
 
     /// The clock the app runs on: the real phone, the studio's site and the phone's settings.
     static func live() -> GameClock {
-        GameClock(boot: SystemBootClock(), web: HTTPDateReader(), store: UserDefaults.standard)
+        let boot = SystemBootClock()
+        // Whether a real phone lets the app read its restart id is only known on a device: one line in the phone's log
+        // (Console, subsystem com.dunewaterstudio.mergevale) says so. It holds no player data.
+        Logger(subsystem: "com.dunewaterstudio.mergevale", category: "clock")
+            .info("Restart id readable: \(boot.restartID() != nil, privacy: .public)")
+        return GameClock(boot: boot, web: HTTPDateReader(), store: UserDefaults.standard)
     }
 
     /// Game time now. It is remembered with the estimate it came from, so the next call and the next launch go on from
