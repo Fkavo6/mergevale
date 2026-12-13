@@ -247,9 +247,11 @@ final class GameModel {
     }
 
     /// Buys blueprint `kind` and goes straight to choosing where it goes. With too few coins nothing is spent and the
-    /// banner says the price. The town catches up first, so a blueprint a finished build just made free is not bought.
+    /// banner says the price. The town catches up first, so a blueprint a finished build just made free is not bought; it
+    /// goes to placing all the same.
     func buyBlueprint(_ kind: BuildingKind) {
         defer { catchUpText = nil }
+        let ownedBefore = state.owns(kind)
         caughtUpNow()
         switch state.buyBlueprint(kind) {
         case .bought:
@@ -258,7 +260,9 @@ final class GameModel {
         case .notEnoughCoins(let price):
             show(.notAllowed, "The \(Catalog.building(kind).name) blueprint costs \(price) coins.")
         case .alreadyOwned:
-            break
+            // The catch-up above just made it free: go on to placing it, as after a buy. A blueprint owned before
+            // (which the menu never offers to buy) still does nothing.
+            if !ownedBefore { beginPlacing(kind) }
         }
     }
 

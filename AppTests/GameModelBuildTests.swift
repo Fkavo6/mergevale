@@ -449,6 +449,7 @@ final class GameModelBuildTests: XCTestCase {
         XCTAssertEqual(model.state.coins, 500, "it was free by then")
         XCTAssertTrue(model.state.owns(.warehouse))
         XCTAssertEqual(model.notice?.text, "2 buildings finished! The Warehouse blueprint is free to build.")
+        XCTAssertEqual(model.townMode, .placing(.warehouse), "a free blueprint goes to placing like a bought one")
     }
 
     func testNewsFoundByOneActionIsNotRepeatedBySomethingLater() throws {
