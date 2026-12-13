@@ -71,6 +71,17 @@ final class EarningsTests: XCTestCase {
         XCTAssertNil(b.earningSince)
     }
 
+    func testAnEarningStartFarInThePastFillsTheBubbleWithoutOverflow() {
+        var b = Building(id: 1, kind: .cottage, origin: Coord(0, 0))
+        b.parts = Catalog.building(.cottage).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+        b.isFinished = true
+        b.earningSince = Date(timeIntervalSinceReferenceDate: -1e300)
+        let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        b.settle(now: now, onRoad: true)
+        XCTAssertEqual(b.bubble, 30)
+        XCTAssertEqual(b.earningSince, now)
+    }
+
     func testCoinsWaitingLooksWithoutChanging() {
         let b = cottage(bubble: 2)
         XCTAssertEqual(b.amountWaiting(at: at(3600), onRoad: true), 12)

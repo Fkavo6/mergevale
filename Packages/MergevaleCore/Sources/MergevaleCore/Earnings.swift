@@ -15,12 +15,14 @@ extension Building {
             earningSince = now
             return
         }
-        let earned = Int((now.timeIntervalSince(since) / perUnit).rounded(.down))
+        let elapsed = now.timeIntervalSince(since)
         let room = spec.bubbleCap - bubble
-        if earned >= room {
+        if elapsed >= Double(room) * perUnit {
             bubble = spec.bubbleCap
             earningSince = now
         } else {
+            // Below the room left, so the whole number is small.
+            let earned = Int((elapsed / perUnit).rounded(.down))
             bubble += earned
             earningSince = since.addingTimeInterval(Double(earned) * perUnit)
         }
