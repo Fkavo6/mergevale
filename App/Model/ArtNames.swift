@@ -3,7 +3,8 @@ import MergevaleCore
 
 /// The names of the pictures in the asset catalog (`App/Resources/Assets.xcassets/Art`).
 /// A piece is `piece-<chain>-<tier>`, a generator is `generator-<chain>`, a building is `building-<kind>`, there is one
-/// `coin` and one bread basket, and the board and the town share one scene, the lumberyard, the quarry or the meadow.
+/// `coin`, one `energy` bolt and one bread basket, and the board and the town share one scene, the lumberyard, the
+/// quarry or the meadow.
 enum ArtNames {
     static func item(_ item: Item) -> String {
         "piece-\(item.chain.rawValue)-\(item.tier)"
@@ -41,6 +42,9 @@ enum ArtNames {
     }
 
     static let coin = "coin"
+
+    /// The bolt beside the energy count.
+    static let energy = "energy"
 
     /// The bread basket on the board.
     static let basket = "basket-bread"

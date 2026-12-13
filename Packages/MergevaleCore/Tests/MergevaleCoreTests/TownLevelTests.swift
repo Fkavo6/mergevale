@@ -108,6 +108,7 @@ final class TownLevelTests: XCTestCase {
 
     func testBelowLevel2ThereIsNoLevelNewsAndNoFlowerBasket() {
         var g = game(cottages: 2)
+        g.energy = Energy.full(at: t0)
         XCTAssertTrue(g.catchUp(now: t0).isEmpty)
         XCTAssertFalse(g.hasGenerator(.garden))
         XCTAssertEqual(g.levelReached, 1)

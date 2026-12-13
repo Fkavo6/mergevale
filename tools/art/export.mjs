@@ -44,6 +44,7 @@ const ART = [
   ["warehouse", "building-warehouse", 192, 144],
   ["townhall", "building-townhall", 192, 208],
   ["coin", "coin"],
+  ["energy", "energy"],
 ];
 
 const args = process.argv.slice(2);

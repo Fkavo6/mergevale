@@ -31,7 +31,7 @@ final class SaveUpgradeTests: XCTestCase {
         XCTAssertTrue(game.storage.isEmpty)
         XCTAssertEqual(game.coins, 0)
         XCTAssertTrue(game.pendingGenerators.isEmpty)
-        XCTAssertEqual(game.version, 5)
+        XCTAssertEqual(game.version, 6)
     }
 
     func testClayPitTakesTheNearestEmptyCellWhenItsSpotIsTaken() throws {
@@ -132,7 +132,7 @@ final class SaveUpgradeTests: XCTestCase {
 
     func testA2ASaveLoadsUnchanged() throws {
         let game = try JSONDecoder().decode(GameState.self, from: phase2ASave())
-        XCTAssertEqual(game.version, 5)
+        XCTAssertEqual(game.version, 6)
         XCTAssertEqual(game.coins, 35)
         XCTAssertEqual(game.storage, [Item(chain: .roofing, tier: 6)])
         XCTAssertEqual(game.town.roads, [Coord(3, 7), Coord(3, 8), Coord(3, 9)])
@@ -230,8 +230,8 @@ final class SaveUpgradeTests: XCTestCase {
         game.town.nextBuildingID = 3
         let data = try json(of: game) { $0["version"] = 3 }
         let decoded = try JSONDecoder().decode(GameState.self, from: data)
-        XCTAssertEqual(decoded.version, 5)
-        XCTAssertEqual(GameState.currentVersion, 5)
+        XCTAssertEqual(decoded.version, 6)
+        XCTAssertEqual(GameState.currentVersion, 6)
         XCTAssertEqual(decoded.town.buildings, game.town.buildings)
         XCTAssertEqual(decoded.town.building(id: 1)?.buildState, .finished)
         XCTAssertEqual(decoded.town.building(id: 2)?.buildState, .blueprint)
@@ -350,6 +350,49 @@ final class SaveUpgradeTests: XCTestCase {
         XCTAssertEqual(game.buyRoad(), .bought)
     }
 
+    func testEnergyRoundTripsAndAVersion5SaveReadsWithEnergyOff() throws {
+        var g = gameWithCottage()
+        g.energy = Energy(points: 42, countedSince: Date(timeIntervalSinceReferenceDate: 800_000_000))
+        let back = try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g))
+        XCTAssertEqual(back.energy, g.energy)
+        XCTAssertEqual(back.version, 6)
+
+        let version5 = try json(of: gameWithCottage()) { object in
+            object["version"] = 5
+            object.removeValue(forKey: "energy")
+        }
+        XCTAssertNil(try JSONDecoder().decode(GameState.self, from: version5).energy)
+    }
+
+    func testEnergyOnWithNoFinishedCottageMakesTheSaveUnreadable() throws {
+        var g = GameState.newGame()
+        g.energy = Energy.full(at: Date(timeIntervalSinceReferenceDate: 800_000_000))
+        XCTAssertThrowsError(try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g))) { error in
+            guard case DecodingError.dataCorrupted(let context) = error else {
+                return XCTFail("expected a corrupted-data error, got \(error)")
+            }
+            XCTAssertTrue(context.debugDescription.contains("energy"), context.debugDescription)
+        }
+    }
+
+    func testEnergyWithOnlyACottageStillBeingBuiltMakesTheSaveUnreadable() throws {
+        var g = GameState.newGame()
+        var b = Building(id: 1, kind: .cottage, origin: Coord(1, 6))
+        b.parts = Catalog.building(.cottage).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+        b.buildEndsAt = Date(timeIntervalSinceReferenceDate: 800_000_900)
+        g.town.buildings = [b]
+        g.town.nextBuildingID = 2
+        g.energy = Energy.full(at: Date(timeIntervalSinceReferenceDate: 800_000_000))
+        XCTAssertThrowsError(try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g)))
+    }
+
+    func testEnergyOutOfRangeIsHeldInRangeAndTheSaveStillReads() throws {
+        let data = try json(of: gameWithCottage()) { object in
+            object["energy"] = ["points": 500, "countedSince": 800_000_000]
+        }
+        XCTAssertEqual(try JSONDecoder().decode(GameState.self, from: data).energy?.points, 100)
+    }
+
     func testAFinishedBuildingsPartsAreNotChecked() throws {
         let oven = Item(chain: .bakery, tier: 6)
         // Part lists are starting values to tune, so a later change must not send a finished building's save away.
@@ -398,7 +441,7 @@ final class SaveUpgradeTests: XCTestCase {
             $0["levelReached"] = nil
         }
         var decoded = try JSONDecoder().decode(GameState.self, from: data)
-        XCTAssertEqual(decoded.version, 5)
+        XCTAssertEqual(decoded.version, 6)
         XCTAssertEqual(decoded.levelReached, 1)
         XCTAssertFalse(decoded.hasGenerator(.garden), "reading a save hands out nothing")
         let news = decoded.catchUp(now: Date(timeIntervalSinceReferenceDate: 800_000_000))
@@ -415,7 +458,7 @@ final class SaveUpgradeTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(GameState.self, from: data), game)
         let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(object["levelReached"] as? Int, 2)
-        XCTAssertEqual(object["version"] as? Int, 5)
+        XCTAssertEqual(object["version"] as? Int, 6)
     }
 
     func testASavedLevelOutsideTheLevelsIsHeldInRange() throws {

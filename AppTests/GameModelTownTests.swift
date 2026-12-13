@@ -108,7 +108,7 @@ final class GameModelTownTests: XCTestCase {
             model.tapStorage(0)
             model.tapTownTile(Coord(1, 8))
         }
-        XCTAssertEqual(model.notice?.text, "Cottage finished! The Flour sack has arrived.")
+        XCTAssertEqual(model.notice?.text, "Cottage finished! The Flour sack has arrived. Energy is on: each tap uses 1, and 1 comes back every 2 min.")
         let id = try XCTUnwrap(model.state.town.buildings.first?.id)
         XCTAssertEqual(model.amountWaiting(in: id), 20)
 

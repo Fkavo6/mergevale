@@ -1,3 +1,5 @@
+import Foundation
+
 /// What reaching a milestone just did (spec 2B sections 4.1 and 4.4, phase 3 spec section 5.3), for the banner.
 public struct MilestoneNews: Equatable, Sendable {
     /// Town levels just reached, lowest first. Two when one catch-up crosses both.
@@ -8,10 +10,16 @@ public struct MilestoneNews: Equatable, Sendable {
     public var waiting: [ChainID] = []
     /// Blueprints that just became free to build.
     public var unlocked: [BuildingKind] = []
+    /// Energy just turned on, with the first finished cottage (phase 4 spec section 4.1).
+    public var energyStarted = false
+    /// A new level just filled energy that was already on.
+    public var energyRefilled = false
 
     public init() {}
 
-    public var isEmpty: Bool { levels.isEmpty && landed.isEmpty && waiting.isEmpty && unlocked.isEmpty }
+    public var isEmpty: Bool {
+        levels.isEmpty && landed.isEmpty && waiting.isEmpty && unlocked.isEmpty && !energyStarted && !energyRefilled
+    }
 }
 
 extension GameState {
@@ -26,16 +34,26 @@ extension GameState {
     }
 
     /// Hands out what the town has earned so far: each town level reached since the last call (phase 3 spec section 5.3),
-    /// the Flour sack once a cottage is finished, the Flower basket at level 2, and each blueprint whose level is reached
-    /// (the Warehouse at 2, the Town Hall at 3). Safe to call any time; a milestone already reached does nothing. Called at
-    /// the end of every `catchUp(now:)`.
+    /// energy, full, once a cottage is finished, and a full bar on each new level when energy was already on (phase 4 spec
+    /// section 4.1), the Flour sack once a cottage is finished, the Flower basket at level 2, and each blueprint whose
+    /// level is reached (the Warehouse at 2, the Town Hall at 3). Safe to call any time; a milestone already reached does
+    /// nothing. Called at the end of every `catchUp(now:)`.
     @discardableResult
-    public mutating func reachMilestones() -> MilestoneNews {
+    public mutating func reachMilestones(now: Date) -> MilestoneNews {
         var news = MilestoneNews()
         let level = townLevel.level
         if level > levelReached {
             news.levels = Array((levelReached + 1)...level)
             levelReached = level
+        }
+        if energy != nil {
+            if !news.levels.isEmpty {
+                energy?.fill(at: now)
+                news.energyRefilled = true
+            }
+        } else if finishedCottages >= 1 {
+            energy = Energy.full(at: now)
+            news.energyStarted = true
         }
         if finishedCottages >= 1 {
             arrive(.bakery, news: &news)

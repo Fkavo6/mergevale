@@ -30,7 +30,7 @@ final class GameModel {
     /// The coins just collected, for the rising number over the cottage.
     private(set) var collectFlash: CollectFlash? = nil
     @ObservationIgnored private var flashCount = 0
-    /// Where "now" comes from. The phone clock in the app; a fixed clock in tests. Phase 4 moves it to server time.
+    /// Where "now" comes from. The phone clock in the app; a fixed clock in tests. Phase 4B moves it to the game clock.
     @ObservationIgnored private let clock: () -> Date
     /// Where a day starts, for the shop's daily prices. The phone's calendar in the app, so a time zone change while the
     /// app runs is followed; a fixed one in tests.
@@ -102,11 +102,14 @@ final class GameModel {
         switch state.board[c] {
         case .some(.generator), .some(.basket):
             var generatorRNG = rng
-            let result = state.tap(c, rng: &generatorRNG)
+            let result = state.tap(c, now: clock(), rng: &generatorRNG)
             rng = generatorRNG
-            if result == .boardFull {
+            switch result {
+            case .boardFull:
                 show(.boardFull, "The board is full. Merge or move pieces to make room.")
-            } else {
+            case .outOfEnergy(let nextIn):
+                show(.notAllowed, EnergyText.outOfEnergy(nextIn: nextIn))
+            case .spawned, .notAGenerator:
                 save()
             }
         case .some(.item):
@@ -207,14 +210,17 @@ final class GameModel {
     }
 
     /// What to tell the player about milestones just reached, nil when nothing happened (phase 3 spec section 5.3): each
-    /// town level reached, then the blueprints that are free now, then the generators that arrived, as in "Town level 2!
-    /// The Warehouse blueprint is free to build. The Flower basket has arrived." A generator that waits for a cell is
-    /// announced when it lands.
+    /// town level reached, then "Energy refilled." when energy was already on, then the blueprints that are free now, then
+    /// the generators that arrived, then the sentence that energy is on when it just turned on, as in "Town level 2! Energy
+    /// refilled. The Warehouse blueprint is free to build. The Flower basket has arrived." A generator that waits for a
+    /// cell is announced when it lands.
     private func milestoneText(_ news: MilestoneNews) -> String? {
         let levels = news.levels.map { "Town level \($0)!" }
+        let refilled = news.energyRefilled ? [EnergyText.refilled] : []
         let free = news.unlocked.map { "The \(Catalog.building($0).name) blueprint is free to build." }
         let arrived = news.landed.map { "The \(Catalog.generator($0.chain).name) has arrived." }
-        let sentences = levels + free + arrived
+        let started = news.energyStarted ? [EnergyText.started] : []
+        let sentences = levels + refilled + free + arrived + started
         return sentences.isEmpty ? nil : sentences.joined(separator: " ")
     }
 
@@ -487,6 +493,24 @@ final class GameModel {
     func timeLeft(on id: Int) -> TimeInterval? {
         guard case .beingBuilt(let endsAt)? = state.town.building(id: id)?.buildState else { return nil }
         return max(0, endsAt.timeIntervalSince(clock()))
+    }
+
+    /// Energy as it stands now, nil before energy is on (phase 4 spec section 4.2). It is read from the clock and never
+    /// catches up, so drawing the header never changes the game.
+    func energyNow() -> EnergyReading? {
+        guard let energy = state.energy else { return nil }
+        let now = clock()
+        return EnergyReading(
+            points: energy.settled(at: now).points,
+            nextIn: energy.secondsToNext(at: now),
+            fullIn: energy.secondsToFull(at: now)
+        )
+    }
+
+    /// A tap on the energy count: says how long until energy is full.
+    func tapEnergy() {
+        guard let reading = energyNow() else { return }
+        show(.energy, EnergyText.banner(reading))
     }
 
     // MARK: Shop

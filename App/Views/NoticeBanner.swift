@@ -89,6 +89,7 @@ struct NoticeBanner: View {
         case .saveFailed: return "exclamationmark.triangle.fill"
         case .townNews: return "house.fill"
         case .notAllowed: return "hand.raised.fill"
+        case .energy: return "bolt.fill"
         }
     }
 }

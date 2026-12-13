@@ -14,17 +14,16 @@ A free iPhone merge game by Dune Water Studio. Tap generators for pieces, merge 
 - Name **Mergevale**. mergevale.com showed as free on 2026-12-10; not bought as of this note. Name risk: Merge Valley (a town merge game on the App Store, and a UK trademark filing in class 9) and Merge Ville sound close. A USPTO search and a lawyer's view were not done.
 - Not wanted: slide-out puzzle games.
 
-## Current state (updated 2026-12-12)
+## Current state (updated 2026-12-13)
 
-- The default branch is `main` (renamed from `phase-1-board-prototype` on 2026-12-12). Phase 1 (the board), 2A (the town) and 2B (the bakery, shop and Warehouse) are merged there through PR #1.
-- Branch `phase-3b` holds phase 3A (builder timers) and 3B (the Garden chain, town levels and the Town Hall), opened as a pull request into `main`.
-- Core 248 tests and app 206 tests pass on the Mac; the core tests also run on GitHub Actions (`core-tests`). Each phase's plan in `docs/superpowers/plans/` ends with a Status section: what changed from the plan, what was checked, what was left for later.
-- Build 0.3.0 (1) is archived. TestFlight steps and the run log are in `docs/RELEASING.md`.
+- The default branch is `main`. Phase 1, 2A and 2B are merged through PR #1; 3A and 3B through PR #2.
+- Branch `phase-4a` holds phase 4A (energy), not pushed yet. Core 273 tests and app 222 tests pass on the Mac; the core tests also run on GitHub Actions (`core-tests`). Each phase's plan in `docs/superpowers/plans/` ends with a Status section.
+- Build 0.3.0 (1) (phase 3B) is uploaded to TestFlight and processed ("Ready to Submit"); no tester groups yet. Steps and the run log are in `docs/RELEASING.md`.
 
 ## Next steps
 
-1. Phase 4: its spec goes in `docs/superpowers/specs/`, then a plan in `docs/superpowers/plans/`, on its own branch.
-2. TestFlight for 5 testers, following `docs/RELEASING.md` (each account step needs Flynn's yes).
+1. Phase 4B (the game clock and notifications), from the phase 4 spec, on its own branch. It needs Flynn's yes before turning on GitHub Pages for `https://fkavo6.github.io/mergevale/` (the clock check and the privacy page, contact contact@dunewaterstudio.com).
+2. One tester build after 4B, following `docs/RELEASING.md` (each account step needs Flynn's yes; internal or external testers still to decide).
 
 ## How Flynn works
 

@@ -1,3 +1,5 @@
+import Foundation
+
 /// What a move did (spec section 2).
 public enum MoveResult: Equatable, Sendable {
     /// Nothing changed: same cell, empty source, or a cell off the board.
@@ -13,6 +15,9 @@ public enum TapResult: Equatable, Sendable {
     case notAGenerator
     /// The generator or bread basket had no empty cell to drop into. Nothing changed.
     case boardFull
+    /// A generator tap with no energy left (phase 4 spec section 4.1). `nextIn` is the seconds until the next point.
+    /// Nothing changed.
+    case outOfEnergy(nextIn: TimeInterval)
     case spawned(at: Coord, item: Item)
 }
 
@@ -30,8 +35,9 @@ public struct GeneratorLanding: Equatable, Sendable {
 /// Everything the game saves (spec section 5).
 public struct GameState: Hashable, Codable, Sendable {
     /// The save format: 1 was phase 1 (written without this key), 2 was phase 2A (the town), 3 was phase 2B (bakery,
-    /// blueprints, shop), 4 was phase 3A (build timers). 5 is phase 3B (town levels and the daily gift).
-    public static let currentVersion = 5
+    /// blueprints, shop), 4 was phase 3A (build timers), 5 was phase 3B (town levels and the daily gift). 6 is phase 4A
+    /// (energy).
+    public static let currentVersion = 6
 
     public private(set) var version: Int
     public var board: Board
@@ -53,6 +59,9 @@ public struct GameState: Hashable, Codable, Sendable {
     /// The calendar date the Town Hall's gift was last collected on, as the shop's date key (20261212 for 12 December
     /// 2026). Nil before the first gift.
     public var lastGiftDay: Int?
+    /// Energy (phase 4 spec section 4.1). Nil until the town's first cottage is finished; generator taps are free until
+    /// then.
+    public var energy: Energy?
 
     public init(
         board: Board = Board(),
@@ -64,7 +73,8 @@ public struct GameState: Hashable, Codable, Sendable {
         ownedBlueprints: Set<BuildingKind> = [],
         shop: ShopLedger = ShopLedger(),
         levelReached: Int = 1,
-        lastGiftDay: Int? = nil
+        lastGiftDay: Int? = nil,
+        energy: Energy? = nil
     ) {
         version = GameState.currentVersion
         self.board = board
@@ -77,11 +87,12 @@ public struct GameState: Hashable, Codable, Sendable {
         self.shop = shop
         self.levelReached = levelReached
         self.lastGiftDay = lastGiftDay
+        self.energy = energy
     }
 
     private enum CodingKeys: String, CodingKey {
         case version, board, discovered, town, storage, coins, pendingGenerators, ownedBlueprints, shop, levelReached
-        case lastGiftDay
+        case lastGiftDay, energy
     }
 
     /// The most coins a save may hold. More reads as this many, and a negative count as 0: an amount is a number to
@@ -91,9 +102,10 @@ public struct GameState: Hashable, Codable, Sendable {
     /// Reads saves from every phase (spec section 5). A phase 1 save has no version, town, storage or coins. It loads
     /// with its board and discovered pieces unchanged, a new town, and the Clay pit added to the board. A save before
     /// version 5 has no `levelReached` and reads it as 1, so a town that already has the points hears its level news once,
-    /// from the first catch-up. A saved level outside 1 to the top level is held in range. Milestones (the Flour sack, the
-    /// Flower basket, levels, blueprints) are not handed out here: the app runs `catchUp(now:)` after reading a save and
-    /// shows what it finds.
+    /// from the first catch-up. A saved level outside 1 to the top level is held in range. A save before version 6 has no
+    /// energy and reads with energy off; the first catch-up turns it on when a cottage is finished. Energy with no
+    /// finished cottage cannot be read. Milestones (the Flour sack, the Flower basket, levels, blueprints) are not handed
+    /// out here: the app runs `catchUp(now:)` after reading a save and shows what it finds.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let savedVersion = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
@@ -108,7 +120,15 @@ public struct GameState: Hashable, Codable, Sendable {
         let savedLevel = try container.decodeIfPresent(Int.self, forKey: .levelReached) ?? 1
         levelReached = min(max(savedLevel, 1), TownLevel.topLevel)
         lastGiftDay = try container.decodeIfPresent(Int.self, forKey: .lastGiftDay)
+        energy = try container.decodeIfPresent(Energy.self, forKey: .energy)
         version = GameState.currentVersion
+        if energy != nil, finishedCottages == 0 {
+            throw DecodingError.dataCorruptedError(
+                forKey: .energy,
+                in: container,
+                debugDescription: "energy is on but no cottage is finished"
+            )
+        }
         if savedVersion < 2 {
             pendingGenerators.append(.roofing)
             landPendingGenerators()
@@ -128,6 +148,7 @@ public struct GameState: Hashable, Codable, Sendable {
         try container.encode(shop, forKey: .shop)
         try container.encode(levelReached, forKey: .levelReached)
         try container.encodeIfPresent(lastGiftDay, forKey: .lastGiftDay)
+        try container.encodeIfPresent(energy, forKey: .energy)
     }
 
     /// Where the starting generators sit: the bottom row, either side of the middle.
@@ -173,15 +194,22 @@ public struct GameState: Hashable, Codable, Sendable {
     /// The chains a bread basket picks from when no blueprint is waiting.
     public static let basketChains: [ChainID] = [.lumber, .stone, .roofing]
 
-    /// Taps the cell `c`. A generator drops one item into the nearest empty cell. A bread basket drops one tier 2
-    /// piece of the next part's chain (random among the building chains with no blueprint); its last piece lands in
-    /// its own cell.
+    /// Taps the cell `c` at `now`. A generator drops one item into the nearest empty cell and uses 1 energy once energy is
+    /// on; with none left the tap is refused. A bread basket drops one tier 2 piece of the next part's chain (random among
+    /// the building chains with no blueprint) and uses no energy; its last piece lands in its own cell. A refused tap
+    /// changes nothing.
     @discardableResult
-    public mutating func tap(_ c: Coord, rng: inout SeededRNG) -> TapResult {
+    public mutating func tap(_ c: Coord, now: Date, rng: inout SeededRNG) -> TapResult {
         guard Board.contains(c) else { return .notAGenerator }
         switch board[c] {
         case .generator(let generator)?:
             guard let spot = board.nearestEmpty(to: c) else { return .boardFull }
+            if var meter = energy {
+                guard meter.spend(now: now) else {
+                    return .outOfEnergy(nextIn: meter.secondsToNext(at: now) ?? Energy.secondsPerPoint)
+                }
+                energy = meter
+            }
             let weights = Catalog.generator(generator.chain).dropWeights
             let item = Item(chain: generator.chain, tier: rng.pickWeighted(weights) + 1)
             board[spot] = .item(item)

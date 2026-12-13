@@ -99,7 +99,7 @@ final class GameModelNoticeTests: XCTestCase {
         let model = try makeModel(g)
         model.tapStorage(0)
         model.tapTownTile(Coord(1, 6))
-        XCTAssertEqual(model.notice?.text, "Cottage finished! The Flour sack has arrived.")
+        XCTAssertEqual(model.notice?.text, "Cottage finished! The Flour sack has arrived. Energy is on: each tap uses 1, and 1 comes back every 2 min.")
         XCTAssertTrue(model.state.hasGenerator(.bakery))
     }
 

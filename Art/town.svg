@@ -372,5 +372,11 @@
       <path d="M12.5 25 A21 21 0 0 1 25 12.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="3" stroke-linecap="round"/>
       <circle cx="30" cy="10.8" r="1.4" fill="#FFFFFF" fill-opacity="0.9" stroke="none"/>
     </symbol>
+    <symbol id="energy" viewBox="0 0 64 64">
+      <path d="M37 5 L13 36 H29 L24 59 L51 25 H35 L42 5 Z" fill="#D9821E" transform="translate(1.2 1.6)"/>
+      <path d="M37 5 L13 36 H29 L24 59 L51 25 H35 L42 5 Z" fill="#FFD23F"/>
+      <path d="M36.2 9 L18.5 32.5" fill="none" stroke="#FFF6C2" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M37 5 L13 36 H29 L24 59 L51 25 H35 L42 5 Z" fill="none" stroke="#F2A93B" stroke-width="1.2" stroke-linejoin="round"/>
+    </symbol>
   </defs>
 </svg>

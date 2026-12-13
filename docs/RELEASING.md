@@ -2,7 +2,7 @@
 
 Drafted 2026-12-12, adapted from TileStride's `docs/RELEASING.md` (repo `Fkavo6/wendway`), which uploads to the same Apple team.
 
-Status: NOT UPLOADED YET. The next build is 0.3.0 (1), from branch `phase-3b`. The first build is for 5 testers to try the board, the town, the bakery, builders and town levels together. The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log).
+Status: 0.3.0 (1) UPLOADED 2026-12-13 from the archive of commit `4c7e764` (phase 3B, merged into `main` as PR #2). Processing finished: TestFlight shows build 1 of version 0.3.0 as "Ready to Submit", expiring in 90 days (checked 2026-12-13). No tester groups yet. The next build is 0.3.0 (2) or later; raise `CURRENT_PROJECT_VERSION` first. The first build is for 5 testers to try the board, the town, the bakery, builders and town levels together. The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log).
 
 Rule for Claude: do not run any upload or submit step without Flynn's explicit yes in chat for that step. Registering the App ID, creating the App Store Connect record, adding testers and submitting for Beta App Review each need their own yes.
 
@@ -10,8 +10,8 @@ Identifiers: bundle ID `com.dunewaterstudio.mergevale`. Team `7HGA3RHYGL` (Dune 
 
 ## 0. One-time setup (Flynn's yes for each)
 
-1. Register the explicit App ID in the Apple Developer portal: Certificates, Identifiers and Profiles, Identifiers, blue plus, App IDs, App. Description Mergevale, Bundle ID explicit `com.dunewaterstudio.mergevale`, no capabilities. TileStride found that `-allowProvisioningUpdates` does not register the App ID; without it the bundle ID is missing from App Store Connect's New App form. Not run yet.
-2. Create the app record in App Store Connect: Apps, blue plus, New App. Platform iOS, name Mergevale (if taken, ask Flynn for the fallback), primary language English (U.S.), bundle ID Mergevale - com.dunewaterstudio.mergevale, SKU `mergevale-ios-001`, User Access Full Access. For anyone automating the form: in TileStride's run the Primary Language and Bundle ID menus did not take a scripted value and had to be chosen with the keyboard. Not run yet.
+1. Register the explicit App ID in the Apple Developer portal: Certificates, Identifiers and Profiles, Identifiers, blue plus, App IDs, App. Description Mergevale, Bundle ID explicit `com.dunewaterstudio.mergevale`, no capabilities. TileStride found that `-allowProvisioningUpdates` does not register the App ID; without it the bundle ID is missing from App Store Connect's New App form. Done 2026-12-12.
+2. Create the app record in App Store Connect: Apps, blue plus, New App. Platform iOS, name Mergevale (if taken, ask Flynn for the fallback), primary language English (U.S.), bundle ID Mergevale - com.dunewaterstudio.mergevale, SKU `mergevale` (the SKU cannot be changed later), User Access Full Access. For anyone automating the form: in TileStride's run the Primary Language and Bundle ID menus did not take a scripted value and had to be chosen with the keyboard. Done 2026-12-13 by Flynn, after another Chrome extension's pop-up blocked the browser tools. Checked afterwards in App Information: SKU `mergevale`, primary language English (U.S.), bundle ID com.dunewaterstudio.mergevale, Apple ID 6846626723.
 3. `build/` and `Mergevale.xcodeproj` are in `.gitignore`. Stage files by explicit path, never `git add -A`.
 
 ## 1. Preflight (all must pass)
@@ -59,6 +59,8 @@ xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -configuration Release
 
 ## 5. Testers
 
+Contact email for the app (Flynn, 2026-12-13): contact@dunewaterstudio.com. Use it for the TestFlight feedback email, the Beta App Review contact, the privacy policy page and the App Store support contact.
+
 From Apple's App Store Connect help, read 2026-12-12 (pages "Provide test information", "Invite external testers", "Add internal testers"):
 
 - Internal testers must be App Store Connect users on the team with access to the app, up to 100 per group. The pages mention no review for internal builds.
@@ -80,7 +82,7 @@ On the 0.2.0 build (phase 2B), also try:
 - Get the Warehouse blueprint (free after 3 finished cottages, or buy it for 120 coins sooner), fill it with 4 Timber walls, 2 Stone foundations and 1 Roof, and see storage go from 6 to 16. Storage shows one slot per kind of piece with a count.
 - Open the Shop and buy a tier 3 or tier 4 piece: it lands on the board, and that piece costs more each time you buy it (a tier 3 piece goes 15, 25, 40). Prices start over the next calendar day.
 
-On the next tester build (after phase 3B), also try:
+On the first tester build (after phase 4B), also try:
 
 - Fill a second cottage: the banner says it is being built, and a chip on it counts down from 15 min.
 - While that cottage is being built, place the Warehouse and fill it: it shows "Waiting" and starts when the cottage is done.
@@ -90,8 +92,18 @@ On the next tester build (after phase 3B), also try:
 - Reach level 3 (or buy the Town Hall at level 2 for 300 coins), fill it with 4 Timber walls, 3 Stone foundations, 2 Roofs and a Park bed, and watch the meadow scene while it needs its Park bed.
 - When the Town Hall finishes, two buildings can be built at once. Tap its gift bubble: 25 coins and a bread basket. The next gift comes the next calendar day.
 - Open the Shop while a build is about to end and close it after: the finish banner shows when the Shop closes.
+- Generator taps are free until the first cottage is finished. Its banner then says energy is on, and a bolt with 100 shows beside the coins.
+- Tap generators until energy runs out: "Out of energy. 1 more in ..." shows, and a bread basket still gives pieces. Tap the bolt to see how long until it is full.
+- Leave the app closed for a while: energy comes back, 1 every 2 minutes. Reaching a new town level fills it ("Energy refilled.").
+- New game is now the round arrow at the top right; it still asks before starting over.
 
 ## Run log
+
+2026-12-13 (upload of 0.3.0 (1)):
+
+- Flynn created the App Store Connect record (Mergevale, iOS, shows "1.0 Prepare for Submission").
+- `xcodebuild -exportArchive ... -allowProvisioningUpdates` with `build/ExportOptions.plist` (section 4): `Upload succeeded`, `** EXPORT SUCCEEDED **`. Log in `build/upload-0.3.0-1.log`.
+- Checked later the same day: App Information shows SKU `mergevale` and English (U.S.); TestFlight shows build 1 of 0.3.0 "Ready to Submit", expires in 90 days, no groups or testers.
 
 2026-12-12 (branch `phase-3b`, 0.3.0 (1), not uploaded):
 

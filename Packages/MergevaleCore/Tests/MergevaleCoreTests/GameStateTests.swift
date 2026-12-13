@@ -104,16 +104,16 @@ final class GameStateTests: XCTestCase {
     func testTapOnAnEmptyOrItemCellIsNotAGenerator() {
         var game = state([a: item(.lumber, 1)])
         var rng = SeededRNG(seed: 1)
-        XCTAssertEqual(game.tap(a, rng: &rng), .notAGenerator)
-        XCTAssertEqual(game.tap(b, rng: &rng), .notAGenerator)
-        XCTAssertEqual(game.tap(Coord(9, 9), rng: &rng), .notAGenerator)
+        XCTAssertEqual(game.tap(a, now: .distantPast, rng: &rng), .notAGenerator)
+        XCTAssertEqual(game.tap(b, now: .distantPast, rng: &rng), .notAGenerator)
+        XCTAssertEqual(game.tap(Coord(9, 9), now: .distantPast, rng: &rng), .notAGenerator)
     }
 
     func testTapOnAGeneratorSpawnsItsChainInTheNearestEmptyCell() {
         let quarry = Coord(3, 4)
         var game = state([quarry: .generator(Generator(chain: .stone))])
         var rng = SeededRNG(seed: 3)
-        guard case .spawned(let spot, let dropped) = game.tap(quarry, rng: &rng) else {
+        guard case .spawned(let spot, let dropped) = game.tap(quarry, now: .distantPast, rng: &rng) else {
             return XCTFail("expected a spawn")
         }
         XCTAssertEqual(spot, Coord(2, 3))
@@ -128,13 +128,13 @@ final class GameStateTests: XCTestCase {
         var game = state([shed: .generator(Generator(chain: .lumber))])
         var rng = SeededRNG(seed: 9)
         for _ in 0..<62 {
-            guard case .spawned = game.tap(shed, rng: &rng) else {
+            guard case .spawned = game.tap(shed, now: .distantPast, rng: &rng) else {
                 return XCTFail("expected a spawn while the board has room")
             }
         }
         XCTAssertEqual(game.board.emptyCount, 0)
         let full = game
-        XCTAssertEqual(game.tap(shed, rng: &rng), .boardFull)
+        XCTAssertEqual(game.tap(shed, now: .distantPast, rng: &rng), .boardFull)
         XCTAssertEqual(game, full)
     }
 
@@ -144,7 +144,7 @@ final class GameStateTests: XCTestCase {
         var rngA = SeededRNG(seed: 77)
         var rngB = SeededRNG(seed: 77)
         for _ in 0..<20 {
-            XCTAssertEqual(first.tap(GameState.toolShedStart, rng: &rngA), second.tap(GameState.toolShedStart, rng: &rngB))
+            XCTAssertEqual(first.tap(GameState.toolShedStart, now: .distantPast, rng: &rngA), second.tap(GameState.toolShedStart, now: .distantPast, rng: &rngB))
         }
         XCTAssertEqual(first, second)
     }

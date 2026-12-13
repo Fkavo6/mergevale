@@ -39,7 +39,7 @@ final class BakeryTests: XCTestCase {
 
     func testNoMilestoneBeforeTheFirstCottage() {
         var g = GameState.newGame()
-        XCTAssertTrue(g.reachMilestones().isEmpty)
+        XCTAssertTrue(g.reachMilestones(now: .distantPast).isEmpty)
         XCTAssertFalse(g.hasGenerator(.bakery))
     }
 
@@ -56,7 +56,7 @@ final class BakeryTests: XCTestCase {
         let (fresh, news) = gameWithCottageAndNews()
         var g = fresh
         XCTAssertEqual(news.milestones.landed.map(\.chain), [.bakery])
-        XCTAssertTrue(g.reachMilestones().isEmpty)
+        XCTAssertTrue(g.reachMilestones(now: .distantPast).isEmpty)
         XCTAssertEqual(g.board.cells.filter { $0 == flourSack }.count, 1)
     }
 
@@ -66,7 +66,7 @@ final class BakeryTests: XCTestCase {
         XCTAssertEqual(news.milestones.landed, [])
         XCTAssertEqual(news.milestones.waiting, [.bakery])
         XCTAssertEqual(g.pendingGenerators, [.bakery])
-        XCTAssertTrue(g.reachMilestones().isEmpty, "waiting counts as having it")
+        XCTAssertTrue(g.reachMilestones(now: .distantPast).isEmpty, "waiting counts as having it")
     }
 
     func testFinishedCottagesCountsOnlyFinishedOnes() {
@@ -233,11 +233,11 @@ final class BakeryTests: XCTestCase {
         _ = g.placeBlueprint(.cottage, at: Coord(1, 6))
         g.board[Coord(0, 0)] = .basket(Basket())
         var rng = SeededRNG(seed: 1)
-        XCTAssertEqual(g.tap(Coord(0, 0), rng: &rng), .spawned(at: Coord(1, 0), item: Item(chain: .lumber, tier: 2)))
+        XCTAssertEqual(g.tap(Coord(0, 0), now: .distantPast, rng: &rng), .spawned(at: Coord(1, 0), item: Item(chain: .lumber, tier: 2)))
         XCTAssertEqual(g.board[Coord(0, 0)], .basket(Basket(pieces: 3)))
         _ = g.addPart(fromStorage: 0, now: start)
         _ = g.addPart(fromStorage: 0, now: start)
-        guard case .spawned(_, let next) = g.tap(Coord(0, 0), rng: &rng) else { return XCTFail() }
+        guard case .spawned(_, let next) = g.tap(Coord(0, 0), now: .distantPast, rng: &rng) else { return XCTFail() }
         XCTAssertEqual(next, Item(chain: .stone, tier: 2), "both walls are in, so the foundation is next")
     }
 
@@ -246,7 +246,7 @@ final class BakeryTests: XCTestCase {
         for c in Board.allCoords { g.board[c] = .item(Item(chain: .stone, tier: 1)) }
         g.board[Coord(3, 3)] = .basket(Basket(pieces: 1))
         var rng = SeededRNG(seed: 1)
-        guard case .spawned(let at, let item) = g.tap(Coord(3, 3), rng: &rng) else { return XCTFail() }
+        guard case .spawned(let at, let item) = g.tap(Coord(3, 3), now: .distantPast, rng: &rng) else { return XCTFail() }
         XCTAssertEqual(at, Coord(3, 3))
         XCTAssertEqual(g.board[Coord(3, 3)], .item(item))
         XCTAssertEqual(item.tier, 2)
@@ -256,7 +256,7 @@ final class BakeryTests: XCTestCase {
         var g = GameState(board: Board())
         g.board[Coord(3, 3)] = .basket(Basket(pieces: 1))
         var rng = SeededRNG(seed: 1)
-        guard case .spawned(let at, let item) = g.tap(Coord(3, 3), rng: &rng) else { return XCTFail() }
+        guard case .spawned(let at, let item) = g.tap(Coord(3, 3), now: .distantPast, rng: &rng) else { return XCTFail() }
         XCTAssertEqual(at, Coord(3, 3))
         XCTAssertEqual(g.board[Coord(3, 3)], .item(item))
         XCTAssertEqual(g.board.emptyCount, 62, "the basket is gone and nothing else was placed")
@@ -268,7 +268,7 @@ final class BakeryTests: XCTestCase {
         g.board[Coord(3, 3)] = .basket(Basket(pieces: 2))
         let before = g
         var rng = SeededRNG(seed: 1)
-        XCTAssertEqual(g.tap(Coord(3, 3), rng: &rng), .boardFull)
+        XCTAssertEqual(g.tap(Coord(3, 3), now: .distantPast, rng: &rng), .boardFull)
         XCTAssertEqual(g, before)
     }
 
@@ -278,7 +278,7 @@ final class BakeryTests: XCTestCase {
             var g = GameState(board: Board())
             g.board[Coord(0, 0)] = .basket(Basket())
             var rng = SeededRNG(seed: UInt64(seed))
-            guard case .spawned(_, let item) = g.tap(Coord(0, 0), rng: &rng) else { return XCTFail() }
+            guard case .spawned(_, let item) = g.tap(Coord(0, 0), now: .distantPast, rng: &rng) else { return XCTFail() }
             XCTAssertEqual(item.tier, 2)
             seen.insert(item.chain)
         }
@@ -296,7 +296,7 @@ final class BakeryTests: XCTestCase {
         var g = GameState(board: Board())
         g.board[Coord(0, 0)] = .basket(Basket())
         var rng = SeededRNG(seed: 3)
-        guard case .spawned(_, let item) = g.tap(Coord(0, 0), rng: &rng) else { return XCTFail() }
+        guard case .spawned(_, let item) = g.tap(Coord(0, 0), now: .distantPast, rng: &rng) else { return XCTFail() }
         XCTAssertTrue(g.discovered.contains(item))
     }
 

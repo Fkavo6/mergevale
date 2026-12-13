@@ -424,7 +424,7 @@ final class GameModelBakeryTests: XCTestCase {
         XCTAssertEqual(model.notice?.kind, .townNews)
         XCTAssertEqual(
             model.notice?.text,
-            "Cottage finished! Town level 2! The Warehouse blueprint is free to build. The Flower basket has arrived."
+            "Cottage finished! Town level 2! Energy refilled. The Warehouse blueprint is free to build. The Flower basket has arrived."
         )
         XCTAssertTrue(model.state.ownedBlueprints.contains(.warehouse))
         XCTAssertTrue(try saved().ownedBlueprints.contains(.warehouse))
@@ -593,7 +593,7 @@ final class GameModelBakeryTests: XCTestCase {
         XCTAssertEqual(model.scene, .quarry, "the roof is next")
         model.tapStorage(0)
         model.tapTownTile(Coord(0, 2))
-        XCTAssertEqual(model.notice?.text, "Cottage finished! The Flour sack has arrived.")
+        XCTAssertEqual(model.notice?.text, "Cottage finished! The Flour sack has arrived. Energy is on: each tap uses 1, and 1 comes back every 2 min.")
         XCTAssertEqual(model.scene, .lumberyard, "nothing is missing once the cottage is finished")
     }
 }
