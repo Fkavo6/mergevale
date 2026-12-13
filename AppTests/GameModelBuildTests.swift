@@ -521,4 +521,21 @@ final class GameModelBuildTests: XCTestCase {
         let corrupt = saveURL.appendingPathExtension("corrupt")
         XCTAssertEqual(try Data(contentsOf: corrupt), bad, "the unreadable save is kept as it was")
     }
+
+    // MARK: Milestone sentences
+
+    func testMilestoneSentencesTellTheLevelThenFreedBlueprintsThenArrivals() throws {
+        // Like a 2A save: three finished cottages, no Flour sack, and the Warehouse not owned yet.
+        var g = GameState.newGame()
+        for (i, origin) in [Coord(0, 0), Coord(2, 0), Coord(4, 0)].enumerated() {
+            var b = Building(id: i + 1, kind: .cottage, origin: origin)
+            b.parts = parts(.cottage)
+            b.isFinished = true
+            b.earningSince = clock.now
+            g.town.buildings.append(b)
+        }
+        g.town.nextBuildingID = 4
+        let model = try makeModel(g)
+        XCTAssertEqual(model.notice?.text, "The Warehouse blueprint is free to build. The Flour sack has arrived.")
+    }
 }

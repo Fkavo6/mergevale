@@ -170,12 +170,13 @@ final class GameModel {
         return landings.map { "The \(Catalog.generator($0.chain).name) has arrived." }.joined(separator: " ")
     }
 
-    /// What to tell the player about milestones just reached, nil when nothing happened: the generators that arrived,
-    /// then the blueprints that are free now. A generator that waits for a cell is announced when it lands.
+    /// What to tell the player about milestones just reached, nil when nothing happened (phase 3 spec section 5.3): the
+    /// blueprints that are free now, then the generators that arrived. A generator that waits for a cell is announced
+    /// when it lands.
     private func milestoneText(_ news: MilestoneNews) -> String? {
-        let arrived = news.landed.map { "The \(Catalog.generator($0.chain).name) has arrived." }
         let free = news.unlocked.map { "The \(Catalog.building($0).name) blueprint is free to build." }
-        let sentences = arrived + free
+        let arrived = news.landed.map { "The \(Catalog.generator($0.chain).name) has arrived." }
+        let sentences = free + arrived
         return sentences.isEmpty ? nil : sentences.joined(separator: " ")
     }
 
