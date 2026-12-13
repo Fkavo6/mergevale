@@ -2,7 +2,7 @@
 
 Drafted 2026-12-12, adapted from TileStride's `docs/RELEASING.md` (repo `Fkavo6/wendway`), which uploads to the same Apple team.
 
-Status: 0.3.0 (1) UPLOADED 2026-12-13 from the archive of commit `4c7e764` (phase 3B, merged into `main` as PR #2). Processing finished: TestFlight shows build 1 of version 0.3.0 as "Ready to Submit", expiring in 90 days (checked 2026-12-13). No tester groups yet. The next build is 0.3.0 (2) or later; raise `CURRENT_PROJECT_VERSION` first. The first build is for 5 testers to try the board, the town, the bakery, builders and town levels together. The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log).
+Status: 0.3.0 (1) UPLOADED 2026-12-13 from the archive of commit `4c7e764` (phase 3B, merged into `main` as PR #2). Processing finished: TestFlight shows build 1 of version 0.3.0 as "Ready to Submit", expiring in 90 days (checked 2026-12-13). No tester groups yet. The next build is 0.4.0 (1) (phase 4B; `MARKETING_VERSION` is already 0.4.0 in `project.yml`), for internal testers only (Flynn, 2026-12-13); the upload and adding testers each need his yes. The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log).
 
 Rule for Claude: do not run any upload or submit step without Flynn's explicit yes in chat for that step. Registering the App ID, creating the App Store Connect record, adding testers and submitting for Beta App Review each need their own yes.
 
@@ -61,6 +61,8 @@ xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -configuration Release
 
 Contact email for the app (Flynn, 2026-12-13): contact@dunewaterstudio.com. Use it for the TestFlight feedback email, the Beta App Review contact, the privacy policy page and the App Store support contact.
 
+App Privacy in App Store Connect stays "Data Not Collected" (the clock request sends no player data); confirm it there only with Flynn's yes. The privacy page goes on dunewaterstudio.com only after Flynn approves its text.
+
 Testers (Flynn, 2026-12-13): internal TestFlight only for now. Adding people to a group still needs his yes. The app's web pages (privacy policy, support) go on dunewaterstudio.com, from the `Fkavo6/dunewaterstudio-site` repo, which goes live on every push to `main`.
 
 From Apple's App Store Connect help, read 2026-12-12 (pages "Provide test information", "Invite external testers", "Add internal testers"):
@@ -98,6 +100,9 @@ On the first tester build (after phase 4B), also try:
 - Tap generators until energy runs out: "Out of energy. 1 more in ..." shows, and a bread basket still gives pieces. Tap the bolt to see how long until it is full.
 - Leave the app closed for a while: energy comes back, 1 every 2 minutes. Reaching a new town level fills it ("Energy refilled.").
 - New game is now the round arrow at the top right; it still asks before starting over.
+- Run out of energy, or put the last part into a second cottage: a card asks about notes. Yes shows the system prompt; Not now does not ask again, also after New game.
+- With notes allowed, start a build or spend some energy and leave the app: a note says "Cottage is finished." or "Energy is full." at about the right time. Open the app: leftover notes are gone.
+- While online, push the phone's clock a few hours forward and open the app: builds and energy do not jump. Then restart the phone with the clock still pushed forward and open the app online: they still do not jump. Set the clock back to automatic afterwards.
 
 ## Run log
 

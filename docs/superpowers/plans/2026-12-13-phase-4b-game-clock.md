@@ -59,7 +59,7 @@ cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && xcodegen generate -q && x
 - Create: `App/Model/WebTimeReader.swift`
 - Test: `AppTests/ClockPartsTests.swift`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `AppTests/ClockPartsTests.swift`:
 
@@ -124,11 +124,11 @@ final class ClockPartsTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run the tests to see them fail**
+- [x] **Step 2: Run the tests to see them fail**
 
 Run the app test command with `-only-testing:MergevaleTests/ClockPartsTests`. Expected: the build fails with `cannot find 'MemoryStore' in scope` (and the same for `SystemBootClock`, `HTTPDateReader`, `KeyValueStore`).
 
-- [ ] **Step 3: Write the code**
+- [x] **Step 3: Write the code**
 
 Create `App/Model/KeyValueStore.swift`:
 
@@ -242,11 +242,11 @@ struct HTTPDateReader: WebTimeReader {
 }
 ```
 
-- [ ] **Step 4: Run the tests to see them pass**
+- [x] **Step 4: Run the tests to see them pass**
 
 Run the full app test command. Expected: `** TEST SUCCEEDED **`, 227 tests (222 before), 0 failures. Run the core tests too (273, 0 failures).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add App/Model/KeyValueStore.swift App/Model/BootClock.swift App/Model/WebTimeReader.swift AppTests/ClockPartsTests.swift
@@ -262,7 +262,7 @@ Claude-Session: https://claude.ai/code/session_01D2hRLBczL12cZMfq56vJcY"
 - Create: `App/Model/GameClock.swift`
 - Test: `AppTests/GameClockTests.swift`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `AppTests/GameClockTests.swift`:
 
@@ -423,11 +423,11 @@ final class GameClockTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run the tests to see them fail**
+- [x] **Step 2: Run the tests to see them fail**
 
 Run the app test command with `-only-testing:MergevaleTests/GameClockTests`. Expected: the build fails with `cannot find 'GameClock' in scope`.
 
-- [ ] **Step 3: Write the code**
+- [x] **Step 3: Write the code**
 
 Create `App/Model/GameClock.swift`:
 
@@ -531,11 +531,11 @@ final class GameClock {
 }
 ```
 
-- [ ] **Step 4: Run the tests to see them pass**
+- [x] **Step 4: Run the tests to see them pass**
 
 Run the full app test command. Expected: `** TEST SUCCEEDED **`, 239 tests, 0 failures.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add App/Model/GameClock.swift AppTests/GameClockTests.swift
@@ -553,7 +553,7 @@ Claude-Session: https://claude.ai/code/session_01D2hRLBczL12cZMfq56vJcY"
 - Modify: `App/Views/RootView.swift`
 - Test: `AppTests/GameModelClockTests.swift`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `AppTests/GameModelClockTests.swift`:
 
@@ -649,11 +649,11 @@ final class GameModelClockTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run the tests to see them fail**
+- [x] **Step 2: Run the tests to see them fail**
 
 Run the app test command with `-only-testing:MergevaleTests/GameModelClockTests`. Expected: the build fails with `value of type 'GameModel' has no member 'secondsToNextBuildEnd'`.
 
-- [ ] **Step 3: Write the code**
+- [x] **Step 3: Write the code**
 
 In `App/Model/GameModel.swift`, change the comment above `clock`:
 
@@ -745,11 +745,11 @@ In `App/Views/RootView.swift`:
     }
 ```
 
-- [ ] **Step 4: Run the tests to see them pass**
+- [x] **Step 4: Run the tests to see them pass**
 
 Run the full app test command. Expected: `** TEST SUCCEEDED **`, 241 tests, 0 failures. Also build the app on its own once to be sure the app target compiles: `xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,id=461422F8-FC96-45C1-B551-232ADC249BE9' -derivedDataPath build/dd-4b build 2>&1 | grep -E "error:|BUILD (SUCC|FAIL)" | tail -5` (expect `BUILD SUCCEEDED`).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add App/Model/GameModel.swift App/MergevaleApp.swift App/Views/RootView.swift AppTests/GameModelClockTests.swift
@@ -766,7 +766,7 @@ Claude-Session: https://claude.ai/code/session_01D2hRLBczL12cZMfq56vJcY"
 - Modify: `App/Model/GameModel.swift`
 - Test: `AppTests/GameModelNotesTests.swift`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `AppTests/GameModelNotesTests.swift`:
 
@@ -973,11 +973,11 @@ final class GameModelNotesTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run the tests to see them fail**
+- [x] **Step 2: Run the tests to see them fail**
 
 Run the app test command with `-only-testing:MergevaleTests/GameModelNotesTests`. Expected: the build fails with `cannot find type 'NoteCenter' in scope` and `extra arguments 'notes', 'settings'`.
 
-- [ ] **Step 3: Write the code**
+- [x] **Step 3: Write the code**
 
 Create `App/Model/Notifications.swift`:
 
@@ -1180,11 +1180,11 @@ In `App/Model/GameModel.swift`:
     }
 ```
 
-- [ ] **Step 4: Run the tests to see them pass**
+- [x] **Step 4: Run the tests to see them pass**
 
 Run the full app test command. Expected: `** TEST SUCCEEDED **`, 251 tests, 0 failures, and no existing test changed.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add App/Model/Notifications.swift App/Model/GameModel.swift AppTests/GameModelNotesTests.swift
@@ -1201,7 +1201,7 @@ Claude-Session: https://claude.ai/code/session_01D2hRLBczL12cZMfq56vJcY"
 - Modify: `App/Views/RootView.swift`, `App/MergevaleApp.swift`
 - Test: `AppTests/GameModelNotesTests.swift` (one more test)
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Add to the end of `GameModelNotesTests` (inside the class):
 
@@ -1213,11 +1213,11 @@ Add to the end of `GameModelNotesTests` (inside the class):
     }
 ```
 
-- [ ] **Step 2: Run the test to see it fail**
+- [x] **Step 2: Run the test to see it fail**
 
 Run the app test command with `-only-testing:MergevaleTests/GameModelNotesTests`. Expected: the build fails with `cannot find 'NotesAskCard' in scope`.
 
-- [ ] **Step 3: Write the code**
+- [x] **Step 3: Write the code**
 
 Create `App/Views/NotesAskCard.swift`:
 
@@ -1349,11 +1349,11 @@ In `App/MergevaleApp.swift`, the model line in `init` becomes:
         ))
 ```
 
-- [ ] **Step 4: Run the tests to see them pass**
+- [x] **Step 4: Run the tests to see them pass**
 
 Run the full app test command. Expected: `** TEST SUCCEEDED **`, 252 tests, 0 failures.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add App/Views/NotesAskCard.swift App/Views/RootView.swift App/MergevaleApp.swift AppTests/GameModelNotesTests.swift
@@ -1372,7 +1372,7 @@ Claude-Session: https://claude.ai/code/session_01D2hRLBczL12cZMfq56vJcY"
 
 The app now reads the time since restart (system boot time) and keeps values in UserDefaults. Both are Apple "required reason" API categories, so the manifest declares both: 35F9.1 (time between events in the app, timers) and CA92.1 (the app's own settings, read only by the app).
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `AppTests/PrivacyManifestTests.swift`:
 
@@ -1412,11 +1412,11 @@ final class PrivacyManifestTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run the test to see it fail**
+- [x] **Step 2: Run the test to see it fail**
 
 Run the app test command with `-only-testing:MergevaleTests/PrivacyManifestTests`. Expected: `testNothingIsTrackedOrCollected` passes; the two reason tests fail on `NSPrivacyAccessedAPITypes` being nil. If `testNothingIsTrackedOrCollected` fails with "the manifest is bundled", the file is not in the app: stop and report (do not change `project.yml` to fix it without saying so).
 
-- [ ] **Step 3: Write the manifest and the version**
+- [x] **Step 3: Write the manifest and the version**
 
 Replace `App/Resources/PrivacyInfo.xcprivacy` with:
 
@@ -1462,11 +1462,11 @@ Replace `App/Resources/PrivacyInfo.xcprivacy` with:
 
 In `project.yml`, under `settings: base:`, change `MARKETING_VERSION: 0.3.0` to `MARKETING_VERSION: 0.4.0`. `CURRENT_PROJECT_VERSION` stays `1`.
 
-- [ ] **Step 4: Run the tests to see them pass**
+- [x] **Step 4: Run the tests to see them pass**
 
 Run the full app test command. Expected: `** TEST SUCCEEDED **`, 255 tests, 0 failures. Check the version: `grep -n "MARKETING_VERSION\|CURRENT_PROJECT_VERSION" project.yml` shows `0.4.0` and `1`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add App/Resources/PrivacyInfo.xcprivacy project.yml AppTests/PrivacyManifestTests.swift
@@ -1481,8 +1481,8 @@ Claude-Session: https://claude.ai/code/session_01D2hRLBczL12cZMfq56vJcY"
 **Files:**
 - Modify: `README.md`, `docs/RELEASING.md`, `docs/HANDOFF.md`, `docs/superpowers/plans/2026-12-13-phase-4b-game-clock.md` (a Status section at the end)
 
-- [ ] **Step 1: Run both suites.** Record the counts (expected core 273, app 255).
-- [ ] **Step 2: Simulator check on the spare iPhone 17e only (UDID E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED; never 60D753E3), with a throwaway UI test from seeded saves as in 4A (not committed), at the large, xxxLarge and largest accessibility text sizes:**
+- [x] **Step 1: Run both suites.** Record the counts (expected core 273, app 255).
+- [x] **Step 2: Simulator check on the spare iPhone 17e only (UDID E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED; never 60D753E3), with a throwaway UI test from seeded saves as in 4A (not committed), at the large, xxxLarge and largest accessibility text sizes:**
   - Uninstall the app from E4EC7AA6 first, so the notes answer and the system permission start fresh. Seed energy 0 with a finished cottage; tap the Tool shed: the out-of-energy banner shows and the card covers the board, the header and the tab bar. The question shows whole; Yes and Not now each have at least 44 points of height; the card scrolls rather than cuts off at the largest size.
   - Not now: the card closes, the out-of-energy banner is there, no system prompt. Relaunch and tap again: no card.
   - Reset the answer (`xcrun simctl spawn E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED defaults delete com.dunewaterstudio.mergevale notes.asked`), seed a second cottage with 3 parts in and the last in storage, put it in: "The cottage is being built. Ready in 15 min." and the card. Yes: the system prompt shows; allow it (the UI test taps Allow through Springboard).
@@ -1490,9 +1490,9 @@ Claude-Session: https://claude.ai/code/session_01D2hRLBczL12cZMfq56vJcY"
   - The time is read: after a launch, `xcrun simctl spawn E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED defaults read com.dunewaterstudio.mergevale` shows `clock.gameTime`, `clock.estimate`, `clock.estimateUptime` and a non-empty `clock.restartID`. A throwaway XCTest (not committed) calls `HTTPDateReader().readTime(from: GameClock.timeURL)` and gets a time within 5 seconds of the Mac's clock, and `readTime(from: URL(string: "https://www.dunewaterstudio.invalid/")!)` gives nil within 6 seconds.
   - No network: the simulator has no airplane mode, so offline play is covered by the unit tests' fake reader and the invalid URL above. Record that.
   - The board header and cells look as in 4A (cells 43 points), and the town screen is unchanged.
-- [ ] **Step 3: The owner's backup** `build/saves/flynn-iphone17-save-2026-12-12.json` still decodes (4B changes no save code; version 6, energy off).
-- [ ] **Step 4: Compliance scan** (`bash ~/.claude/hooks/app-store-compliance-guard.sh /Users/flynnkavanaugh/Documents/GitHub/mergevale`): 0 critical. Record the warnings and the rule pack line.
-- [ ] **Step 5: README:** add one sentence to the top paragraph ("Phase 4B runs every timer on a game clock read from the studio's web site, and asks once whether to send notes when energy is full or a build finishes."), add the 4B plan to the spec and plan line, add "the game clock and notes" to the AppTests line, and add this section after "## Energy (phase 4A)":
+- [x] **Step 3: The owner's backup** `build/saves/flynn-iphone17-save-2026-12-12.json` still decodes (4B changes no save code; version 6, energy off).
+- [x] **Step 4: Compliance scan** (`bash ~/.claude/hooks/app-store-compliance-guard.sh /Users/flynnkavanaugh/Documents/GitHub/mergevale`): 0 critical. Record the warnings and the rule pack line.
+- [x] **Step 5: README:** add one sentence to the top paragraph ("Phase 4B runs every timer on a game clock read from the studio's web site, and asks once whether to send notes when energy is full or a build finishes."), add the 4B plan to the spec and plan line, add "the game clock and notes" to the AppTests line, and add this section after "## Energy (phase 4A)":
 
 ```markdown
 ## Game clock and notes (phase 4B)
@@ -1503,7 +1503,7 @@ Claude-Session: https://claude.ai/code/session_01D2hRLBczL12cZMfq56vJcY"
 - The clock's last readings and the card's answer are kept in the app's settings, not in the save, so New game keeps them.
 ```
 
-- [ ] **Step 6: RELEASING:** the Status line says the next build is 0.4.0 (1) (phase 4B, `MARKETING_VERSION` already raised). Under "On the first tester build (after phase 4B), also try:" add:
+- [x] **Step 6: RELEASING:** the Status line says the next build is 0.4.0 (1) (phase 4B, `MARKETING_VERSION` already raised). Under "On the first tester build (after phase 4B), also try:" add:
 
 ```markdown
 - Run out of energy, or put the last part into a second cottage: a card asks about notes. Yes shows the system prompt; Not now does not ask again, also after New game.
@@ -1512,10 +1512,27 @@ Claude-Session: https://claude.ai/code/session_01D2hRLBczL12cZMfq56vJcY"
 ```
 
   and in section 5 add: "App Privacy in App Store Connect stays "Data Not Collected" (the clock request sends no player data); confirm it there only with Flynn's yes. The privacy page goes on dunewaterstudio.com only after Flynn approves its text."
-- [ ] **Step 7: HANDOFF:** Current state names `phase-4b` (4B built, not pushed) and the test counts; Next steps: the privacy page text for Flynn's yes, then the internal TestFlight build 0.4.0 (1) (upload and adding testers each need his yes).
-- [ ] **Step 8: Plan Status:** what changed from this plan, the checks and their results, what was left for later (at least: the restart id and the time since restart counting sleep are checked on the simulator only, a real phone is needed; the clock-forward check needs TestFlight on a real phone).
-- [ ] **Step 9: Commit** `Docs: phase 4B checks`.
+- [x] **Step 7: HANDOFF:** Current state names `phase-4b` (4B built, not pushed) and the test counts; Next steps: the privacy page text for Flynn's yes, then the internal TestFlight build 0.4.0 (1) (upload and adding testers each need his yes).
+- [x] **Step 8: Plan Status:** what changed from this plan, the checks and their results, what was left for later (at least: the restart id and the time since restart counting sleep are checked on the simulator only, a real phone is needed; the clock-forward check needs TestFlight on a real phone).
+- [x] **Step 9: Commit** `Docs: phase 4B checks`.
 
 ## Status
 
-(Filled in by the controller after Task 7.)
+Built 2026-12-13 on `phase-4b`, cut from `phase-4a` (PR #3), not pushed. Core tests 273 (unchanged), app tests 262 (222 before 4B), all passing.
+
+- Built as planned: tasks 1 to 3 (the clock parts, the game clock, every timer on it) and 4 to 6 (notes through the model, the card on screen, the privacy manifest and 0.4.0 (1)), by two builders, one test-only deviation each (a Flour sack milestone in one clock fixture; more padding on the card's buttons at the largest text size).
+- Changed by the reviews (two reviews, both now approved):
+  - After a restart, the clock holds at the last game time used until the first web check of the run answers or fails (at most 5 seconds), and remembers nothing while holding. Before, the catch-up when the app opens read the phone's clock first and kept it, so a clock pushed forward after a restart finished builds even online. A new test in the app's own launch order fails without the hold.
+  - With no restart id to read, the time since restart going backwards is the only sign of a restart; a missed restart leaves the estimate behind real time, never ahead.
+  - A reading is matched to the middle of its wait, and one that took more than 10 seconds is dropped. The wake loop waits at most a minute, so a reading that moves game time forward cannot leave a build finishing late on screen. The request sends "Mergevale" as its user agent and no phone languages. The restart id is read once per run.
+  - The card no longer shows the banner that opened it again (it could be stale: an old countdown, or "being built" after the build finished). News that waits under the card is told alone. After Yes, news keeps waiting until the system prompt is answered. Another view closing cannot uncover the card. A schedule whose permission check answers after the app came back adds nothing. VoiceOver cannot reach the screens behind the card, and moves to the question after the card fades in.
+- Checks:
+  - Simulator, spare iPhone 17e only, with a throwaway UI test (not committed): the card covers the board, header and tab bar and blocks taps; its question shows whole at large, xxxLarge and the largest size, with Yes and Not now at least 44 points (68 at the largest); Not now asks nothing and a relaunch does not ask again; a second cottage's last part shows "The cottage is being built. Ready in 15 min." with the card, and Yes shows the system prompt; with notes allowed, "Energy is full." showed on the home screen about 17 seconds after leaving, and opening the app removed it from the list; the clock keys are written with a non-empty restart id and game time matched the Mac's clock (repeat launches: game time equal to the estimate); a live read of the studio site was 0.64 seconds from the Mac's clock in 0.2 seconds, and an invalid host gave nothing in 0.04 seconds; board cells stayed 43 points and the town screen is unchanged.
+  - The owner's backup save still reads as version 6 with energy off (4B changes no core code).
+  - Compliance scan (rule pack v2.5.1): 0 critical. Warnings as before: no privacy policy link yet (the page waits for Flynn's yes), On-Demand Resources (a false alarm from build files), a fixed font size and no haptics (known), the 2026 age rating questions.
+- Not checked or left for later:
+  - A real phone: whether `kern.bootsessionuuid` can be read in the app (if not, a restart is spotted only by the time since restart going backwards), whether `CLOCK_MONOTONIC_RAW` keeps counting while the phone sleeps (true on the Mac), the clock-forward check (spec section 9), and VoiceOver staying inside the card (the UI test tree still lists the screens behind it).
+  - The card's scroll fallback (the card fit whole at the largest size on the 17e), and the reader's 5 second timeout (the invalid host fails at once).
+  - The plan's `xcrun simctl spawn ... defaults` commands do not reach the app's settings on the simulator; the check edited the app's own preferences file instead.
+  - The "Energy is full." note ignores a level refill that a build finishing would bring, so it can come later than needed (still true when it comes).
+  - Game time that got far ahead (a clock pushed forward, a restart and offline play) has no way back short of deleting the app: Start over keeps the clock. A limit (trusting a web reading more than a day behind) is a choice for Flynn.
