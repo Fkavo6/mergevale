@@ -12,7 +12,8 @@ struct MergevaleApp: App {
         _model = State(initialValue: GameModel(
             clock: { clock.now() },
             notes: SystemNoteCenter(),
-            settings: UserDefaults.standard
+            settings: UserDefaults.standard,
+            clockHolds: { clock.isHolding }
         ))
     }
 

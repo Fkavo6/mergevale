@@ -13,7 +13,7 @@ import os
 /// 3. the phone's clock.
 /// After a restart the phone's clock may have been changed, so game time holds at the last game time used instead of
 /// taking the phone's clock, until a web reading comes in or the phone is found offline: `offlineTries` tries in a row
-/// that each failed within `quickFailure`, with no trip to the background in between. A slow answer, a failure across a
+/// that each failed within `quickFailure`, with no trip to the background during them or between them. A slow answer, a failure across a
 /// trip to the background, or a cancelled check says nothing about the network, so the hold goes on and the check tries
 /// again. Otherwise the catch-up when the app opens would read a clock pushed forward and keep it, even online.
 /// What it remembers sits in the settings store, not in the game save, so Start over keeps it.
@@ -58,6 +58,9 @@ final class GameClock {
     private var offlineFound = false
     /// True while a check runs, so a second one (the scene turning active meanwhile) adds nothing.
     private var checking = false
+    /// True when a check was dropped because one ran: the app came back to the front meanwhile, so a check that runs out
+    /// of tries while holding goes on instead of stopping.
+    private var checkAgain = false
     /// Counts trips to the background, so a try that spanned one is not taken as a sign of being offline.
     private var backgroundTrips = 0
     /// The restart id, read once: it cannot change while the app runs.
@@ -118,43 +121,54 @@ final class GameClock {
     /// holds, the check tries again (see the type's comment).
     @discardableResult
     func checkWebTime() async -> Bool {
-        if checking { return false }
+        if checking {
+            checkAgain = true
+            return false
+        }
         if let lastCheck, boot.uptime() - lastCheck < Self.checkGap { return false }
         checking = true
         defer { checking = false }
-        var quickFailures = 0
-        for _ in 0..<Self.mostTries {
-            let started = boot.uptime()
-            lastCheck = started
-            let trips = backgroundTrips
-            let date = await web.readTime(from: Self.timeURL)
-            let ended = boot.uptime()
-            let waited = ended - started
-            if let date, waited >= 0, waited <= Self.longestWait {
-                reading = (date, (started + ended) / 2)
-                return true
-            }
-            guard isHolding else { return false }
-            if Task.isCancelled { break }
-            if date == nil, trips == backgroundTrips, waited >= 0, waited <= Self.quickFailure {
-                quickFailures += 1
-                if quickFailures >= Self.offlineTries {
-                    offlineFound = true
+        repeat {
+            checkAgain = false
+            var quickFailures = 0
+            // The trips counted at the last quick failure: a trip since then (during a wait) starts the count again.
+            var tripsAtLastQuick: Int?
+            for _ in 0..<Self.mostTries {
+                let started = boot.uptime()
+                lastCheck = started
+                let trips = backgroundTrips
+                let date = await web.readTime(from: Self.timeURL)
+                let ended = boot.uptime()
+                let waited = ended - started
+                if let date, waited >= 0, waited <= Self.longestWait {
+                    reading = (date, (started + ended) / 2)
                     return true
                 }
-            } else {
-                quickFailures = 0
+                guard isHolding else { return false }
+                if Task.isCancelled { break }
+                if date == nil, trips == backgroundTrips, waited >= 0, waited <= Self.quickFailure {
+                    if tripsAtLastQuick != trips { quickFailures = 0 }
+                    quickFailures += 1
+                    tripsAtLastQuick = trips
+                    if quickFailures >= Self.offlineTries {
+                        offlineFound = true
+                        return true
+                    }
+                } else {
+                    quickFailures = 0
+                }
+                await pause(Self.retryPause)
+                if Task.isCancelled { break }
             }
-            await pause(Self.retryPause)
-            if Task.isCancelled { break }
-        }
+        } while checkAgain && isHolding && !Task.isCancelled
         // Still holding: let the next return to the front check again at once.
         lastCheck = nil
         return false
     }
 
-    /// True when `now()` would hold: no reading or saved estimate to trust, game time saved before, not found offline.
-    private var isHolding: Bool {
+    /// True when `now()` would hold: no reading or saved estimate to trust, game time saved before, not found offline. The
+    /// model refuses actions that use the time meanwhile.
+    var isHolding: Bool {
         !offlineFound && trustedEstimate(uptime: boot.uptime(), restartID: startID) == nil && savedDate(Key.gameTime) != nil
     }
 

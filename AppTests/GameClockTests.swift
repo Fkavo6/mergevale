@@ -26,6 +26,12 @@ final class GameClockTests: XCTestCase {
         }
     }
 
+    /// Runs `onPause` during each wait between two tries.
+    private final class Pauses: @unchecked Sendable {
+        var onPause: (@MainActor () -> Void)?
+        @MainActor func run() { onPause?() }
+    }
+
     private final class Phone {
         var now = Date(timeIntervalSinceReferenceDate: 800_000_000)
     }
@@ -35,13 +41,15 @@ final class GameClockTests: XCTestCase {
     private let web = Web()
     private let phone = Phone()
     private let store = MemoryStore()
+    private let pauses = Pauses()
 
     private func at(_ seconds: TimeInterval) -> Date { t0.addingTimeInterval(seconds) }
 
     /// A clock on the shared fakes and store. A second one made later is the app opened again.
     private func makeClock() -> GameClock {
         let phone = self.phone
-        return GameClock(boot: boot, web: web, store: store, phoneClock: { phone.now }, pause: { _ in })
+        let pauses = self.pauses
+        return GameClock(boot: boot, web: web, store: store, phoneClock: { phone.now }, pause: { _ in await pauses.run() })
     }
 
     /// The phone restarts with its clock pushed `ahead` seconds forward, 30 seconds before the app opens again.
@@ -186,6 +194,62 @@ final class GameClockTests: XCTestCase {
         let catchUp = await clock.checkWebTime()
         XCTAssertTrue(catchUp)
         XCTAssertEqual(web.calls, 2)
+        XCTAssertEqual(clock.now(), answer)
+    }
+
+    func testAfterARestartATripToTheBackgroundBetweenQuickFailuresStartsTheCountAgain() async {
+        // Try 1 fails at once, the app is away during the wait, tries 2 and 3 fail at once, try 4 answers. Had try 1 still
+        // counted, try 3 would have let the pushed clock in.
+        restart(clockAhead: 25_200)
+        let clock = makeClock()
+        let answer = at(40)
+        pauses.onPause = { [web] in if web.calls == 1 { clock.appWentToBackground() } }
+        web.onRead = { [web] in if web.calls == 4 { web.date = answer } }
+        let catchUp = await clock.checkWebTime()
+        XCTAssertTrue(catchUp)
+        XCTAssertEqual(web.calls, 4)
+        XCTAssertEqual(clock.now(), answer)
+    }
+
+    func testAfterARestartACheckThatKeepsBeingInterruptedStopsAndTheNextReturnChecksAtOnce() async {
+        restart(clockAhead: 25_200)
+        let clock = makeClock()
+        web.onRead = { [boot] in
+            clock.appWentToBackground()
+            boot.up += 1
+        }
+        let first = await clock.checkWebTime()
+        XCTAssertFalse(first)
+        XCTAssertEqual(web.calls, GameClock.mostTries)
+        XCTAssertEqual(clock.now(), t0, "still holding")
+        web.onRead = nil
+        web.date = at(50)
+        let second = await clock.checkWebTime()
+        XCTAssertTrue(second, "the once a minute limit does not apply while holding")
+        XCTAssertEqual(clock.now(), at(50))
+    }
+
+    func testAfterARestartAReturnToTheFrontDuringTheTriesMakesTheCheckGoOn() async {
+        // Every try is interrupted; a return to the front during try 3 starts a check that is dropped (one runs). Once the
+        // tries run out the check goes on instead of stopping, and the next try answers.
+        restart(clockAhead: 25_200)
+        let clock = makeClock()
+        let answer = at(60)
+        web.onRead = { [boot, web] in
+            if web.calls > GameClock.mostTries {
+                web.date = answer
+                return
+            }
+            clock.appWentToBackground()
+            boot.up += 1
+            if web.calls == 3 {
+                let dropped = await clock.checkWebTime()
+                XCTAssertFalse(dropped)
+            }
+        }
+        let catchUp = await clock.checkWebTime()
+        XCTAssertTrue(catchUp)
+        XCTAssertEqual(web.calls, GameClock.mostTries + 1)
         XCTAssertEqual(clock.now(), answer)
     }
 

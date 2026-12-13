@@ -69,15 +69,23 @@ final class GameModel {
     @ObservationIgnored private var rng: SeededRNG
     private let saveURL: URL
 
+    /// True while the game clock holds after a restart (phase 4 spec section 5.1). Game time is then the held time, so an
+    /// action that starts a timer, spends energy or depends on the day would gain the hold's gap when it ends: it waits.
+    @ObservationIgnored private let clockHolds: () -> Bool
+    /// The banner for an action that waits for the clock.
+    static let clockHoldsText = "Checking the time. Try again in a moment."
+
     init(
         saveURL: URL = GameModel.defaultSaveURL(),
         clock: @escaping () -> Date = { Date() },
         calendar: Calendar = .autoupdatingCurrent,
         notes: NoteCenter? = nil,
-        settings: KeyValueStore = MemoryStore()
+        settings: KeyValueStore = MemoryStore(),
+        clockHolds: @escaping () -> Bool = { false }
     ) {
         self.saveURL = saveURL
         self.clock = clock
+        self.clockHolds = clockHolds
         self.calendar = calendar
         self.notes = notes
         self.settings = settings
@@ -120,6 +128,7 @@ final class GameModel {
         }
         switch state.board[c] {
         case .some(.generator), .some(.basket):
+            if refusedWhileClockHolds() { return }
             var generatorRNG = rng
             let result = state.tap(c, now: clock(), rng: &generatorRNG)
             rng = generatorRNG
@@ -377,6 +386,7 @@ final class GameModel {
     /// A tap on town tile `c`, read according to the mode. The town is brought up to now first, once, so a finish that is due
     /// is reported and the tap works on the town as it is.
     func tapTownTile(_ c: Coord) {
+        if refusedWhileClockHolds() { return }
         defer { catchUpText = nil }
         let now = caughtUpNow()
         switch townMode {
@@ -434,6 +444,7 @@ final class GameModel {
 
     /// The end of a drag of building `id` to a new top left tile.
     func dragBuilding(_ id: Int, to origin: Coord) {
+        if refusedWhileClockHolds() { return }
         defer { catchUpText = nil }
         townMode = .idle
         moveBuilding(id, to: origin, now: caughtUpNow())
@@ -441,6 +452,7 @@ final class GameModel {
 
     /// The end of a drag of the stored piece at `index` onto tile `c`.
     func dropPart(_ index: Int, on c: Coord) {
+        if refusedWhileClockHolds() { return }
         defer { catchUpText = nil }
         townMode = .idle
         let now = caughtUpNow()
@@ -497,6 +509,14 @@ final class GameModel {
     /// Brings the town up to now before an action and hands back that same moment, so the action works on the town as it
     /// is. What the catch-up found is shown at once and kept in `catchUpText` for the action's own banner to follow; under
     /// a cover it is held instead, and the action's banner stands alone until the cover closes. Drawing never calls this.
+    /// True, with a banner, while the game clock holds after a restart: the action waits (see `clockHolds`). Merges, picks
+    /// and the town's modes do not use the time and are not refused.
+    private func refusedWhileClockHolds() -> Bool {
+        guard clockHolds() else { return false }
+        show(.notAllowed, Self.clockHoldsText)
+        return true
+    }
+
     @discardableResult
     private func caughtUpNow() -> Date {
         let now = clock()
@@ -628,6 +648,7 @@ final class GameModel {
 
     /// Buys shop piece `item` at today's price. It lands on the board in the empty cell nearest the middle.
     func buyPiece(_ item: Item) {
+        if refusedWhileClockHolds() { return }
         defer { catchUpText = nil }
         let now = caughtUpNow()
         switch state.buyPiece(item, now: now, calendar: calendar) {
@@ -762,6 +783,7 @@ final class GameModel {
 
     /// Collects the Town Hall's gift: 25 coins, and a bread basket on the board nearest the middle.
     func collectGift() {
+        if refusedWhileClockHolds() { return }
         defer { catchUpText = nil }
         collectGift(now: caughtUpNow())
     }
