@@ -107,6 +107,9 @@ On the first tester build (after phase 4B), also try:
 
 ## Run log
 
+2026-12-13 (archive of 0.4.0 (1), branch `phase-4b`, not uploaded):
+- Archive without `-allowProvisioningUpdates`: `** ARCHIVE SUCCEEDED **`, `build/Mergevale.xcarchive` from commit `5823df6`, 0.4.0 (1), signed "Apple Development", holds `PrivacyInfo.xcprivacy` and `Assets.car`. The 0.3.0 (1) archive was moved to `build/Mergevale-0.3.0.xcarchive`. If code changes before the upload, archive again.
+
 2026-12-13 (upload of 0.3.0 (1)):
 
 - Flynn created the App Store Connect record (Mergevale, iOS, shows "1.0 Prepare for Submission").

@@ -25,7 +25,7 @@ A free iPhone merge game by Dune Water Studio. Tap generators for pieces, merge 
 
 1. With Flynn's yes: push `phase-4b` and open its PR (after PR #3, or into `phase-4a`).
 2. With Flynn's yes on the text: publish the privacy page and the Mergevale page on dunewaterstudio.com (repo `Fkavo6/dunewaterstudio-site`, live on every push to `main`), then check them live by their own title.
-3. The internal TestFlight build 0.4.0 (1), following `docs/RELEASING.md`: the upload and adding testers each need his yes. On a real phone, run the clock-forward test, and read the "Restart id readable" line in Console (subsystem com.dunewaterstudio.mergevale, category clock).
+3. The internal TestFlight build 0.4.0 (1) (archived locally from `5823df6`; archive again if code changes), following `docs/RELEASING.md`: the upload and adding testers each need his yes. On a real phone, run the clock-forward test, and read the "Restart id readable" line in Console (subsystem com.dunewaterstudio.mergevale, category clock).
 
 ## How Flynn works
 
