@@ -50,6 +50,9 @@ public struct GameState: Hashable, Codable, Sendable {
     /// The highest town level whose news was given (phase 3 spec sections 5.3 and 6). The level itself is worked out from
     /// the town (`townLevel`); this only remembers what the player was told, so each level's news comes once.
     public var levelReached: Int
+    /// The calendar date the Town Hall's gift was last collected on, as the shop's date key (20261212 for 12 December
+    /// 2026). Nil before the first gift.
+    public var lastGiftDay: Int?
 
     public init(
         board: Board = Board(),
@@ -60,7 +63,8 @@ public struct GameState: Hashable, Codable, Sendable {
         pendingGenerators: [ChainID] = [],
         ownedBlueprints: Set<BuildingKind> = [],
         shop: ShopLedger = ShopLedger(),
-        levelReached: Int = 1
+        levelReached: Int = 1,
+        lastGiftDay: Int? = nil
     ) {
         version = GameState.currentVersion
         self.board = board
@@ -72,10 +76,12 @@ public struct GameState: Hashable, Codable, Sendable {
         self.ownedBlueprints = ownedBlueprints
         self.shop = shop
         self.levelReached = levelReached
+        self.lastGiftDay = lastGiftDay
     }
 
     private enum CodingKeys: String, CodingKey {
         case version, board, discovered, town, storage, coins, pendingGenerators, ownedBlueprints, shop, levelReached
+        case lastGiftDay
     }
 
     /// The most coins a save may hold. More reads as this many, and a negative count as 0: an amount is a number to
@@ -101,6 +107,7 @@ public struct GameState: Hashable, Codable, Sendable {
         shop = try container.decodeIfPresent(ShopLedger.self, forKey: .shop) ?? ShopLedger()
         let savedLevel = try container.decodeIfPresent(Int.self, forKey: .levelReached) ?? 1
         levelReached = min(max(savedLevel, 1), TownLevel.topLevel)
+        lastGiftDay = try container.decodeIfPresent(Int.self, forKey: .lastGiftDay)
         version = GameState.currentVersion
         if savedVersion < 2 {
             pendingGenerators.append(.roofing)
@@ -120,6 +127,7 @@ public struct GameState: Hashable, Codable, Sendable {
         try container.encode(ownedBlueprints, forKey: .ownedBlueprints)
         try container.encode(shop, forKey: .shop)
         try container.encode(levelReached, forKey: .levelReached)
+        try container.encodeIfPresent(lastGiftDay, forKey: .lastGiftDay)
     }
 
     /// Where the starting generators sit: the bottom row, either side of the middle.
