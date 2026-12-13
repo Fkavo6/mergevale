@@ -10,8 +10,8 @@ Identifiers: bundle ID `com.dunewaterstudio.mergevale`. Team `7HGA3RHYGL` (Dune 
 
 ## 0. One-time setup (Flynn's yes for each)
 
-1. Register the explicit App ID in the Apple Developer portal: Certificates, Identifiers and Profiles, Identifiers, blue plus, App IDs, App. Description Mergevale, Bundle ID explicit `com.dunewaterstudio.mergevale`, no capabilities. TileStride found that `-allowProvisioningUpdates` does not register the App ID; without it the bundle ID is missing from App Store Connect's New App form. Not run yet.
-2. Create the app record in App Store Connect: Apps, blue plus, New App. Platform iOS, name Mergevale (if taken, ask Flynn for the fallback), primary language English (U.S.), bundle ID Mergevale - com.dunewaterstudio.mergevale, SKU `mergevale-ios-001`, User Access Full Access. For anyone automating the form: in TileStride's run the Primary Language and Bundle ID menus did not take a scripted value and had to be chosen with the keyboard. Not run yet.
+1. Register the explicit App ID in the Apple Developer portal: Certificates, Identifiers and Profiles, Identifiers, blue plus, App IDs, App. Description Mergevale, Bundle ID explicit `com.dunewaterstudio.mergevale`, no capabilities. TileStride found that `-allowProvisioningUpdates` does not register the App ID; without it the bundle ID is missing from App Store Connect's New App form. Done 2026-12-12.
+2. Create the app record in App Store Connect: Apps, blue plus, New App. Platform iOS, name Mergevale (if taken, ask Flynn for the fallback), primary language English (U.S.), bundle ID Mergevale - com.dunewaterstudio.mergevale, SKU `mergevale` (the SKU cannot be changed later), User Access Full Access. For anyone automating the form: in TileStride's run the Primary Language and Bundle ID menus did not take a scripted value and had to be chosen with the keyboard. Not done yet: on 2026-12-12 the form was filled except those two menus, then another Chrome extension's pop-up blocked the browser tools.
 3. `build/` and `Mergevale.xcodeproj` are in `.gitignore`. Stage files by explicit path, never `git add -A`.
 
 ## 1. Preflight (all must pass)
