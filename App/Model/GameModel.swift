@@ -12,8 +12,17 @@ final class GameModel {
     private(set) var selected: Coord? = nil
     /// The note above the board after something happened (a top tier piece, a new piece, a full board).
     private(set) var notice: Notice? = nil
-    /// How long a notice stays before the board view clears it.
+    /// How long a short notice stays before the banner clears it.
     static let noticeSeconds: Double = 3
+    /// The longest a notice stays, however long its text.
+    static let longestNoticeSeconds: Double = 8
+
+    /// How long a notice with `text` stays: 3 seconds, and 1 more for every full 40 characters past the first 40, at most
+    /// 8, so a long joined banner (a finish, a level and an arrival) can be read before it goes.
+    static func noticeSeconds(for text: String) -> Double {
+        let extra = Double(max(0, text.count - 40) / 40)
+        return min(noticeSeconds + extra, longestNoticeSeconds)
+    }
     /// What the next tap on the town grid does.
     private(set) var townMode: TownMode = .idle
     /// The picture behind both screens: it follows the part the blueprint needs next (spec 2B section 4.6).
@@ -32,6 +41,15 @@ final class GameModel {
     /// then shows follows this text (see `show`), so news that is told only once is never replaced. It is set by
     /// `caughtUpNow()` and cleared when the action ends, so it never reaches a later, unrelated banner.
     @ObservationIgnored private var catchUpText: String?
+    /// True while the Shop sheet, the Build menu or the Start over question covers the screen (the views say so through
+    /// `setCovered`). Every catch-up then (one with no tap, like a build ending, and the one before an action) keeps its
+    /// news in `heldNews` instead of showing it under the cover, where it would time out unseen.
+    @ObservationIgnored private var isCovered = false
+    /// Catch-up news found while the screen was covered, told when the cover closes.
+    @ObservationIgnored private var heldNews: String?
+    /// The notice showing when the cover opened, so closing can tell a banner an action showed under the cover from an
+    /// older one.
+    @ObservationIgnored private var noticeIDAtCover: Int?
 
     @ObservationIgnored private var rng: SeededRNG
     private let saveURL: URL
@@ -114,9 +132,27 @@ final class GameModel {
         state = GameState.newGame()
         selected = nil
         notice = nil
+        heldNews = nil
         townMode = .idle
         collectFlash = nil
         save()
+    }
+
+    /// Called by the views when a sheet or dialog opens over the screen (`true`) and when it closes (`false`). Closing tells
+    /// the catch-up news that waited meanwhile, so a finish or a level is never told only under a cover: in front of a
+    /// banner an action showed under the cover (as it would have read with no cover), or alone.
+    func setCovered(_ covered: Bool) {
+        if covered, !isCovered {
+            noticeIDAtCover = notice?.id
+        }
+        isCovered = covered
+        guard !covered, let text = heldNews else { return }
+        heldNews = nil
+        if let shown = notice, shown.id != noticeIDAtCover {
+            show(shown.kind, "\(text) \(shown.text)")
+        } else {
+            show(.townNews, text)
+        }
     }
 
     /// Clears the notice `id` when it is still the one shown. A newer notice is left alone.
@@ -401,33 +437,44 @@ final class GameModel {
     // MARK: Builders
 
     /// Brings the town up to now (phase 3 spec section 4.3): builds that ended are finished, waiting ones start, and
-    /// milestones are handed out. What happened becomes one banner; the game is saved when anything changed.
+    /// milestones are handed out. What happened becomes one banner; the game is saved when anything changed. While a sheet
+    /// or dialog covers the screen the banner waits until it closes (see `setCovered`).
     func catchUp() {
-        catchUp(at: clock())
+        guard let text = catchUp(at: clock()) else { return }
+        if isCovered {
+            heldNews = joinedOptional(heldNews, text)
+        } else {
+            show(.townNews, text)
+        }
     }
 
-    /// The catch-up behind `catchUp()`. Returns the banner text it showed, nil when nothing happened.
-    @discardableResult
+    /// Brings the town up to `now` and saves when anything changed. Returns what to tell the player, nil when nothing
+    /// happened; the caller shows it or holds it.
     private func catchUp(at now: Date) -> String? {
         let before = state
         let news = state.catchUp(now: now)
-        let text = newsText(news)
-        if let text {
-            show(.townNews, text)
-        }
         if state != before {
             save()
         }
-        return text
+        return newsText(news)
     }
 
     /// Brings the town up to now before an action and hands back that same moment, so the action works on the town as it
-    /// is. What the catch-up showed is kept in `catchUpText` for the action's own banner to follow. Drawing never calls
-    /// this.
+    /// is. What the catch-up found is shown at once and kept in `catchUpText` for the action's own banner to follow; under
+    /// a cover it is held instead, and the action's banner stands alone until the cover closes. Drawing never calls this.
     @discardableResult
     private func caughtUpNow() -> Date {
         let now = clock()
-        catchUpText = catchUp(at: now)
+        let text = catchUp(at: now)
+        if isCovered {
+            heldNews = joinedOptional(heldNews, text)
+            catchUpText = nil
+        } else {
+            if let text {
+                show(.townNews, text)
+            }
+            catchUpText = text
+        }
         return now
     }
 

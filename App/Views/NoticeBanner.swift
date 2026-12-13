@@ -1,15 +1,18 @@
 import SwiftUI
 
-/// The notice just above the board: a gold gradient for good news, dark for a problem. The board view keeps its space, so the
-/// board does not jump. It clears itself after `GameModel.noticeSeconds`. Both screens hold one, so `RootView` posts the
-/// VoiceOver announcement once for a new notice instead of each banner doing it.
+/// The notice just above the board: a gold gradient for good news, dark for a problem. The board view keeps its space, so
+/// the board does not jump. It clears itself after `GameModel.noticeSeconds(for:)`, longer for a longer text. Both screens
+/// hold one, so `RootView` posts the VoiceOver announcement once for a new notice instead of each banner doing it.
 struct NoticeBanner: View {
     let notice: Notice?
     /// Called with the notice's id once its time is up.
     let onExpire: (Int) -> Void
 
-    /// Two lines of bold text and their padding. The text grows with the reader's text size up to the largest standard
-    /// size, where two lines still fit; past that VoiceOver and the accessibility label carry the whole text.
+    /// The room the board keeps for the banner: two lines of bold text and their padding. A longer banner (up to three
+    /// lines, since a catch-up's news joined with a level and an arrival runs long) grows past this room, centered on it,
+    /// over the top of the board for its few seconds; it takes no taps, so the board under it still works. The text grows with
+    /// the reader's text size up to the largest standard size, shrinking to fit; past that VoiceOver and the
+    /// accessibility label carry the whole text.
     static let height: CGFloat = 52
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -22,12 +25,14 @@ struct NoticeBanner: View {
                     .transition(reduceMotion ? .opacity : .scale(scale: 0.85).combined(with: .opacity))
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
+        // Its own height, so a three line banner is not squeezed into the two line room the screens keep.
+        .fixedSize(horizontal: false, vertical: true)
         .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.3, bounce: 0.4), value: notice?.id)
         .allowsHitTesting(false)
         .task(id: notice?.id) {
             guard let id = notice?.id else { return }
-            try? await Task.sleep(for: .seconds(GameModel.noticeSeconds))
+            try? await Task.sleep(for: .seconds(GameModel.noticeSeconds(for: notice?.text ?? "")))
             guard !Task.isCancelled else { return }
             onExpire(id)
         }
@@ -37,7 +42,7 @@ struct NoticeBanner: View {
         let good = notice.kind.isGoodNews
         return Label(notice.text, systemImage: symbol(for: notice.kind))
             .font(Typeface.scaled(Typeface.bold, size: 16, relativeTo: .subheadline))
-            .lineLimit(2)
+            .lineLimit(3)
             .minimumScaleFactor(0.7)
             .multilineTextAlignment(.center)
             .foregroundStyle(good ? Palette.ink : .white)

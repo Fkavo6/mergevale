@@ -2,7 +2,7 @@ import MergevaleCore
 import SwiftUI
 
 /// The town screen (spec section 6): header with coins and Shop, the grid, the tool row and storage. Notices float
-/// over the top of the grid for their 3 seconds, so they never take the grid's room.
+/// over the top of the grid for their few seconds (`GameModel.noticeSeconds(for:)`), so they never take the grid's room.
 struct TownView: View {
     let model: GameModel
     @State private var showingShop = false
@@ -31,6 +31,8 @@ struct TownView: View {
             ShopSheet(model: model)
                 .presentationDetents([.medium, .large])
         }
+        // Catch-up news that comes while the Shop covers the town waits for it to close.
+        .onChange(of: showingShop) { _, open in model.setCovered(open) }
     }
 
     private var header: some View {

@@ -31,6 +31,8 @@ struct TownToolRow: View {
         } message: {
             Text(Self.menuMessage(in: model.state))
         }
+        // Catch-up news that comes while the Build menu is open waits for it to close.
+        .onChange(of: choosingBuilding) { _, open in model.setCovered(open) }
     }
 
     /// One Build menu button: its title, the blueprint, and whether tapping it buys the blueprint first.

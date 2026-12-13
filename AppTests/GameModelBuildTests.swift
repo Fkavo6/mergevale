@@ -573,4 +573,71 @@ final class GameModelBuildTests: XCTestCase {
         let second = GameModel(saveURL: saveURL, clock: { clock.now })
         XCTAssertNil(second.notice, "told once")
     }
+
+    // MARK: News under a sheet or dialog
+
+    func testCatchUpNewsWaitsWhileASheetCoversTheScreen() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        model.setCovered(true)
+        clock.now = clock.now.addingTimeInterval(901)
+        model.catchUp()
+        XCTAssertNil(model.notice, "nothing shows under the cover")
+        XCTAssertEqual(model.state.town.building(id: 2)?.isFinished, true, "the game moved on all the same")
+        model.setCovered(false)
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Cottage finished!")
+        let shown = model.notice
+        model.setCovered(true)
+        model.setCovered(false)
+        XCTAssertEqual(model.notice, shown, "told once")
+    }
+
+    func testTwoCatchUpsUnderACoverAreToldTogether() throws {
+        var g = gameWithFirstCottage()
+        g.ownedBlueprints = [.warehouse]
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        addBlueprint(.warehouse, at: Coord(0, 0), partsIn: 7, to: &g)
+        let model = try makeModel(g)
+        model.setCovered(true)
+        clock.now = clock.now.addingTimeInterval(901)
+        model.catchUp()
+        clock.now = clock.now.addingTimeInterval(3_600)
+        model.catchUp()
+        model.setCovered(false)
+        XCTAssertEqual(model.notice?.text, "Cottage finished! Warehouse finished! Storage holds 16.")
+    }
+
+    func testNewsHeldUnderACoverJoinsTheBannerShownUnderItWhenItCloses() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        g.coins = 100
+        let model = try makeModel(g)
+        model.setCovered(true)
+        clock.now = clock.now.addingTimeInterval(901)
+        model.buyPiece(Item(chain: .stone, tier: 3))  // its catch-up finds the cottage finished
+        XCTAssertEqual(model.notice?.text, "Brick went to the board.", "under the Shop the buy's banner stands alone")
+        model.setCovered(false)
+        XCTAssertEqual(model.notice?.text, "Cottage finished! Brick went to the board.")
+        let shown = model.notice
+        model.setCovered(true)
+        model.setCovered(false)
+        XCTAssertEqual(model.notice, shown, "told once")
+    }
+
+    func testNewsHeldUnderACoverIsToldAloneWhenTheBannerUnderItHasGone() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        g.coins = 100
+        let model = try makeModel(g)
+        model.setCovered(true)
+        clock.now = clock.now.addingTimeInterval(901)
+        model.buyPiece(Item(chain: .stone, tier: 3))
+        let underCover = try XCTUnwrap(model.notice)
+        model.dismissNotice(id: underCover.id)  // its time ran out under the Shop
+        model.setCovered(false)
+        XCTAssertEqual(model.notice?.kind, .townNews)
+        XCTAssertEqual(model.notice?.text, "Cottage finished!")
+    }
 }
