@@ -4364,7 +4364,7 @@ Every edit in Tasks 1 to 11 was applied in order to a scratch clone of `phase-3b
 
 ## Status
 
-Built on `phase-3b`, 2026-12-12. Core tests 245 (191 before 3B), app tests 203 (168 before), all passing after each task; after the Task 12 fixes and the final review's, core 248 and app 205.
+Built on `phase-3b`, 2026-12-12. Core tests 245 (191 before 3B), app tests 203 (168 before), all passing after each task; after the Task 12 fixes and the final review's, core 248 and app 206.
 
 What was built:
 - The Garden chain (Bud, Flower, Bouquet, Planter, Flower bed, Park bed), the Flower basket, the Park bed and Town Hall buildings with their pictures, and the meadow scene while the Town Hall needs its Park bed.
