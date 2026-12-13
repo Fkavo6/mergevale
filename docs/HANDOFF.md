@@ -16,16 +16,17 @@ A free iPhone merge game by Dune Water Studio. Tap generators for pieces, merge 
 
 ## Current state (updated 2026-12-13)
 
-- The default branch is `main`. Phase 1, 2A and 2B are merged through PR #1; 3A and 3B through PR #2.
-- Phase 4A (energy) is on `phase-4a`, pushed, in PR #3 (checks pass, not merged). Phase 4B (the game clock and notes) is on `phase-4b`, cut from `phase-4a`, not pushed. Core 273 tests and app 279 tests pass on the Mac; the core tests also run on GitHub Actions (`core-tests`). Each phase's plan in `docs/superpowers/plans/` ends with a Status section.
-- The draft Mergevale page and privacy policy for dunewaterstudio.com are in a local clone at `~/Documents/GitHub/dunewaterstudio-site` (folders `mergevale/` and `mergevale/privacy/`, repo-local noreply git email set), not committed or pushed, waiting for Flynn's yes on the text. At publish: set the effective date to that day, and check the live pages by their own title (every path on the site answers 200 with the home page).
-- Build 0.3.0 (1) (phase 3B) is uploaded to TestFlight and processed ("Ready to Submit"); no tester groups yet. Steps and the run log are in `docs/RELEASING.md`.
+- The default branch is `main`. Phase 1, 2A and 2B are merged through PR #1; 3A and 3B through PR #2; 4A (energy) through PR #3 (merge `3354c53`).
+- Phase 4B (the game clock and notes) is on `phase-4b`, pushed, in PR #4 (checks pass, not merged). Core 273 tests and app 279 tests pass on the Mac; the core tests also run on GitHub Actions (`core-tests`). Each phase's plan in `docs/superpowers/plans/` ends with a Status section.
+- The Mergevale page and privacy policy are live (site commit `40f2563` in `Fkavo6/dunewaterstudio-site`): https://www.dunewaterstudio.com/mergevale/ and https://www.dunewaterstudio.com/mergevale/privacy/. The game clock reads the Date header of the first one.
+- Build 0.4.0 (1) (phase 4B, archive of `5823df6`) is uploaded to TestFlight (2026-12-13). No tester group yet: App Store Connect was signed out in Chrome, so Flynn adds himself as an internal tester, or signs in and asks. 0.3.0 (1) is also there.
+- Flynn's direction after 4B (2026-12-13): more polish, an idle layer and a storyline, with Mergevale's own features (references: Travel Town, Goblin Miner, Bitcoin Miner, Sunshine Island, The Grand Mafia). The old plan's phase 5 (store and Gems) is proposed to move later; the re-scoped phase 5 waits on his answers.
 
 ## Next steps
 
-1. With Flynn's yes: push `phase-4b` and open its PR (after PR #3, or into `phase-4a`).
-2. With Flynn's yes on the text: publish the privacy page and the Mergevale page on dunewaterstudio.com (repo `Fkavo6/dunewaterstudio-site`, live on every push to `main`), then check them live by their own title.
-3. The internal TestFlight build 0.4.0 (1) (archived locally from `5823df6`; archive again if code changes), following `docs/RELEASING.md`: the upload and adding testers each need his yes. On a real phone, run the clock-forward test, and read the "Restart id readable" line in Console (subsystem com.dunewaterstudio.mergevale, category clock).
+1. Flynn's answers on the phase 5 direction and the clock choice (keep time frozen after a restart with no internet, or keep the phone clock fallback). Then the phase 5 spec, plan and build.
+2. Internal tester group with Flynn in it for 0.4.0 (1). On a real phone, run the clock-forward test, and read the "Restart id readable" line in Console (subsystem com.dunewaterstudio.mergevale, category clock).
+3. With Flynn's yes: the privacy policy's retry sentence ("up to 10 times" is not exact; a round can repeat), and an update before any version with purchases.
 
 ## How Flynn works
 
