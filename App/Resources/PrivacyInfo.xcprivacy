@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Mergevale collects no data, does not track, links no third party code, and uses none of Apple's required reason
-     APIs (the save is one JSON file in Application Support, read and written with Data and FileManager). -->
+<!-- Mergevale collects no data, does not track and links no third party code. The save is one JSON file in Application
+     Support. The game clock makes one kind of network request: an HTTPS HEAD request to www.dunewaterstudio.com, the
+     studio's own site, read only for the time in its Date line, with no cookies and no player data. Between readings it
+     measures time with the time since the phone started (system boot time, reason 35F9.1: time between events in the app
+     and timers), and it keeps its last readings and the notes card's answer in the app's own settings (UserDefaults,
+     reason CA92.1: read and written only by the app). -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>
@@ -10,5 +14,24 @@
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>35F9.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
