@@ -1,0 +1,200 @@
+import MergevaleCore
+import XCTest
+@testable import Mergevale
+
+/// Notes through the model (phase 4 spec sections 3 and 5.2): the card asks once, the first time energy runs out or a
+/// timed build starts; news waits under it; going to the background plans the notes; coming back removes them.
+@MainActor
+final class GameModelNotesTests: XCTestCase {
+    private var folder: URL!
+    private final class Clock {
+        var now = Date(timeIntervalSince1970: 3_000_000)
+    }
+    private final class FakeNotes: NoteCenter {
+        var systemAsks = 0
+        var scheduled: [[PlannedNote]] = []
+        var removals = 0
+        func askSystem() { systemAsks += 1 }
+        func scheduleIfAllowed(_ notes: [PlannedNote]) { scheduled.append(notes) }
+        func removeAll() { removals += 1 }
+    }
+    private let clock = Clock()
+    private let notes = FakeNotes()
+    private let store = MemoryStore()
+    private let wall = Item(chain: .lumber, tier: 6)
+    private let foundation = Item(chain: .stone, tier: 6)
+    private let roof = Item(chain: .roofing, tier: 6)
+
+    override func setUpWithError() throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+
+    override func tearDownWithError() throws {
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    // MARK: Helpers
+
+    private var saveURL: URL { folder.appendingPathComponent("save.json") }
+
+    /// A model on `state` with the fake note center and the shared settings store. A second one made later is the app
+    /// opened again.
+    private func makeModel(_ state: GameState) throws -> GameModel {
+        try JSONEncoder().encode(state).write(to: saveURL)
+        let clock = self.clock
+        return GameModel(saveURL: saveURL, clock: { clock.now }, notes: notes, settings: store)
+    }
+
+    private func parts(_ kind: BuildingKind) -> [Item] {
+        Catalog.building(kind).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+    }
+
+    /// Puts a blueprint of `kind` at `origin` and fills it with `partsIn` parts through the core, at the clock's time. The
+    /// parts not put in stay in storage, so the model can put them in. Returns the blueprint's id.
+    @discardableResult
+    private func addBlueprint(_ kind: BuildingKind, at origin: Coord, partsIn: Int, to g: inout GameState) -> Int {
+        g.storage = parts(kind)
+        guard case .placed(let id) = g.placeBlueprint(kind, at: origin) else {
+            XCTFail("the blueprint did not fit")
+            return 0
+        }
+        for _ in 0..<partsIn { _ = g.addPart(fromStorage: 0, now: clock.now) }
+        return id
+    }
+
+    /// A new game with its first cottage (id 1) finished at (1, 6), so energy is on and the next cottage takes 15 minutes.
+    private func gameWithFirstCottage() -> GameState {
+        var g = GameState.newGame()
+        addBlueprint(.cottage, at: Coord(1, 6), partsIn: 4, to: &g)
+        return g
+    }
+
+    /// `gameWithFirstCottage()` with energy at `points`, counted from `countedSecondsAgo` before now.
+    private func game(energy points: Int, countedSecondsAgo: TimeInterval = 0) -> GameState {
+        var g = gameWithFirstCottage()
+        g.energy = Energy(points: points, countedSince: clock.now.addingTimeInterval(-countedSecondsAgo))
+        return g
+    }
+
+    private var askedFlag: Bool? { store.object(forKey: GameModel.notesAskedKey) as? Bool }
+
+    // MARK: The card
+
+    func testRunningOutOfEnergyOpensTheCardAndNotNowAsksNothingMore() throws {
+        let model = try makeModel(game(energy: 0, countedSecondsAgo: 28))
+        model.tapCell(GameState.toolShedStart)
+        XCTAssertTrue(model.isAskingAboutNotes)
+        XCTAssertEqual(model.notice?.text, "Out of energy. 1 more in 1 min 32 s.")
+        model.answerNotesAsk(yes: false)
+        XCTAssertFalse(model.isAskingAboutNotes)
+        XCTAssertEqual(notes.systemAsks, 0)
+        XCTAssertEqual(askedFlag, true)
+        XCTAssertEqual(model.notice?.text, "Out of energy. 1 more in 1 min 32 s.", "the banner under the card is still there")
+        model.tapCell(GameState.toolShedStart)
+        XCTAssertFalse(model.isAskingAboutNotes, "the card asks once")
+    }
+
+    func testYesShowsTheSystemPrompt() throws {
+        let model = try makeModel(game(energy: 0, countedSecondsAgo: 28))
+        model.tapCell(GameState.toolShedStart)
+        model.answerNotesAsk(yes: true)
+        XCTAssertEqual(notes.systemAsks, 1)
+        XCTAssertFalse(model.isAskingAboutNotes)
+        XCTAssertEqual(askedFlag, true)
+    }
+
+    func testATimedBuildStartingOpensTheCard() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 3, to: &g)
+        let model = try makeModel(g)
+        model.tapStorage(0)
+        model.tapTownTile(Coord(4, 6))
+        XCTAssertEqual(model.notice?.text, "The cottage is being built. Ready in 15 min.")
+        XCTAssertTrue(model.isAskingAboutNotes)
+    }
+
+    func testTheFirstCottageFinishingAtOnceDoesNotOpenTheCard() throws {
+        var g = GameState.newGame()
+        addBlueprint(.cottage, at: Coord(1, 6), partsIn: 3, to: &g)
+        let model = try makeModel(g)
+        model.tapStorage(0)
+        model.tapTownTile(Coord(1, 6))
+        XCTAssertEqual(model.state.town.building(id: 1)?.isFinished, true)
+        XCTAssertFalse(model.isAskingAboutNotes)
+    }
+
+    func testWithoutANoteCenterTheCardNeverOpens() throws {
+        try JSONEncoder().encode(game(energy: 0)).write(to: saveURL)
+        let clock = self.clock
+        let model = GameModel(saveURL: saveURL, clock: { clock.now })
+        model.tapCell(GameState.toolShedStart)
+        XCTAssertFalse(model.isAskingAboutNotes)
+        model.appWentToBackground()
+        model.appBecameActive()
+    }
+
+    func testTheCardIsNotAskedAgainAfterStartOverOrOpeningTheAppAgain() throws {
+        let model = try makeModel(game(energy: 0, countedSecondsAgo: 28))
+        model.tapCell(GameState.toolShedStart)
+        model.answerNotesAsk(yes: true)
+        model.newGame()
+        XCTAssertEqual(askedFlag, true, "Start over keeps the answer")
+        let again = try makeModel(game(energy: 0, countedSecondsAgo: 28))
+        again.tapCell(GameState.toolShedStart)
+        XCTAssertFalse(again.isAskingAboutNotes)
+        XCTAssertEqual(notes.systemAsks, 1)
+    }
+
+    func testNewsThatComesUnderTheCardWaitsAndTheCoveredBannerComesBackAfterIt() throws {
+        var g = game(energy: 0, countedSecondsAgo: 28)
+        let id = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        if let i = g.town.buildings.firstIndex(where: { $0.id == id }) {
+            g.town.buildings[i].buildEndsAt = clock.now.addingTimeInterval(30)
+        }
+        let model = try makeModel(g)
+        model.tapCell(GameState.toolShedStart)
+        XCTAssertTrue(model.isAskingAboutNotes)
+        clock.now = clock.now.addingTimeInterval(31)
+        model.catchUp()
+        XCTAssertEqual(model.notice?.text, "Out of energy. 1 more in 1 min 32 s.", "the finish waits under the card")
+        model.answerNotesAsk(yes: false)
+        XCTAssertEqual(model.notice?.text, "Cottage finished! Out of energy. 1 more in 1 min 32 s.")
+    }
+
+    // MARK: Background and front
+
+    func testGoingToTheBackgroundPlansEnergyAndEveryBuildInTheOrderTheyFinish() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        g.ownedBlueprints = [.warehouse]
+        addBlueprint(.warehouse, at: Coord(0, 0), partsIn: 7, to: &g)
+        g.energy = Energy(points: 57, countedSince: clock.now.addingTimeInterval(-28))
+        let model = try makeModel(g)
+        XCTAssertEqual(model.state.town.building(id: 2)?.buildState, .beingBuilt(endsAt: clock.now.addingTimeInterval(900)))
+        XCTAssertEqual(model.state.town.building(id: 3)?.buildState, .waitingForBuilder)
+        model.appWentToBackground()
+        XCTAssertEqual(notes.scheduled, [[
+            PlannedNote(id: "energy", text: "Energy is full.", after: 92 + 42 * 120),
+            PlannedNote(id: "build-2", text: "Cottage is finished.", after: 900),
+            PlannedNote(id: "build-3", text: "Warehouse is finished.", after: 900 + 3600),
+        ]])
+    }
+
+    func testFullEnergyAndNoBuildsPlanNoNotes() throws {
+        let model = try makeModel(game(energy: 100))
+        XCTAssertEqual(model.plannedNotes(), [])
+        model.appWentToBackground()
+        XCTAssertEqual(notes.scheduled, [[]])
+    }
+
+    func testComingBackRemovesEveryNoteAndTellsWhatFinished() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(901)
+        model.appBecameActive()
+        XCTAssertEqual(notes.removals, 1)
+        XCTAssertEqual(model.notice?.text, "Cottage finished!")
+    }
+}

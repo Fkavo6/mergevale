@@ -25,6 +25,8 @@ final class GameModel {
     }
     /// What the next tap on the town grid does.
     private(set) var townMode: TownMode = .idle
+    /// True while the game's own card asks whether to send notes (phase 4 spec section 5.2).
+    private(set) var isAskingAboutNotes = false
     /// The picture behind both screens: it follows the part the blueprint needs next (spec 2B section 4.6).
     var scene: SceneKind { SceneKind(nextPart: state.nextNeededPart) }
     /// The coins just collected, for the rising number over the cottage.
@@ -35,6 +37,15 @@ final class GameModel {
     /// Where a day starts, for the shop's daily prices. The phone's calendar in the app, so a time zone change while the
     /// app runs is followed; a fixed one in tests.
     @ObservationIgnored private let calendar: Calendar
+    /// Schedules and removes local notes; nil in tests that do not look at notes, so nothing asks or schedules there.
+    @ObservationIgnored private let notes: NoteCenter?
+    /// Where "the notes card has asked" is kept: the phone's settings in the app, memory in tests. Outside the game save,
+    /// so Start over does not ask again.
+    @ObservationIgnored private let settings: KeyValueStore
+    /// The settings key for "the notes card has asked".
+    static let notesAskedKey = "notes.asked"
+    /// The banner showing when the notes card opened, shown again when it closes so it is not lost under the card.
+    @ObservationIgnored private var noticeAtAsk: Notice?
 
     @ObservationIgnored private var noticeCount = 0
     /// What the catch-up at the start of the action now running showed, nil when it found nothing. Any banner the action
@@ -57,11 +68,15 @@ final class GameModel {
     init(
         saveURL: URL = GameModel.defaultSaveURL(),
         clock: @escaping () -> Date = { Date() },
-        calendar: Calendar = .autoupdatingCurrent
+        calendar: Calendar = .autoupdatingCurrent,
+        notes: NoteCenter? = nil,
+        settings: KeyValueStore = MemoryStore()
     ) {
         self.saveURL = saveURL
         self.clock = clock
         self.calendar = calendar
+        self.notes = notes
+        self.settings = settings
         rng = SeededRNG(seed: UInt64.random(in: 0...UInt64.max))
         state = GameModel.loadOrStartNew(from: saveURL)
         // Builds that ended while the app was closed finish now, and milestones that reading a save no longer hands out
@@ -109,6 +124,7 @@ final class GameModel {
                 show(.boardFull, "The board is full. Merge or move pieces to make room.")
             case .outOfEnergy(let nextIn):
                 show(.notAllowed, EnergyText.outOfEnergy(nextIn: nextIn))
+                askAboutNotesIfDue()
             case .spawned, .notAGenerator:
                 save()
             }
@@ -519,6 +535,75 @@ final class GameModel {
         show(.energy, EnergyText.banner(reading))
     }
 
+    // MARK: Notes
+
+    /// Opens the notes card the first time energy runs out or a timed build starts (phase 4 spec section 3). It asks once
+    /// ever: the answer is kept in the settings store. With no note center, or while another cover is open, it does not
+    /// ask; it asks the next time one of the two happens.
+    private func askAboutNotesIfDue() {
+        guard notes != nil, !isAskingAboutNotes, !isCovered,
+              settings.object(forKey: Self.notesAskedKey) as? Bool != true else { return }
+        noticeAtAsk = notice
+        isAskingAboutNotes = true
+        setCovered(true)
+    }
+
+    /// The answer on the notes card: Yes shows the system's prompt, Not now shows nothing more (spec section 5.2). Either
+    /// way the card does not come back. The banner the card covered is shown again when it timed out meanwhile or when news
+    /// waited under the card (the news then comes first), so neither goes unseen.
+    func answerNotesAsk(yes: Bool) {
+        guard isAskingAboutNotes else { return }
+        isAskingAboutNotes = false
+        settings.set(true, forKey: Self.notesAskedKey)
+        if yes {
+            notes?.askSystem()
+        }
+        if let covered = noticeAtAsk, notice?.id != covered.id || heldNews != nil {
+            show(covered.kind, covered.text)
+        }
+        noticeAtAsk = nil
+        setCovered(false)
+    }
+
+    /// The notes to schedule when the app goes to the background (spec section 5.2): "Energy is full." when energy is on
+    /// and below 100, at the game time it fills, then "<Building> is finished." for every build under way or waiting, at
+    /// the moment it would finish, found by catching up a copy of the game one build end at a time. Each fires after its
+    /// game-time gap from now. Read without changing the game.
+    func plannedNotes() -> [PlannedNote] {
+        let now = clock()
+        var planned: [PlannedNote] = []
+        if let full = state.energy?.secondsToFull(at: now) {
+            planned.append(PlannedNote(id: "energy", text: "Energy is full.", after: full))
+        }
+        var copy = state
+        copy.catchUp(now: now)
+        // At most one step per building, with room to spare; the loop always ends since each step finishes a build.
+        var steps = 0
+        while let end = copy.nextBuildEnd, steps < 20 {
+            steps += 1
+            for id in copy.catchUp(now: end).finished {
+                guard let kind = copy.town.building(id: id)?.kind else { continue }
+                planned.append(PlannedNote(
+                    id: "build-\(id)",
+                    text: "\(Catalog.building(kind).name) is finished.",
+                    after: end.timeIntervalSince(now)
+                ))
+            }
+        }
+        return planned
+    }
+
+    /// The app went to the background: the notes are scheduled, if the system allows them.
+    func appWentToBackground() {
+        notes?.scheduleIfAllowed(plannedNotes())
+    }
+
+    /// The app opened or came back to the front: notes left from the last time are removed, and the town catches up.
+    func appBecameActive() {
+        notes?.removeAll()
+        catchUp()
+    }
+
     // MARK: Shop
 
     /// Today's price of shop piece `item`, nil for a piece the shop does not sell.
@@ -632,9 +717,12 @@ final class GameModel {
             } else if let spec = state.town.building(id: id)?.spec,
                       case .beingBuilt(let endsAt)? = state.town.building(id: id)?.buildState {
                 show(.townNews, "The \(spec.nameInSentence) is being built. Ready in \(BuildTime.short(endsAt.timeIntervalSince(now))).")
+                askAboutNotesIfDue()
             } else {
                 let name = state.town.building(id: id)?.spec.nameInSentence ?? "building"
                 show(.townNews, "All parts are in. The \(name) waits for a builder.")
+                // A building that waits means another one is being built, so a timed build is under way.
+                askAboutNotesIfDue()
             }
             save()
         case .added:
