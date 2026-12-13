@@ -30,7 +30,7 @@ final class GameModel {
     /// The coins just collected, for the rising number over the cottage.
     private(set) var collectFlash: CollectFlash? = nil
     @ObservationIgnored private var flashCount = 0
-    /// Where "now" comes from. The phone clock in the app; a fixed clock in tests. Phase 4B moves it to the game clock.
+    /// Where "now" comes from: the game clock in the app (`GameClock`, phase 4 spec section 5.1), a fixed clock in tests.
     @ObservationIgnored private let clock: () -> Date
     /// Where a day starts, for the shop's daily prices. The phone's calendar in the app, so a time zone change while the
     /// app runs is followed; a fixed one in tests.
@@ -487,6 +487,12 @@ final class GameModel {
 
     /// The earliest moment a build under way finishes, nil when none is. The app wakes then to catch up.
     var nextBuildEnd: Date? { state.nextBuildEnd }
+
+    /// Game seconds until the next build end, nil when no build is under way. The app sleeps that long and catches up; if
+    /// game time stood still meanwhile (it got ahead of real time), the build is not due yet and the app waits again.
+    var secondsToNextBuildEnd: TimeInterval? {
+        nextBuildEnd.map { $0.timeIntervalSince(clock()) }
+    }
 
     /// The time left on building `id` while a builder is on it, nil for a blueprint, a waiting building and a finished
     /// one. It is read from the clock and never catches up, so drawing the town never changes the game.
