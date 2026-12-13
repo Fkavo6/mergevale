@@ -90,6 +90,32 @@ final class GameModelClockHoldTests: XCTestCase {
         XCTAssertEqual(model.state.coins, 1_000)
     }
 
+    func testCollectingABubbleWaits() throws {
+        // A full bubble starts earning again from the moment it is emptied, so emptied at the held time it would fill
+        // again at once when the hold ends.
+        let (g, _) = gameWithAPartToPutIn()
+        let cottage = try XCTUnwrap(g.town.buildings.first { $0.kind == .cottage && $0.isFinished }?.id)
+        clock.now = clock.now.addingTimeInterval(3_600)
+        let model = try makeModel(g)
+        XCTAssertGreaterThan(model.amountWaiting(in: cottage), 0)
+        let coins = model.state.coins
+        XCTAssertTrue(model.collect(cottage), "the tap was used, so the cottage is not picked up for moving")
+        XCTAssertEqual(model.notice?.text, GameModel.clockHoldsText)
+        XCTAssertEqual(model.state.coins, coins)
+        clock.holds = false
+        XCTAssertTrue(model.collect(cottage))
+        XCTAssertGreaterThan(model.state.coins, coins)
+    }
+
+    func testBuyingABlueprintWaits() throws {
+        var (g, _) = gameWithAPartToPutIn()
+        g.coins = 1_000
+        let model = try makeModel(g)
+        model.buyBlueprint(.warehouse)
+        XCTAssertEqual(model.notice?.text, GameModel.clockHoldsText)
+        XCTAssertEqual(model.state.coins, 1_000)
+    }
+
     func testMergingAndPickingPiecesGoOn() throws {
         var (g, _) = gameWithAPartToPutIn()
         let a = Coord(0, 0), b = Coord(1, 0)

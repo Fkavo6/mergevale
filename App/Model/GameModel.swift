@@ -336,6 +336,8 @@ final class GameModel {
     /// banner says the price. The town catches up first, so a blueprint a finished build just made free is not bought; it
     /// goes to placing all the same.
     func buyBlueprint(_ kind: BuildingKind) {
+        // At the held time a build that ended since (and would make the blueprint free) is not counted yet.
+        if refusedWhileClockHolds() { return }
         defer { catchUpText = nil }
         let ownedBefore = state.owns(kind)
         caughtUpNow()
@@ -506,17 +508,17 @@ final class GameModel {
         return newsText(news)
     }
 
-    /// Brings the town up to now before an action and hands back that same moment, so the action works on the town as it
-    /// is. What the catch-up found is shown at once and kept in `catchUpText` for the action's own banner to follow; under
-    /// a cover it is held instead, and the action's banner stands alone until the cover closes. Drawing never calls this.
-    /// True, with a banner, while the game clock holds after a restart: the action waits (see `clockHolds`). Merges, picks
-    /// and the town's modes do not use the time and are not refused.
+    /// True, with a banner, while the game clock holds after a restart: the action waits (see `clockHolds`). Merges, picks,
+    /// sending pieces to storage and the town's modes do not gain from the held time and are not refused.
     private func refusedWhileClockHolds() -> Bool {
         guard clockHolds() else { return false }
         show(.notAllowed, Self.clockHoldsText)
         return true
     }
 
+    /// Brings the town up to now before an action and hands back that same moment, so the action works on the town as it
+    /// is. What the catch-up found is shown at once and kept in `catchUpText` for the action's own banner to follow; under
+    /// a cover it is held instead, and the action's banner stands alone until the cover closes. Drawing never calls this.
     @discardableResult
     private func caughtUpNow() -> Date {
         let now = clock()
@@ -675,6 +677,9 @@ final class GameModel {
     /// true whenever the tap was used, so `tapTownTile` does not pick the building for moving.
     @discardableResult
     func collect(_ id: Int) -> Bool {
+        // A full bubble starts earning again from the moment it is emptied: emptied at the held time, it would fill again
+        // at once when the hold ends. The tap still counts as used.
+        if refusedWhileClockHolds() { return true }
         defer { catchUpText = nil }
         return collect(id, now: caughtUpNow())
     }

@@ -17,7 +17,7 @@ A free iPhone merge game by Dune Water Studio. Tap generators for pieces, merge 
 ## Current state (updated 2026-12-13)
 
 - The default branch is `main`. Phase 1, 2A and 2B are merged through PR #1; 3A and 3B through PR #2.
-- Phase 4A (energy) is on `phase-4a`, pushed, in PR #3 (checks pass, not merged). Phase 4B (the game clock and notes) is on `phase-4b`, cut from `phase-4a`, not pushed. Core 273 tests and app 277 tests pass on the Mac; the core tests also run on GitHub Actions (`core-tests`). Each phase's plan in `docs/superpowers/plans/` ends with a Status section.
+- Phase 4A (energy) is on `phase-4a`, pushed, in PR #3 (checks pass, not merged). Phase 4B (the game clock and notes) is on `phase-4b`, cut from `phase-4a`, not pushed. Core 273 tests and app 279 tests pass on the Mac; the core tests also run on GitHub Actions (`core-tests`). Each phase's plan in `docs/superpowers/plans/` ends with a Status section.
 - The draft Mergevale page and privacy policy for dunewaterstudio.com are in a local clone at `~/Documents/GitHub/dunewaterstudio-site` (folders `mergevale/` and `mergevale/privacy/`, repo-local noreply git email set), not committed or pushed, waiting for Flynn's yes on the text. At publish: set the effective date to that day, and check the live pages by their own title (every path on the site answers 200 with the home page).
 - Build 0.3.0 (1) (phase 3B) is uploaded to TestFlight and processed ("Ready to Submit"); no tester groups yet. Steps and the run log are in `docs/RELEASING.md`.
 

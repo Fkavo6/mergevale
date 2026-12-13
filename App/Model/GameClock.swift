@@ -28,8 +28,9 @@ final class GameClock {
     /// cannot be matched to a moment.
     static let longestWait: TimeInterval = 10
     /// While game time holds after a restart: how many quick failures in a row show the phone is offline, the wait between
-    /// two tries, what counts as quick (the reader gives up after `HTTPDateReader.timeout`), and the most tries in one
-    /// check (a check that keeps being paused stops; coming back to the front starts a new one).
+    /// two tries, what counts as quick (the reader gives up after `HTTPDateReader.timeout`), and the most tries in one round
+    /// of a check (a round that keeps being paused stops, unless the app came back to the front meanwhile, which runs
+    /// another round; a check that stops leaves the next return to the front to start a new one).
     static let offlineTries = 3
     static let retryPause: TimeInterval = 2
     static let quickFailure: TimeInterval = HTTPDateReader.timeout + 1
