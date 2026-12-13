@@ -55,7 +55,7 @@ Six portraits, all arriving before any Town Hall; none depends on the optional W
 - Shrewd and tidy, she loves a bargain and a full shelf. It is "all business", yet she keeps one unsellable keepsake from every valley.
 - Brisk trader talk: "I don't do charity. I do very generous discounts, which is completely different."
 - Orders: single pieces, tiers 3 to 4, any chain, for bigger coin. Card: "One Brick stack. I've a buyer. I always have a buyer."
-- Arc: from passing through to running the Warehouse. Mill: drove the last mill cart and heard the thirteen bells.
+- Arc: from passing through to running the Warehouse. Mill: drove the last mill cart and heard the seven bells.
 
 **Hollis.** Tall and thin, freckles, trowel through her bun; rose pink, sage, off white; muddy boots; dented watering can (your dent, age nine); snort laughs, then covers her mouth.
 - Teasing and restless, she plants wherever she stands and hates waiting. An old friend, no romance.
@@ -73,7 +73,7 @@ Beats 6, 8 and 11 fire in any order and never mention each other. Three speakers
 4. **First cottage finished.** Marta, Dez. Dez saw the roof from the ridge: "Somebody built a house. Somebody will want bread." Marta: "First one's a favor. Now the crew keeps proper hours." Their feud over who rises earliest begins. Unlock: Flour sack, energy. Order: 1 Flour.
 5. **Second cottage build starts (15 min).** Ansel, Marta. "One site. One builder. No permits without a Town Hall." Ansel explores the mill. Order: 1 Tile stack. **Clue 2:** "The wheel isn't broken. It's parked." A stop knot, a greased axle.
 6. **First Loaf merged.** Dez. The smell takes him back. Wish: first oven. **Clue 3a:** loaves carried over the east ridge.
-7. **Second cottage finished.** Tamsin. "A cottage on the road is a cottage with customers" teaches road coins. She runs the Shop and, if you have no Warehouse, offers its blueprint (120 coins, or free at level 2). **Clue 4,** lightly: "Thirteen bells. Old rulebook for 'mill shut, keep clear.' Everyone heard goodbye."
+7. **Second cottage finished.** Tamsin. "A cottage on the road is a cottage with customers" teaches road coins. She runs the Shop and, if you have no Warehouse, offers its blueprint (120 coins, or free at level 2). **Clue 4,** lightly: "Seven bells. Old rulebook for 'mill shut, keep clear.' Everyone heard goodbye."
 8. **First oven placed.** Dez, Marta. The first bread basket goes to the crew, and Dez admits he might stay a week.
 9. **Warehouse build starts (60 min).** Tamsin chalks names on crates; finishing shows a storage banner. If she has not arrived yet, beat 7 plays here instead.
 10. **Town level 2.** Hollis, Osgood. Hollis thinks Osgood's "Mergevale back on the map" notice was about her; the line under it reads "road repairs Tuesday." Unlock: Flower basket, Warehouse blueprint free if not owned, Town Hall buyable (300 coins). Order: 1 Flower.
@@ -84,7 +84,7 @@ Beats 6, 8 and 11 fire in any order and never mention each other. Three speakers
 
 ## 5. Mill mystery
 
-**Truth (writers only).** Twelve years ago Larkfold's spring failed. The miller, Ennis Fallow, opened a spill gate that sent the stream over the east ridge, tied the wheel and rang thirteen bells, the forgotten "mill shut" signal, which sounded like goodbye. He carried the last loaves to Larkfold and left Osgood letters to hold until Ennis restarted the wheel himself, so nobody would shut the gate early. Larkfold never found new water, and Ennis is still seeking a way to water both valleys. He greases the axle each autumn. Now old, he paid the crew in the last mill tokens and posted them a letter care of a Town Hall that did not exist yet. No villain, crime or family link to you.
+**Truth (writers only).** Twelve years ago Larkfold's spring failed. The miller, Ennis Fallow, opened a spill gate that sent the stream over the east ridge, tied the wheel and rang seven bells, the forgotten "mill shut" signal, which sounded like goodbye. He carried the last loaves to Larkfold and left Osgood letters to hold until Ennis restarted the wheel himself, so nobody would shut the gate early. Larkfold never found new water, and Ennis is still seeking a way to water both valleys. He greases the axle each autumn. Now old, he paid the crew in the last mill tokens and posted them a letter care of a Town Hall that did not exist yet. No villain, crime or family link to you.
 
 **Clues:** ticket (beat 1), knot and axle (5), water went east (6, 11), bells (7), letter (13).
 
@@ -111,9 +111,14 @@ Names: "Rhoda" is an Animal Crossing villager (the check confirmed it) and "Ivo"
 
 ## 8. Open choices for Flynn
 
-1. **Miller and crew.** (a, recommended) A neighbor who hired them, keeping the payoff about two valleys. (b) He founded the band and taught Marta: tighter tie, heavier story.
-2. **Order scope in phase 5.** (a, recommended) One piece per card. (b) Bulk multi piece cards now, more UI work.
+1. **The premise overlap.** A live merge game, Family Farm Merge (Century Games, 5.2K ratings, listing checked 2026-12-13), opens with its heroine returning to the valley she remembers from childhood, where "The windmill has stopped turning", and asks you to "wake the valley". Tile & Town (a PC game in development) also has a quiet valley whose mill wheel has stopped. A re-check of the reworded premise on 2026-12-13 found no conflict for the crew, the unsigned ticket, the stream sent east, the motto or the names; the remaining overlap is "home valley plus a stopped mill".
+   - (a, recommended) Keep coming home, as drafted: open every scene, the first launch and any store text with the crew and the ticket; the wheel is tied on purpose and its stream sent east (a choice someone made, not decay); never use "the mill stopped", "asleep" or "wake the valley". Coming home stays because Flynn chose it and it is a genre staple; the crew is what sets the game apart.
+   - (b) Keep coming home but swap the mill for another landmark at the heart of the mystery (for example the stone bridge or the bell tower).
+   - (c) Drop coming home: you arrive with the crew as its newest builder, and the valley is new to you.
+2. **Miller and crew.** (a, recommended) A neighbor who hired them, keeping the payoff about two valleys. (b) He founded the band and taught Marta: tighter tie, heavier story.
 3. **A child villager.** (a, recommended) None; six portraits. (b) A nine year old at level 2 who longs to hear the mill: broader appeal, a seventh portrait.
+
+Settled by the phase 5 spec, no longer a question: one piece per order card.
 
 ## 9. Originality check
 
@@ -130,7 +135,7 @@ Names: "Rhoda" is an Animal Crossing villager (the check confirmed it) and "Ivo"
 
 **Still a minor overlap.**
 - Coming home to a childhood valley is a genre staple: Disney Dreamlight Valley, Merge County, Love & Pies and Family Farm Merge (Merge Village and Merge Memoirs too, seen in search summaries only). Kept, but it never leads.
-- A stopped mill as an image: Family Farm Merge's windmill, the Love & Pies Windmill Cafe, and Hay Day's Mike's Mill (no mystery). Our mechanism (spill gate, water sent to a neighboring valley, thirteen bells) matched no game. River Towns and Hopeful Horizons restore dried rivers, but neither is a merge game or has the two valley payoff.
+- A stopped mill as an image: Family Farm Merge's windmill, the Love & Pies Windmill Cafe, and Hay Day's Mike's Mill (no mystery). Our mechanism (spill gate, water sent to a neighboring valley, seven bells) matched no game. River Towns and Hopeful Horizons restore dried rivers, but neither is a merge game or has the two valley payoff.
 - Hollis has the same role as Homescapes' Katherine Broom (florist, childhood friend, possible love interest). Kept, because section 3 already makes her no romance, keeps her outdoors on the green and builds her on shared jokes. Her text did not change.
 - Title: no exact "Mergevale" found, but it sits near "Merge Valley" (Bigcool Games, Google Play), "Merge Valley: Merge Game" (iOS), "Merge Dale" (LEVELAPP) and MergeVille. Clearing the title was outside this step; run a store and trademark check before launch.
 
@@ -144,6 +149,8 @@ Names: "Rhoda" is an Animal Crossing villager (the check confirmed it) and "Ivo"
 - Looks were checked by text description only, which cannot rule out a visual lookalike.
 - The "no sons" joke was not checked separately.
 - Wording that is new in this revision (the premise, the notice, "Two alike make one better") was suggested by the check or written here, and has not been searched.
+
+**Re-check of the reworded premise (2026-12-13).** Verdict: minor overlap, no conflict. Clear: the unsigned job ticket, a mill stopped on purpose with its stream sent to another valley, the motto "Two alike make one better", "Brask & Sons", Marta Brask, Ennis Fallow, Larkfold and "mill tokens". Minor: a traveling builder appears in Dragon Quest Builders 2 (console, one builder, islands; https://www.tomsguide.com/reviews/dragon-quest-builders-2), and no mobile merge game with an arriving builder crew was found. Main remaining risk: coming home plus a stopped mill (Family Farm Merge, https://apps.apple.com/us/app/id6760998152; Tile & Town, in development, https://slurrps-mcgee.itch.io/tile-and-town), which is question 1 in section 8. Changed after it: the bells now ring seven times, not thirteen, since thirteen tolls often read as a death omen. Limits: store listings only (not in-game text), US search, 5 pages opened, so "clear" means nothing came up.
 
 **Sources from the check.** "Summary" means the checker saw only a search result summary, not the page.
 
