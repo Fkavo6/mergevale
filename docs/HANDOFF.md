@@ -6,8 +6,8 @@ Written 2026-12-13, at the end of the Claude Code session that built phases 2A t
 
 1. Read this file. Your global rules are in `~/.claude/CLAUDE.md` (Claude Code loads them). Project memory for this repo is in `~/.claude/projects/-Users-flynnkavanaugh-Documents-GitHub-mergevale/memory/` (`MEMORY.md` is the index).
 2. Read the brain notes: `~/Library/Mobile Documents/com~apple~CloudDocs/Claude-Obsidian-Brain/00-Home.md`, then `70-Projects/Business-and-Life/Mergevale.md`, `10-Profile/Flynn Profile.md` and `10-Profile/Corrections Log.md`.
-3. Check the repo: `cd ~/Documents/GitHub/mergevale && git status && git branch -vv && git log --oneline -5 && gh pr list`. Expected: branch `phase-4b`, clean, with this handoff as the last commit (check `git status -sb` to see whether it was pushed; if Flynn approved the push, GitHub has it too), PR #4 open. If it differs, report the mismatch to Flynn.
-4. Ask Flynn the open decisions in section 13, as one numbered list with the recommended option first. Do not push, merge or publish anything until he answers.
+3. Check the repo: `cd ~/Documents/GitHub/mergevale && git status && git branch -vv && git log --oneline -5 && gh pr list`. Expected: branch `main`, clean, up to date with `origin/main`, with PR #4 (phase 4B and this handoff) merged. Local branches left: `main` and `phase-4b`. If it differs, report the mismatch to Flynn.
+4. Read section 13: Flynn answered every open decision on 2026-12-13. What is left are later approvals (story cast, art style, ElevenLabs batches); ask each when you reach it. Push, merge, publish and upload still need his yes each time.
 5. Study Flynn's Travel Town video (section 11, it has arrived) before writing the phase 5 spec.
 6. Start phase 5 with the workflow in section 15: brainstorm, then the spec for Flynn's review, then the plan, then the build.
 
@@ -32,10 +32,10 @@ Flynn's new direction (2026-12-13, section 7): more polish, a storyline with cha
 ## 3. Current state (2026-12-13)
 
 - Merged into `main`: phases 1, 2A, 2B (PR #1), 3A, 3B (PR #2), 4A energy (PR #3, merge `3354c53`).
-- Phase 4B (game clock and notes): branch `phase-4b`, PR #4 https://github.com/Fkavo6/mergevale/pull/4, GitHub checks pass, NOT merged (needs Flynn's yes). The local branch has one more commit than GitHub: this handoff.
+- Phase 4B (game clock and notes) and this handoff: merged into `main` through PR #4 https://github.com/Fkavo6/mergevale/pull/4 on 2026-12-13 with Flynn's yes. Branches `phase-4b` (local and GitHub) and `phase-4a` (GitHub) are merged and still exist; deleting them needs his yes.
 - Tests: core 273 and app 279, all passing on the Mac. GitHub Actions runs the core tests (`core-tests`).
 - TestFlight: 0.3.0 (1) and 0.4.0 (1) are uploaded (0.4.0 from the archive of commit `5823df6`). Whether 0.4.0 finished processing was not checked. No tester group exists. Flynn approved adding himself as an internal tester, but App Store Connect was signed out in Chrome, so he does it himself or signs in and asks. Testers stay internal only for now.
-- Local branches left from earlier phases (`phase-2a-town`, `phase-2b`, `phase-3`, `phase-3a`, `phase-3b`, `phase-4`, `phase-4a`, `art-pass-1`): checked 2026-12-13 with `git branch --merged origin/main` and `git cherry origin/main <branch>`, every one has 0 commits missing from `main`. Deleting them needs Flynn's yes.
+- The old local branches (`phase-2a-town`, `phase-2b`, `phase-3`, `phase-3a`, `phase-3b`, `phase-4`, `phase-4a`, `art-pass-1`) were deleted on 2026-12-13 with Flynn's yes, after `git branch --merged origin/main` and `git cherry` showed every one had 0 commits missing from `main`.
 - Version in `project.yml`: `MARKETING_VERSION` 0.4.0, `CURRENT_PROJECT_VERSION` 1. The next upload must raise the build number.
 
 ## 4. What the game does today (through phase 4B)
@@ -80,7 +80,7 @@ Flynn's new direction (2026-12-13, section 7): more polish, a storyline with cha
 
 His words in quotes, then what they mean for the build:
 
-1. Roadmap "1a": phase 5 is polish plus story foundations, phase 6 the idle layer, phase 7 the store and Gems (the old phase 5), then live ops, soft launch, launch. The art upgrade runs alongside.
+1. Roadmap "1a": phase 5 is polish plus story foundations, phase 6 the idle layer, then the store and Gems (the old phase 5), live ops, soft launch, launch. The art upgrade runs alongside. A later answer ("1b", same day) put the server and accounts phase before the store, so the order is in section 8.
 2. Art: "use the ai-bridge routing skill" (section 9).
 3. Story: "a combination of a&b if possible": the "coming home" story combined with the "travelling builders" story (section 10).
 4. Story telling: "a but make the stills slightly move so it is like a combo of a&b": short scenes with character portraits at milestones, plus villager orders, where the stills move slightly (gentle pan, parallax, breathing) so they feel close to cutscenes.
@@ -105,23 +105,25 @@ Phase 5, polish and story foundations (spec to write, Flynn reviews it):
 
 Phase 6, idle layer: villagers who live in finished buildings work a generator slowly while the player is away, into a crate with a cap; building levels (a level 2 cottage earns more and holds more); more producers that generate coins and pieces; a "while you were away" summary on return. Keep the totals modest and capped (Flynn: "not too much progress"). Later chapters open new areas with new chains (the travelling builders' next valleys).
 
-Phase 7: the store and Gems (needs Apple's Paid Apps Agreement, banking and tax first; update the privacy policy before any version with purchases).
+Phase 7: a server and accounts (Flynn, 2026-12-13: before the store). The server keeps the save and runs the timers, which closes the clock gap and blocks save editing, and brings cloud saves. Needs Sign in with Apple, account deletion inside the app, a privacy policy rewrite, hosting, and a plan for moving existing local saves into an account.
 
-After 7 (order to confirm with Flynn, section 13): a server and accounts phase (Flynn chose it for the clock; it also brings cloud saves and blocks save editing; needs Sign in with Apple, account deletion inside the app, a privacy policy rewrite and hosting), live ops and events, soft launch, launch.
+Phase 8: the store and Gems (needs Apple's Paid Apps Agreement, banking and tax first; update the privacy policy before any version with purchases).
+
+Then live ops and events, soft launch, launch.
 
 ## 9. Art and sound pipeline
 
 - The ai-bridge routing skill lives at `~/.claude/plugins/synced/12f5b384-5573-4604-8a59-f1b892ba6fc3_616a512c-4cd4-4998-b191-b9938bff5db6/ai-bridge-routing~g3/skills/ai-bridge-routing/SKILL.md` (the `~g3` copy is current; the other two copies are stale). Read it before any art job. In short: `generate_image` with `engine: "openai"` for game art, illustrations and anything with text; `engine: "gemini"` for fast drafts and variations; both when showing options. Output lands in `~/repositories/ai-bridge/output/jobs/<job id>/`. Keep the default light models; never put secrets in prompts.
-- The ai-bridge server is connected in Claude Desktop only (its config runs `/opt/homebrew/opt/node@22/bin/node /Users/flynnkavanaugh/repositories/ai-bridge/server.mjs`). In Claude Code its tools are missing. Adding it (for example `claude mcp add --scope user ai-bridge -- /opt/homebrew/opt/node@22/bin/node /Users/flynnkavanaugh/repositories/ai-bridge/server.mjs`) changes his configuration, so ask Flynn first (section 13).
+- The ai-bridge server is connected in Claude Desktop and, since 2026-12-13 with Flynn's yes, in Claude Code at user scope (`claude mcp add --scope user ai-bridge -- /opt/homebrew/opt/node@22/bin/node /Users/flynnkavanaugh/repositories/ai-bridge/server.mjs`; `claude mcp list` showed it Connected). Its tools are named `...ai-bridge__*`; if they are missing, run `claude mcp list` and tell Flynn.
 - Art plan: a style preview page first (his rule: one HTML page with phone mockups), keeping the Soft style family and the Grandstander and Mali fonts unless he picks otherwise. Characters need a consistent look across expressions (a character sheet per villager). Pieces, generators, buildings and scenes can be redrawn the same way. Check each generated image against the request before showing it, and keep prompts and picks in the repo so the style can be repeated. Whether ChatGPT and Gemini image outputs may be used in a sold game was not checked: check each plan's terms before shipping.
 - Sound: Kenney CC0 packs (check the license file in each pack) for UI and merge sounds; ElevenLabs (`creative_*` tools) for custom effects and music. ElevenLabs spends credits: check the balance with `account_get_usage` first, get Flynn's yes for each batch, never repeat a generation to retry. No licensed music track.
 - Copyright line: genre mechanics shared by many games (orders from characters, earnings while away, chapters, upgrades, events) are fine with Mergevale's own characters, art, items and chains. Never copy a reference game's look, characters, items, names or premise.
 
 ## 10. Story draft (combination of a and b; needs Flynn's approval before it goes in)
 
-You come home to your late grandmother's valley, Mergevale, and find it nearly empty: the old mill stopped years ago and people drifted away. A small band of travelling builders arrives and decides to stay a while to help. Each building you raise brings someone back, and each returning villager has wants (orders) and a little story. Town levels are chapters. Running through it is a gentle mystery: why the mill stopped, told through your grandmother's letters and what the villagers remember. When the home valley is restored, the builders move on to the neighbouring valleys and you go with them; each new valley is a new area with its own people, problem and chains, while the mill mystery continues.
+You come home to the valley you grew up in, Mergevale, and find it nearly empty: the old mill stopped years ago and people drifted away. A small band of travelling builders arrives and decides to stay a while to help. Each building you raise brings someone back, and each returning villager has wants (orders) and a little story. Town levels are chapters. Running through it is a gentle mystery: why the mill stopped, told through old letters, the mill itself and what the villagers remember. When the home valley is restored, the builders move on to the neighbouring valleys and you go with them; each new valley is a new area with its own people, problem and chains, while the mill mystery continues.
 
-Check before any art: "grandmother's place with a mystery" may sit close to Merge Mansion's premise (a grandmother's mansion full of secrets; from memory, not checked). Flynn wants Mergevale distinct, so confirm and, if it is close, change that part (for example coming home to the valley you grew up in, with no grandmother) and show him the change.
+Why there is no grandmother: Merge Mansion's App Store listing (checked 2026-12-13) is about restoring a mansion and uncovering "the secrets Grandma is hiding", so Flynn chose ("2a") to drop the grandmother. Homecoming plus a mystery is common in merge games (Frozen Manor's listing: a woman returns to her childhood town and a grandfather's manor with a hidden fire). So Mergevale's distinct parts must be the travelling builders, building a whole town from merged pieces, the valley's areas and its cast. Avoid inherited house and family secret framing.
 
 The next session drafts the cast (the builders, the first 4 to 6 villagers, names, looks, voices in text) and chapter 1 beat by beat, and shows it to Flynn before any art or code. Tone: cozy, warm, light humor.
 
@@ -143,18 +145,19 @@ The next session drafts the cast (the builders, the first 4 to 6 villagers, name
 - The "Checking the time" banner was never seen on screen. The Shop shows no banners, so a buy refused during the hold looks like a dead button for that moment.
 - Clock gap (kept until the server phase): opening the app within about 4 seconds of a restart with no network counts as offline and lets a pushed phone clock in; game time that got far ahead can only be reset by deleting the app.
 - Left for later in phase 3B: news held under an open sheet is lost if the app closes; two finishes read as two sentences; the board hint names only three generators; tapping the Town Hall with its gift waiting and a full board never picks it up (long press works). Full lists are in each plan's Status section.
-- Privacy policy: one sentence added on 2026-12-13 says "tries again a few seconds later, up to 10 times", which is not exact (a round of tries can repeat). The proposed fix is in section 13.
+- Privacy policy: the clock retry sentence was corrected on 2026-12-13 (site commit `31dd294`, checked live) to "the game tries again every few seconds while it is open".
 
-## 13. Open decisions to ask Flynn first (recommended option first)
+## 13. Decisions Flynn made at handoff time (2026-12-13) and what is left
 
-1. Merge PR #4 (phase 4B) into `main` as it is, now that the clock stays as is until the server phase? Recommended: yes.
-2. Push the handoff commit on `phase-4b` to GitHub, so a session on another machine sees it? Recommended: yes.
-3. Replace the inexact privacy sentence on the live site with: "Right after your iPhone restarts, if a check does not get through, the game tries again every few seconds while it is open." Recommended: yes. It is a live push to the site repo, so it needs his yes.
-4. Add the ai-bridge server to Claude Code (user scope) so art jobs run from Claude Code. Recommended: yes. The alternative is running art jobs from Claude Desktop.
-5. Where the server and accounts phase goes. Recommended: after the store and before live ops (events need it). Tradeoff: the idle layer and the store, which make clock tricks pay more, ship before the clock gap is closed.
-6. Delete the old local branches listed in section 3. Recommended: yes, all are merged or superseded.
-7. The story's grandmother part, if it turns out close to Merge Mansion (section 10).
-8. Later, not now: approval of the story cast and chapter 1, each ElevenLabs batch, and the art style pick from the preview page.
+Answered ("1b 2a", then "yes to all"):
+- The server and accounts phase goes before the store (section 8).
+- The grandmother is dropped from the story (section 10).
+- PR #4 merged into `main`, with this handoff; the handoff commits were pushed first.
+- The privacy sentence was corrected on the live site.
+- ai-bridge was added to Claude Code at user scope.
+- The 8 old local branches were deleted.
+
+Still to ask when you reach them (recommended option first each time): the story cast and chapter 1 outline; the art style from the preview page; each ElevenLabs batch; any TestFlight upload; deleting the merged `phase-4b` and `phase-4a` branches.
 
 ## 14. What is still needed to finish the game
 
