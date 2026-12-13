@@ -183,7 +183,7 @@ final class TownHallTests: XCTestCase {
     }
 
     /// The exception lets storage go one over its size, never more: the next needed part waits until the first goes in.
-    func testAFullStorageTakesOnlyOneNeededPieceOverItsSize() {
+    func testAFullStorageTakesOnlyOneNeededPieceOverItsSize() throws {
         let oven = Item(chain: .bakery, tier: 6)
         var hall = Building(id: 2, kind: .townhall, origin: Coord(0, 0))
         hall.parts = [wall]
@@ -193,6 +193,10 @@ final class TownHallTests: XCTestCase {
         g.board[Coord(1, 0)] = .item(foundation)
         XCTAssertEqual(g.sendToTown(from: Coord(0, 0)), .sent(wall))
         XCTAssertEqual(g.storage.count, g.storageCapacity + 1)
+        XCTAssertEqual(
+            try JSONDecoder().decode(GameState.self, from: JSONEncoder().encode(g)), g,
+            "a save holding one over reads back whole"
+        )
         XCTAssertEqual(g.sendToTown(from: Coord(1, 0)), .storageFull, "already one over")
         _ = g.addPart(fromStorage: g.storage.count - 1, now: t0)
         XCTAssertEqual(g.sendToTown(from: Coord(1, 0)), .sent(foundation), "room for one over again")

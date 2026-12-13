@@ -234,6 +234,22 @@ final class GameModelGardenTests: XCTestCase {
 
     // MARK: The daily gift (spec 5.5)
 
+    func testAPartSentOverAFullStorageIsKeptAfterTheAppOpensAgain() throws {
+        let wall = Item(chain: .lumber, tier: 6)
+        var g = town(cottages: 3)
+        _ = addBlueprint(.townhall, at: hallTile, missing: [parkBed], to: &g)
+        g.storage = Array(repeating: wall, count: g.storageCapacity)
+        g.board[Coord(0, 0)] = .item(parkBed)
+        let model = try makeModel(g)
+        model.tapCell(Coord(0, 0))
+        model.sendSelectedToTown()
+        let expected = Array(repeating: wall, count: g.storageCapacity) + [parkBed]
+        XCTAssertEqual(model.state.storage, expected)
+        let clock = self.clock
+        let reopened = GameModel(saveURL: saveURL, clock: { clock.now }, calendar: calendar)
+        XCTAssertEqual(reopened.state.storage, expected, "7 of 6 survives the save")
+    }
+
     func testTheTownHallTileSaysItsGiftIsReadyUntilItIsCollected() throws {
         let (g, id) = townWithFinishedHall()
         let model = try makeModel(g)

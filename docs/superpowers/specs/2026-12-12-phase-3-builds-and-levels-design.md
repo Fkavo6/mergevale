@@ -155,6 +155,8 @@ The 2B rule gains one case: when the next part is a Park bed the board and town 
 
 Storage groups by kind as in 2B; with the Park bed there are at most 5 kinds, still one row.
 
+Added in the 3B checks: a storage that is exactly full still takes one more top piece from Send to town when the open blueprint needs more of that piece than storage holds. Storage then shows one over its size ("Storage 7 of 6") and takes nothing more until a piece leaves it. Before this, a Town Hall with its parts in (so it cannot be removed) and storage full of parts it no longer needs could never be finished. The save keeps the extra piece.
+
 ## 6. Saves
 
 - 3A writes version 4: each building gains an optional `buildEndsAt`, the moment its build finishes (absent means no builder has started it). Storing the end, not the start, means a later change to a build time never moves a build already under way, and the time left is the end minus now. A version 3 save loads with every building as it was: in 2B every full building was finished at once, so nothing is waiting or being built.
