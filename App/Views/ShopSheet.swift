@@ -5,6 +5,8 @@ import SwiftUI
 /// coins stay put while the rows scroll, so the coins are in view next to every buy button.
 struct ShopSheet: View {
     let model: GameModel
+    /// The button sound for every buy (phase 5 spec section 4.3).
+    let sounds: ViewSounds
     @Environment(\.dismiss) private var dismiss
     /// Counts up when the calendar day changes, so a sheet left open past midnight works out today's prices again.
     @State private var dayTick = 0
@@ -134,14 +136,18 @@ struct ShopSheet: View {
     }
 
     /// The gold button. Off and dimmed when `enabled` is false. `label` is what VoiceOver reads when the words on the
-    /// button alone do not say what it buys.
+    /// button alone do not say what it buys. Every buy plays the button sound and nothing else (contract D12); an off
+    /// button cannot be tapped, so it stays silent.
     private func buyButton(
         _ title: String,
         enabled: Bool,
         label: String? = nil,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
+        Button {
+            sounds.play(.button)
+            action()
+        } label: {
             Text(title)
                 .font(Typeface.scaled(Typeface.bold, size: 15, relativeTo: .subheadline))
                 .foregroundStyle(Palette.ink)
@@ -152,7 +158,7 @@ struct ShopSheet: View {
                         .fill(LinearGradient(colors: [Palette.bannerTop, Palette.bannerBottom], startPoint: .top, endPoint: .bottom))
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressFeel())
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.5)
         .accessibilityLabel(label ?? title)

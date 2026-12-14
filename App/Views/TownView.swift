@@ -5,6 +5,8 @@ import SwiftUI
 /// over the top of the grid for their few seconds (`GameModel.noticeSeconds(for:)`), so they never take the grid's room.
 struct TownView: View {
     let model: GameModel
+    /// The button and sheet sounds (phase 5 spec section 4.3).
+    let sounds: ViewSounds
     @State private var showingShop = false
     /// The grid's frame in the "town" space, so a piece dragged from storage knows which tile it was dropped on.
     @State private var gridFrame: CGRect = .zero
@@ -40,7 +42,7 @@ struct TownView: View {
                     NoticeBanner(notice: model.notice) { id in model.dismissNotice(id: id) }
                         .frame(height: NoticeBanner.height)
                 }
-            TownToolRow(model: model)
+            TownToolRow(model: model, sounds: sounds)
             StorageRow(model: model) { index, point in
                 dropPart(index, at: point)
             }
@@ -51,11 +53,15 @@ struct TownView: View {
         .coordinateSpace(name: "town")
         .background { SceneBackground(scene: model.scene) }
         .sheet(isPresented: $showingShop) {
-            ShopSheet(model: model)
+            ShopSheet(model: model, sounds: sounds)
                 .presentationDetents([.medium, .large])
         }
-        // Catch-up news that comes while the Shop covers the town waits for it to close.
-        .onChange(of: showingShop) { _, open in model.setCovered(open) }
+        // Catch-up news that comes while the Shop covers the town waits for it to close. Opening and closing each play
+        // their sound; the Shop button itself plays none, so one tap is one sound (contract D12).
+        .onChange(of: showingShop) { _, open in
+            model.setCovered(open)
+            sounds.play(open ? .sheetOpen : .sheetClose)
+        }
         // Coins fly and buildings settle only for what happens while the town is on screen (phase 5 decision D9).
         .onAppear {
             onScreen = true
@@ -103,7 +109,7 @@ struct TownView: View {
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressFeel())
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .layoutPriority(1)
         }

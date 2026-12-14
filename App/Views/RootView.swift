@@ -19,10 +19,10 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            ContentView(model: model)
+            ContentView(model: model, sounds: sounds)
                 .tabItem { Label(RootTab.board.title, systemImage: RootTab.board.systemImage) }
                 .tag(RootTab.board)
-            TownView(model: model)
+            TownView(model: model, sounds: sounds)
                 .tabItem { Label(RootTab.town.title, systemImage: RootTab.town.systemImage) }
                 .tag(RootTab.town)
                 // The pieces sent from the board since the town was last open (phase 5 decision D8). SwiftUI shows no
@@ -41,7 +41,7 @@ struct RootView: View {
         // The notes card covers both screens and the tab bar while it asks (phase 4 spec section 5.2).
         .overlay {
             if model.isAskingAboutNotes {
-                NotesAskCard(model: model)
+                NotesAskCard(model: model, sounds: sounds)
                     .transition(.opacity)
             }
         }
@@ -73,6 +73,7 @@ struct RootView: View {
         // Coming back to the front removes the notes, reports builds that ended meanwhile and reads the time from the web
         // again. Going to the background schedules the notes.
         .onChange(of: scenePhase) { _, phase in
+            sounds.updateMusic(inFront: phase != .background)
             switch phase {
             case .active:
                 model.appBecameActive()
@@ -84,9 +85,21 @@ struct RootView: View {
                 break
             }
         }
+        // The Music switch starts or stops the loop at once (phase 5 spec section 4.4).
+        .onChange(of: settings.music) {
+            sounds.updateMusic(inFront: scenePhase != .background)
+        }
+        // Continue on the level card, a tap on it or the escape gesture closes it: one button sound (contract D12). A card
+        // that gives way straight to the next one plays the level sound instead, from `FeelDirector`.
+        .onChange(of: model.levelMoment?.id) { old, new in
+            if old != nil, new == nil {
+                sounds.play(.button)
+            }
+        }
         // The first open does the same as coming back. Catching up twice finds nothing the second time, and the once a
         // minute limit stops a second web read when the scene also turns active.
         .task {
+            sounds.updateMusic(inFront: scenePhase != .background)
             model.appBecameActive()
             await readWebTime()
         }
@@ -107,6 +120,11 @@ struct RootView: View {
     private func playHaptic(_ feedback: SensoryFeedback?) {
         guard let feedback else { return }
         haptic = HapticBeat(number: (haptic?.number ?? 0) + 1, feedback: feedback)
+    }
+
+    /// The button and sheet sounds for the screens and cards: the app's one player with the Settings switches.
+    private var sounds: ViewSounds {
+        ViewSounds(player: sound, settings: settings)
     }
 
     /// Reads the time from the web (at most once a minute, silent on failure). When a reading came in, the town catches up

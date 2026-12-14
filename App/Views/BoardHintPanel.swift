@@ -51,7 +51,8 @@ struct BoardHintPanel: View {
                             .shadow(color: .black.opacity(0.2), radius: 4, y: 3)
                     )
             }
-            .buttonStyle(.plain)
+            // Its sound is the send to town sound from the feel log (Task 7), so the button plays none (contract D12).
+            .buttonStyle(PressFeel())
             .layoutPriority(1)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }

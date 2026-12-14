@@ -102,7 +102,7 @@ struct LevelUpCard: View {
                             .shadow(color: .black.opacity(0.2), radius: 4, y: 3)
                     )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressFeel())
             .padding(.top, 4)
         }
         .padding(20)
