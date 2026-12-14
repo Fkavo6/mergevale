@@ -27,6 +27,8 @@ targets:
       - path: App
         excludes:
           - Info.plist
+          # Where each sound came from: kept beside the sounds in the repo, left out of the app.
+          - Resources/Sounds/SOURCES.md
     info:
       path: App/Info.plist
       properties:
