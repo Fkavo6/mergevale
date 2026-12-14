@@ -1,0 +1,33 @@
+# How the build runs: one step per session
+
+Every piece of work to launch is a small step in `ROADMAP.md`. Each step runs in its own fresh Claude Code session, so no session carries a long, stale history, and each session reads only the few files its step needs.
+
+## For Flynn: running the next step
+
+1. In Terminal: `cd ~/Documents/GitHub/mergevale && tools/session/next.sh`
+   It reads `STATE.md`, prints the step and its model, and opens Claude Code on that model with the step started. To run a particular step: `tools/session/next.sh ST-01`. To pick the model yourself: `tools/session/next.sh ST-01 opus`.
+2. The session checks the repo, does the step, verifies it, commits on the branch, writes a log, updates `STATE.md` and `ROADMAP.md`, and stops with a short report.
+3. Answer its questions if it asks any, then close it (`/exit`) and run `next.sh` again for the next step.
+
+Already inside Claude Code? `/clear` then `/next-step` does the same in the current session window, but keeps the model you are on.
+
+Pause or resume: tell any session "pause the build" or "resume the build"; it sets `Paused:` in `STATE.md`. While paused, only the steps listed there run.
+
+## Files
+
+- `STATE.md`: where things stand: next step, branch, work folder, test counts, what waits on Flynn, open issues. Read first by every session.
+- `ROADMAP.md`: every step to launch, in order, with its type, session model and what it needs.
+- `steps/`: one file per step: what to read, what to do, when it is done. `_template.md` is the blank.
+- `procedures/`: how each kind of step runs: `build`, `plan` (specs and plans), `research`, `art`, `phase-end`, `general`.
+- `logs/`: one short log per finished step (what changed, how it was checked, what was not).
+- `../../CLAUDE.md`: the rules Claude Code loads in every session in this repo.
+- `../../.claude/skills/next-step` and `end-step`: the start and finish routines.
+- `../../tools/session/`: `next.sh` (the launcher), `split_plan.py` (splits a plan into one file per task and checks nothing was lost), `make_steps.py` (writes a build step per task file).
+
+## Who does the work
+
+Codex (GPT, through ai-bridge) writes the code, cheap Claude agents (Haiku, Sonnet) run tests and checks, and the session model (Sonnet for build steps, Opus for specs, plans and phase ends) reviews and commits. Bulk text can go to the Claude Batch API at half price, with a cost estimate and Flynn's yes first.
+
+## Plans are split
+
+A plan is written whole, reviewed, then split into `00-contract.md` (decisions, shared names, code style), one `task-NN-*.md` per task, and `99-after-the-tasks.md`. The original path becomes an index. Joining the parts in order gives back the reviewed plan byte for byte (`split_plan.py` checks this).

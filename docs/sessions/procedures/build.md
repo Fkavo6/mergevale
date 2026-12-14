@@ -1,0 +1,49 @@
+# Procedure: build step
+
+A build step carries out one task file of a phase plan. Codex (GPT through the ai-bridge `code` tool) writes the code; this session checks the diff, has the tests run, fixes small things and commits. Session model: Sonnet.
+
+## 1. Before anything
+
+- The work folder and branch come from `docs/sessions/STATE.md` (`Work folder:`, `Branch:`). Run every command there.
+- `git -C <work folder> status -sb` must show the step's branch and a clean tree (untracked files under `build/` are fine). Otherwise stop and report.
+- Read the plan's `00-contract.md` (Before you start, Decisions, Shared names, Code style; skim the File map) and the step's task file. Open another task file only if the task text points to it.
+
+## 2. Send the task to Codex
+
+Call `mcp__ai-bridge__code` with `engine: "openai"`, `project` = the work folder, `wait_seconds: 0`, default model and effort. Only one editing job per folder at a time. Prompt, with the paths filled in:
+
+> You are implementing one task of a written plan in the Mergevale iPhone game repo (Swift, SwiftUI, XcodeGen).
+> Read first: <path to 00-contract.md> and <path to the task file>.
+> Do the task's steps that change source or test files, in order, exactly as written. Each Find block must match exactly once; if one does not, stop and report it instead of guessing.
+> Skip: creating or switching branches, git add, git commit, xcodegen, xcodebuild, and steps that only run app tests (the reviewer runs those).
+> Run the core tests the task names with the module cache inside the project: `cd Packages/MergevaleCore && CLANG_MODULE_CACHE_PATH=$PWD/.build/clang-cache swift test --filter <Class>`. If the sandbox still blocks the build, say so and go on.
+> Do not edit files the task does not list. No em dashes or en dashes anywhere. Never name or use simulator 60D753E3.
+> Reply with: the steps you did, the files you changed, the test output (pass and fail counts), and anything that did not match the plan.
+
+Collect the result with `mcp__ai-bridge__job_status`. The job folder (`~/repositories/ai-bridge/output/jobs/<id>/`) has `changes.diff` and a `before/` copy of every changed file.
+
+## 3. Check Codex's work
+
+- Read `changes.diff`. Every Create and Modify in the task's Files list should be there, nothing outside the list should change, and the code should match the plan's blocks (small fixes Codex explains are fine).
+- For a task file over about 300 lines, hand the comparison to a Sonnet agent: give it the task file path and the diff path, and ask it to "list every difference between the plan and the diff, most serious first: missing steps, edits outside the Files list, changed logic, changed test expectations. Do not fix anything."
+- Undo a bad file by copying it back from the job's `before/` folder.
+
+## 4. Test
+
+Run the task's own test steps from the work folder, or have a Haiku agent run them and report only counts and failures:
+1. `xcodegen generate -q` when the task adds or removes files.
+2. Core: `cd Packages/MergevaleCore && swift test --filter <Class>`, then `swift test`.
+3. App: `xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,id=E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED' test -only-testing:MergevaleTests/<Class> 2>&1 | tail -30`, then the same without `-only-testing`.
+
+The task file gives the expected counts. A different count is a finding, not a pass.
+
+## 5. Fix
+
+- Compile errors or test failures: send Codex one follow-up job with the exact error text and the task file path. At most two follow-ups.
+- Still failing: a Sonnet agent fixes it, given the error, the task file and the diff. A one or two line fix you may make yourself.
+- If the plan itself is wrong (a Find block that cannot match, a test that contradicts the spec), fix the task file too and say so in the log.
+- Stop and ask Flynn if a fix would change a decision (the D list in `00-contract.md`) or the spec.
+
+## 6. Commit
+
+Use the task's own commit step (paths and message), with this session's trailers, staging by explicit path. Then run `/end-step`.

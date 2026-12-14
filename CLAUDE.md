@@ -1,0 +1,44 @@
+# Mergevale: rules for every Claude Code session
+
+Mergevale is a SwiftUI merge game for iPhone (iOS 17+) by Dune Water Studio LLC. Game rules live in the pure Swift package `Packages/MergevaleCore` (no UI imports, also tested on Linux CI). The app is in `App/`, app tests in `AppTests/`, art sources in `Art/`. `project.yml` (XcodeGen) is the project source.
+
+## One step per session
+
+The work is split into small steps listed in `docs/sessions/ROADMAP.md`. Each session does exactly one step and then stops, so every step starts with a fresh context.
+
+- Start: run the `next-step` skill (`/next-step`). It reads `docs/sessions/STATE.md` and the step file and tells you what to read.
+- Read only what the step lists. Do not read `docs/HANDOFF.md`, whole plans, other task files or old logs unless the step says so. Plans are split: one file per task.
+- Finish: run the `end-step` skill (`/end-step`). It verifies, commits, writes the step log, updates STATE and ROADMAP, and reports. Then stop: never start the next step in the same session.
+- If a step turns out too big, finish a clean slice, add the rest to ROADMAP as a new step, and end.
+- Brain notes (Obsidian): step sessions skip the start-of-session brain read; STATE and the step file replace it. Spec, plan and phase-end steps still read the Mergevale brain note, and phase-end steps update the brain.
+
+## Who does what (keep Claude usage low)
+
+- Code is written by Codex (GPT) through the ai-bridge `code` tool, in the work folder named in STATE. This session reviews the diff, tests, fixes small things and commits.
+- Haiku subagents: running and summarizing tests, mechanical edits, web and store searches.
+- Sonnet subagents: comparing a diff with its task file, fixing compile errors Codex could not.
+- Each step file names its session model (`Session model:`). Build, research and art steps run on Sonnet; spec, plan and phase-end steps run on Opus.
+- Workflows: a few agents at most, on Haiku or Sonnet, unless the step says otherwise.
+- Bulk text that does not need files or tools can go to the Claude Batch API (`ant` CLI, half price). Give Flynn the cost estimate and get his yes for each batch.
+
+## Hard rules
+
+- Never push, merge, open a PR, upload to TestFlight, add testers, publish the studio site, or delete anything (files outside `build/`, branches, worktrees) without Flynn's yes for that action.
+- The iPhone 17 simulator whose id starts with 60D753E3 holds Flynn's own save: never boot it, install on it, erase it or name it in a command. Tests and UI checks use E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED.
+- Stage files by explicit path (`git add <paths>`). Never commit `Mergevale.xcodeproj`, `App/Info.plist` or anything in `build/`.
+- The repo is public: no secrets, keys, private emails, AI art drafts or video frames in commits. API keys never go in this repo or in `~/.zshrc`.
+- No em dashes or en dashes in code, comments, strings or docs. U.S. spelling.
+- Commits end with the `Co-Authored-By` and `Claude-Session` lines the harness gives.
+- Never copy a reference game's look, characters, items, names or premise. Check new names and premises on the web and in the stores before showing them, report what was searched, and never call anything "original".
+- ElevenLabs and the Claude API spend money: check the balance or estimate the cost first, get Flynn's yes for each batch, never repeat a generation to retry.
+
+## Commands
+
+- Core tests: `cd Packages/MergevaleCore && swift test` (one class: `swift test --filter <Class>`)
+- Regenerate the project after adding or removing files: `xcodegen generate -q`
+- App tests: `xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,id=E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED' test 2>&1 | tail -30` (one class: add `-only-testing:MergevaleTests/<Class>`)
+- Release steps: `docs/RELEASING.md` (each upload needs Flynn's yes).
+
+## Talking to Flynn
+
+Lead with the answer, keep it short, plain language, define a tool or term the first time. Questions are numbered with the recommended option first; he answers like "1a 2b". Say what was verified and what was not.

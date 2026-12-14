@@ -7,3 +7,5 @@ xcuserdata/
 *.xcresult
 .swiftpm/
 build/
+__pycache__/
+.claude/settings.local.json
