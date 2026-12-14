@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: 5A-16
+Next step: 5A-17
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5a
-Last step done: 5A-15
-Last work commit: 6ca32bb
-Tests last run: core 282, 0 failures (5A-15, 2026-12-14; unchanged). App 455, 0 failures (5A-15, 2026-12-14; 9 new GameModelTouchTests, 6 new IdleNudgeTests).
+Last step done: 5A-16
+Last work commit: 4da081c
+Tests last run: core 282, 0 failures (5A-16, 2026-12-14; unchanged). App 469, 0 failures (5A-16, 2026-12-14; 6 new ViewSoundsTests, 5 new GameModelNotesTests, 3 new ViewTextTests).
 
 ## Paused
 
@@ -28,6 +28,7 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 - The 14 bundled sounds were picked by file name and length, not by ear (5A-06, 2026-12-14). The 5A-17 walkthrough on the phone is the first listen; a swap updates `App/Resources/Sounds/SOURCES.md`. The sound player's tests (5A-07) never play audio either, so the ambient session, the player pools and the rising merge pitch are first heard in that walkthrough. Likewise the haptics (5A-08) are only mapped and compared in tests, never felt, until that walkthrough. 5A-09 wired both to RootView through the feel director; it is tested only against a fake player and a launch smoke check (no tapping), so the first real sound and haptic from a tap is that walkthrough too.
 - 5A-11 board motion was seen only through a launch screenshot and timed snapshots of a throwaway hosted test that called the model directly (spawn arc, send to town flight, rest pose). Not seen: touch taps and drags through the wrapped cells (including a drag during a flight and rapid taps), the refused shake, the tap merge pull and sparkles, VoiceOver focus, and Reduce Motion. First sight is the 5A-17 walkthrough; no tap tool is installed on this Mac and nothing was installed unattended (5A-11 log).
 - 5A-12 town motion was checked only by tests (432 pass) and a launch screenshot of the Board. Not seen: coin flights and the rolling count, the settle and dust puff, a finish held under the Shop or while the app is away, Reduce Motion, large text, and the energy pulse (the level card now exists, but closing it needs a tap). First sight is the 5A-17 walkthrough; no tap tool is installed on this Mac and nothing was installed unattended (5A-12 log).
+- 5A-16 Settings sheet: seen only as the gear in the board header on a launch screenshot (no clipping). The sheet was never drawn on a screen (a throwaway render came out blank) and nothing that needs a tap was tried: opening it, the switches and a relaunch, the notes row and the system prompt, Start over (Cancel and confirm), Close and swipe down, the press feel on the gear, Shop, buy and Build, and every button and sheet sound. Record in the 5A-17 walkthrough whether Mergevale's page in the Settings app shows a Notifications row after the prompt was answered Don't Allow (5A-16 log).
 - 5A-15 idle nudge: the wiggle was seen once, from a launch screen recording (about 10 s after the board appeared, both Twigs turned; frame at 12.5 s). Not seen: a second wiggle not happening, a tap or drag re-arming the wait, nothing while a piece is picked or dragged or under the Start over dialog, the wait after returning from the Town tab, a tap during a wiggle, Reduce Motion. First sight of those is the 5A-17 walkthrough (5A-15 log).
 - 5A-14 town tab badge was checked only by tests (440 pass); the manual check was skipped (needs taps). Not seen: the badge after a send, clearing on opening Town, Reduce Motion, large text, and the energy pulse after a level refill (5A-12 and 5A-13 left that for this check too). First sight is the 5A-17 walkthrough (5A-14 log).
 - 5A-13 level card was seen on a screen only at launch, from a seeded catch-up (screenshots: confetti early, gone later, card stays; largest text fits). Not seen: taps (the half second delay, closing from the dim area, the card or Continue), Reduce Motion, the jingle and haptic, VoiceOver focus and the escape gesture, the banner after the card closes, the three line layout. First sight is the 5A-17 walkthrough (5A-13 log).
