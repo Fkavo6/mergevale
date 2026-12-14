@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: 5A-01
+Next step: 5A-02
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5a
-Last step done: NM-01b
-Last work commit: b5432cc
-Tests last run: core 273, app 279, 0 failures (5A-00 baseline, 2026-12-14, before any 5A code; API-00, ST-01, NM-01 and NM-01b changed no code).
+Last step done: 5A-01
+Last work commit: c22242a
+Tests last run: core 282, 0 failures (5A-01, 2026-12-14; 9 new BoardTests). App 279, 0 failures (5A-00 baseline; 5A-01 changed no app code, so not rerun).
 
 ## Paused
 
@@ -25,7 +25,7 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 - The Claude API sign in (`ant`) expires 2026-12-14 08:08 -05:00. Its test call worked before that; whether the token renews itself is unverified. If a later `ant` call fails with an auth error, Flynn runs `ant auth login` in Terminal again (API-00 log).
 
 - Codex can run core `swift test` only with `--disable-sandbox` (5A-00, 2026-12-14; `procedures/build.md` section 2 has the command). It never runs `xcodebuild`; this session runs app tests.
-- Codex's untested Task 1 draft is saved at `build/5a-00/task-01-codex-draft.patch` for comparison only; the side copy is removed and Codex may now edit this checkout (2026-12-14). 5A-01 redoes the task cleanly.
+- Codex's untested Task 1 draft is saved at `build/5a-00/task-01-codex-draft.patch` for comparison only; the side copy is removed and Codex may now edit this checkout (2026-12-14). 5A-01 redid the task cleanly without it; the patch can be deleted at the phase end.
 - Claude Code's own sign-in can end any time before 2026-12-17; the autopilot stops rather than run on the Console sign-in. Flynn runs `/login` in Claude Code to renew it.
 - ST-01 checked the cast: `docs/story/chapter-1-cast-poster.md`. The look check is weak (no outfits or props seen for the five reference games; Merge Mansion and Travel Town rosters not opened). ART-01 compares the drawn drafts against those games' cast art before Flynn picks.
 - For SPEC-5B: the chapter end should wait for both town level 3 and the bell (level 3 usually comes first); Tansy guides the tutorial; order cards and the poster Goal card are proposals the spec must add.
