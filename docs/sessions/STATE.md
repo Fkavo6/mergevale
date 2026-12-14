@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: 5A-10
+Next step: 5A-11
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5a
-Last step done: 5A-09
-Last work commit: 2550adc
-Tests last run: core 282, 0 failures (5A-09, 2026-12-14; unchanged). App 402, 0 failures (5A-09, 2026-12-14; 16 new FeelDirectorTests).
+Last step done: 5A-10
+Last work commit: 546a7f7
+Tests last run: core 282, 0 failures (5A-10, 2026-12-14; unchanged). App 410, 0 failures (5A-10, 2026-12-14; 8 new BoardGeometryTests).
 
 ## Paused
 
