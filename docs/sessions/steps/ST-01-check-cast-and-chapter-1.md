@@ -33,3 +33,4 @@ Gate: none
 
 - Spec section 5.4 says "a builder guides" the tutorial; with this premise Tansy guides. That change goes into the spec in step SPEC-5B, not here.
 - Never call the premise or names "original".
+- Result (2026-12-14): done; see `docs/sessions/logs/ST-01.md`. The gardener was renamed Bryn Marlow after "Nell Fenwick" clashed.

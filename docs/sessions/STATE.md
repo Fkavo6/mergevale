@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: ST-01
+Next step: NM-01
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5a
-Last step done: API-00
-Last work commit: a598e9b
-Tests last run: core 273, app 279, 0 failures (5A-00 baseline, 2026-12-14, before any 5A code; API-00 changed no code).
+Last step done: ST-01
+Last work commit: db5c63e
+Tests last run: core 273, app 279, 0 failures (5A-00 baseline, 2026-12-14, before any 5A code; API-00 and ST-01 changed no code).
 
 ## Paused
 
@@ -17,7 +17,7 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 
 ## Waiting on Flynn
 
-- Nothing right now.
+- ST-02 (cast answers): read `docs/story/chapter-1-cast-poster.md` section 9 and answer three questions, for example "1a 2a 3a" (recommended first). 1: how Tansy found the player (a: hired directly, b: answered a poster). 2: a child villager later (a: a household child with an adult handling orders, b: adults only). 3: the six characters (a: approved, with Bryn Marlow replacing the clashing gardener name; b: changes). Record the answers under Notes in `docs/sessions/steps/ST-02-record-cast-answers.md`.
 
 ## Open issues
 
@@ -26,7 +26,8 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 - Codex can run core `swift test` only with `--disable-sandbox` (5A-00, 2026-12-14; `procedures/build.md` section 2 has the command). It never runs `xcodebuild`; this session runs app tests.
 - Codex's untested Task 1 draft is saved at `build/5a-00/task-01-codex-draft.patch` for comparison only; the side copy is removed and Codex may now edit this checkout (2026-12-14). 5A-01 redoes the task cleanly.
 - Claude Code's own sign-in can end any time before 2026-12-17; the autopilot stops rather than run on the Console sign-in. Flynn runs `/login` in Claude Code to renew it.
-- GPT's cast and chapter 1 draft (not checked) is in `build/story/chapter-1-gpt-draft-2026-12-13.md`; ST-01 checks it.
+- ST-01 checked the cast: `docs/story/chapter-1-cast-poster.md`. The look check is weak (no outfits or props seen for the five reference games; Merge Mansion and Travel Town rosters not opened). ART-01 compares the drawn drafts against those games' cast art before Flynn picks.
+- For SPEC-5B: the chapter end should wait for both town level 3 and the bell (level 3 usually comes first); Tansy guides the tutorial; order cards and the poster Goal card are proposals the spec must add.
 
 ## Decisions (short; details in the spec and logs)
 
