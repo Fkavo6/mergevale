@@ -41,7 +41,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [x] 5A-14 build, sonnet: Town tab badge (needs 5A-13) (2026-12-14)
 - [x] 5A-15 build, sonnet: Idle nudge (needs 5A-14) (2026-12-14)
 - [x] 5A-16 build, sonnet: Settings sheet, press feel and sounds on buttons (needs 5A-15) (2026-12-14)
-- [ ] 5A-17 phase-end, opus: Finish: version, full test run, walkthrough, docs and report (needs 5A-16)
+- [x] 5A-17 phase-end, opus: Finish: version, full test run, walkthrough, docs and report (needs 5A-16) (2026-12-14)
 - [ ] 5A-RL general, sonnet: Release 5A: push, PR, merge into main once CI passes (needs 5A-17)
 - [ ] 5A-TF general, sonnet: TestFlight upload of 0.5.0 for internal testing (needs 5A-RL, Flynn)
 
