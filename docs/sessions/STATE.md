@@ -18,9 +18,7 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 ## Waiting on Flynn
 
 - API-00: run `ant auth login` in the Terminal app and buy or claim API credits; the API-00 session (haiku) coaches it and checks the result.
-- 5A-00 (also needs resume): yes or no to adding `~/Documents/GitHub` to ai-bridge's allowed code folders and removing the side copy `~/repositories/mergevale-5a`.
-- NM-01: the game name (shortlist in `docs/story/name-shortlist-2026-12-13.md`).
-- Resume the build when ready.
+- Resume the build when ready (5A-00 is the first build step; its folder answer is recorded).
 
 ## Open issues
 
@@ -33,3 +31,5 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 - iPhone first with SwiftUI; Android only later if the game does well (Flynn, 2026-12-13, "1a").
 - Claude API set up now for Batch jobs (Flynn, "2b"); every batch needs a cost estimate and his yes.
 - One step per session with this folder (Flynn, 2026-12-13).
+- Full autonomy inside this repo: commit, push, PR and merge after CI without asking; TestFlight, testers, site, money and outside changes still ask (Flynn, 2026-12-13, "3a"; see CLAUDE.md).
+- Steps allowed while paused kept as listed (Flynn, "4a"). Game name: Printwick (Flynn, "2a"; NM-01 records it).

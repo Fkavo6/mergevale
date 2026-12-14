@@ -42,7 +42,8 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [ ] 5A-15 build, sonnet: Idle nudge (needs 5A-14)
 - [ ] 5A-16 build, sonnet: Settings sheet, press feel and sounds on buttons (needs 5A-15)
 - [ ] 5A-17 phase-end, opus: Finish: version, full test run, walkthrough, docs and report (needs 5A-16)
-- [ ] 5A-RL general, sonnet: Release 5A: push, PR, merge, TestFlight 0.5.0; each part needs Flynn's yes (needs 5A-17, Flynn)
+- [ ] 5A-RL general, sonnet: Release 5A: push, PR, merge into main once CI passes (needs 5A-17)
+- [ ] 5A-TF general, sonnet: TestFlight upload of 0.5.0 for internal testing (needs 5A-RL, Flynn)
 
 ## Phase 5B: orders, story scenes, chapter 1, tutorial
 
@@ -52,7 +53,8 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [ ] 5B-P1 plan, opus: Write the 5B plan (needs SPEC-5B, 5A-17)
 - [ ] 5B-P2 plan, opus: Review the 5B plan, split it, make its steps (needs 5B-P1)
 - [ ] MUS-01 general, sonnet: Music loop with ElevenLabs: balance check, cost, Flynn's yes for the batch (needs SPEC-5B, Flynn)
-- [ ] 5B-RL general, sonnet: Release 5B; each part needs Flynn's yes (needs the 5B finish step, Flynn)
+- [ ] 5B-RL general, sonnet: Release 5B: push, PR, merge into main once CI passes (needs the 5B finish step)
+- [ ] 5B-TF general, sonnet: TestFlight upload of the 5B build (needs 5B-RL, Flynn)
 
 ## Phase 5C: the discover board and the new look
 
@@ -60,14 +62,16 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [ ] ART-02b art, sonnet: Finish the board and town art Flynn picked (needs ART-02, Flynn)
 - [ ] 5C-P1 plan, opus: Write the 5C plan (spec section 6) (needs 5B-RL)
 - [ ] 5C-P2 plan, opus: Review the 5C plan, split it, make its steps (needs 5C-P1)
-- [ ] 5C-RL general, sonnet: Release 5C; each part needs Flynn's yes (needs the 5C finish step, Flynn)
+- [ ] 5C-RL general, sonnet: Release 5C: push, PR, merge into main once CI passes (needs the 5C finish step)
+- [ ] 5C-TF general, sonnet: TestFlight upload of the 5C build (needs 5C-RL, Flynn)
 
 ## Phase 6: idle layer (villagers work while you are away, capped)
 
 - [ ] 6-S1 plan, opus: Write the phase 6 spec for Flynn's review (needs 5C-RL)
 - [ ] 6-P1 plan, opus: Write the phase 6 plan (needs 6-S1, Flynn)
 - [ ] 6-P2 plan, opus: Review, split, make steps (needs 6-P1)
-- [ ] 6-RL general, sonnet: Release 6 (needs the 6 finish step, Flynn)
+- [ ] 6-RL general, sonnet: Release 6: push, PR, merge into main once CI passes (needs the 6 finish step)
+- [ ] 6-TF general, sonnet: TestFlight upload of the phase 6 build (needs 6-RL, Flynn)
 
 ## Phase 7: server and accounts (before the store)
 
@@ -76,7 +80,8 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [ ] 7-P1 plan, opus: Write the phase 7 plan (needs 7-S1, Flynn)
 - [ ] 7-P2 plan, opus: Review, split, make steps (needs 7-P1)
 - [ ] 7-SITE general, sonnet: Privacy policy rewrite on the studio site; publishing needs Flynn's yes (needs 7-S1, Flynn)
-- [ ] 7-RL general, sonnet: Release 7 (needs the 7 finish step, Flynn)
+- [ ] 7-RL general, sonnet: Release 7: push, PR, merge into main once CI passes (needs the 7 finish step)
+- [ ] 7-TF general, sonnet: TestFlight upload of the phase 7 build (needs 7-RL, Flynn)
 
 ## Phase 8: store and Gems
 
@@ -85,7 +90,8 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [ ] 8-P1 plan, opus: Write the phase 8 plan (needs 8-S1, Flynn)
 - [ ] 8-P2 plan, opus: Review, split, make steps (needs 8-P1)
 - [ ] 8-SITE general, sonnet: Privacy policy update for purchases; publishing needs Flynn's yes (needs 8-S1, Flynn)
-- [ ] 8-RL general, sonnet: Release 8 (needs the 8 finish step, 8-F1, Flynn)
+- [ ] 8-RL general, sonnet: Release 8: push, PR, merge into main once CI passes (needs the 8 finish step)
+- [ ] 8-TF general, sonnet: TestFlight upload of the phase 8 build (needs 8-RL, 8-F1, Flynn)
 
 ## Final art and launch
 

@@ -27,5 +27,5 @@ Task file: docs/superpowers/plans/2026-12-13-phase-5a-feel-and-sound/task-17-fin
 
 ## Notes
 
-- This is the 5A phase end. The TestFlight upload, push and PR are not part of this step: they are step 5A-RL, and each needs Flynn's yes.
+- This is the 5A phase end. Push, PR and merge are step 5A-RL (no yes needed once CI passes); the TestFlight upload is step 5A-TF and needs Flynn's yes. Where task 17's README, HANDOFF and report text says push and merge need his yes, write instead that 5A-RL pushes and merges after CI and only the TestFlight upload needs his yes. Do not stop to wait for Flynn's review: the report goes to him and the next step follows.
 - If the walkthrough plus the review do not fit one session, end after the test runs and docs, and add `5A-17b review and report` to ROADMAP.

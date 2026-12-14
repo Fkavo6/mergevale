@@ -7,6 +7,7 @@ A build step carries out one task file of a phase plan. Codex (GPT through the a
 - The work folder and branch come from `docs/sessions/STATE.md` (`Work folder:`, `Branch:`). Run every command there. The plan's commands spell out `/Users/flynnkavanaugh/Documents/GitHub/mergevale`; if the work folder is different, use the work folder instead.
 - The plan's "For agentic workers" banner (subagent driven development) does not apply: this procedure replaces it, one task per session.
 - The step file's Notes override the task file where they differ (for example a step already done, such as creating the branch).
+- Plans written before 2026-12-13 say no push, PR or merge without Flynn's yes; `CLAUDE.md`'s autonomy rule replaces that (push, PR and merge after CI need no yes). TestFlight still needs his yes.
 - `git -C <work folder> status -sb` must show the step's branch and a clean tree (untracked files under `build/` are fine). Otherwise stop and report.
 - Read the plan's `00-contract.md` (Before you start, Decisions, Shared names, Code style; skim the File map) and the step's task file. Open another task file only if the task text points to it.
 

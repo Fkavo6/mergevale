@@ -27,4 +27,4 @@ Flynn's pick is recorded in `docs/story/name-shortlist-2026-12-13.md` (Status li
 
 ## Notes
 
-- (No answer recorded yet; shortlist sent 2026-12-13.)
+- Flynn's answer (2026-12-13): "2a": Printwick.

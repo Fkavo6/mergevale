@@ -33,5 +33,5 @@ Codex can edit the main checkout, the 5A work happens on `phase-5a` in `/Users/f
 
 ## Notes
 
-- (No answer recorded yet on adding `~/Documents/GitHub`; asked 2026-12-13.)
+- Flynn's answer (2026-12-13): "1a": yes, add `~/Documents/GitHub` to ai-bridge's allowed code folders, then remove the side copy `~/repositories/mergevale-5a` after saving its draft as a patch.
 - Why: ai-bridge only lets Codex edit inside its allowed folders, and an allowed folder must be a parent of the project, so `~/Documents/GitHub/mergevale` itself does not work; `~/Documents/GitHub` does. Editing `handlers.mjs` was refused by the safety check on 2026-12-13; do not retry that.
