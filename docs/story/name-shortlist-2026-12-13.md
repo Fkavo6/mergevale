@@ -1,6 +1,6 @@
 # Game name shortlist (for the "Make the Poster True" premise)
 
-Status: Flynn picked Printwick (option 1, "2a", recorded 2026-12-13; step NM-01, recorded 2026-12-14). NM-01b (trademark and domain check) and NM-02 (rename) stay open. Checked 2026-12-13. "No match" means the searches below found nothing with that title; it is not a trademark clearance.
+Status: Flynn picked Printwick (option 1, "2a", recorded 2026-12-13; step NM-01, recorded 2026-12-14). NM-01b (trademark and domain check, 2026-12-14) is in `docs/story/name-check-printwick.md`: no blocker seen, but the live USPTO register is still unsearched (step NM-01c). NM-02 (rename) stays open. Checked 2026-12-13. "No match" means the searches below found nothing with that title; it is not a trademark clearance.
 
 ## Shortlist (recommended first)
 
@@ -16,7 +16,7 @@ Keeping Mergevale is also possible.
 - App Store (iTunes Search API, US and UK stores), Steam store search API and itch.io search, for each name: no title match for Printwick, Posterwick, Handbill Hollow, Poster Promise, Two Roads Merge, Paper Promise, Promise Meadow, Townbill, Poster Perfect, Placard Valley, Printers Crossing, Postertown, Poster Town, Promised Town, Pinned and Promised, Brightbill, Paste Up Town.
 - Already taken, dropped: "As Advertised" (an itch.io game) and "Fresh Ink" (App Store app "Fresh Ink: Sight-Reading").
 - "Inkmeadow" only hit "Pink Meadow" (a near miss, not checked further).
-- Web search: Printwick showed only two cancelled US trademark filings, "PRINTWICK PAPERS", for greeting cards and magnets (trademark.justia.com). Handbill Hollow, Poster Promise and Promise Meadow showed no game.
+- Web search: Printwick showed only two cancelled US trademark filings, "PRINTWICK PAPERS", for greeting cards and magnets (trademark.justia.com; NM-01b could not open these pages, 403). NM-01b later found a third dead filing of the same mark. Handbill Hollow, Poster Promise and Promise Meadow showed no game.
 - Google Play, by web search on its site, for Printwick, Handbill Hollow and Poster Promise: no listing.
 
 ## Not checked
