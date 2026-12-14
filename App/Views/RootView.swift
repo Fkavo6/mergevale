@@ -5,7 +5,15 @@ struct RootView: View {
     let model: GameModel
     /// The game clock, read from the web when the app opens and when it comes back to the front (phase 4 spec section 3).
     let gameClock: GameClock
+    /// The Sound effects, Music and Haptics switches (phase 5 spec section 4.4).
+    let settings: FeelSettings
+    /// The app's one sound player (phase 5 spec section 4.3).
+    let sound: SoundPlayer
+    /// Plays each new moment's sound and returns its haptic, once (phase 5 decision D2).
+    let director: FeelDirector
     @Environment(\.scenePhase) private var scenePhase
+    /// The haptic to play next. Each one gets a new number, so the same haptic twice in a row still plays.
+    @State private var haptic: HapticBeat?
 
     var body: some View {
         TabView {
@@ -32,6 +40,20 @@ struct RootView: View {
                 AccessibilityNotification.Announcement(notice.text).post()
             }
         }
+        // Sounds and haptics for new moments come from here only (phase 5 decision D2): both tabs stay alive, so a tab
+        // would play them twice. `initial` also plays, once, what the model logged before any view existed (builds that
+        // ended while the app was closed).
+        .onChange(of: model.feels.last?.id, initial: true) {
+            playHaptic(director.handle(model.feels))
+        }
+        // The new town level card's jingle and success haptic (phase 5 spec sections 4.2 and 4.3). `initial` covers a
+        // card the launch catch-up already put up; a card held under a sheet sets no id until it shows.
+        .onChange(of: model.levelMoment?.id, initial: true) { _, id in
+            if id != nil {
+                playHaptic(director.levelMomentShown())
+            }
+        }
+        .sensoryFeedback(trigger: haptic) { _, beat in beat?.feedback }
         // Coming back to the front removes the notes, reports builds that ended meanwhile and reads the time from the web
         // again. Going to the background schedules the notes.
         .onChange(of: scenePhase) { _, phase in
@@ -65,6 +87,12 @@ struct RootView: View {
         }
     }
 
+    /// Plays `feedback` through the `sensoryFeedback` modifier, nil plays nothing (phase 5 spec section 4.2).
+    private func playHaptic(_ feedback: SensoryFeedback?) {
+        guard let feedback else { return }
+        haptic = HapticBeat(number: (haptic?.number ?? 0) + 1, feedback: feedback)
+    }
+
     /// Reads the time from the web (at most once a minute, silent on failure). When a reading came in, the town catches up
     /// to it, since game time may have moved.
     private func readWebTime() async {
@@ -72,4 +100,12 @@ struct RootView: View {
             model.catchUp()
         }
     }
+}
+
+/// One haptic for `sensoryFeedback` to play. The number counts up, so two equal haptics in a row are still two changes.
+private struct HapticBeat: Equatable {
+    /// Counts up with each haptic asked for.
+    let number: Int
+    /// The haptic to play.
+    let feedback: SensoryFeedback
 }
