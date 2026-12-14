@@ -32,7 +32,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [x] 5A-05 build, sonnet: Feel switches in the settings store (needs 5A-04) (2026-12-14)
 - [x] 5A-06 build, sonnet: Bundled sounds (needs 5A-05) (2026-12-14)
 - [x] 5A-07 build, sonnet: The sound player and which sound each event plays (needs 5A-06) (2026-12-14)
-- [ ] 5A-08 build, sonnet: Haptic and motion mapping (needs 5A-07)
+- [x] 5A-08 build, sonnet: Haptic and motion mapping (needs 5A-07) (2026-12-14)
 - [ ] 5A-09 build, sonnet: Feel director, and sounds and haptics from RootView (needs 5A-08)
 - [ ] 5A-10 build, sonnet: BoardGeometry, the board's cell math in one testable place (needs 5A-09)
 - [ ] 5A-11 build, sonnet: Board motion (needs 5A-10)
