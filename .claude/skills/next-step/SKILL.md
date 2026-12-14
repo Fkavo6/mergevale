@@ -9,7 +9,7 @@ Do these in order. Read nothing else until the step tells you to.
 
 1. Read `docs/sessions/STATE.md`.
    - If Flynn named a step id, that is the step. Otherwise the step is the `Next step:` line.
-   - If `Paused: yes`: run the step only if Flynn's message says to resume or names a step that is allowed while paused (listed under `## Paused`). Otherwise reply with the paused state, the steps allowed while paused, and stop.
+   - If `Paused: yes`: a step listed under `## Paused` as allowed while paused runs as normal. Any other step runs only if Flynn's message in this session says to resume (then set `Paused: no` in STATE and commit it with the step's work). Otherwise reply with the paused state and the steps allowed while paused, and stop.
 2. Find the step file: `docs/sessions/steps/<id>-*.md`.
    - If there is no file but `docs/sessions/ROADMAP.md` lists the step, write one from `docs/sessions/steps/_template.md` using the ROADMAP line, show it to Flynn in two or three lines, and continue.
    - If the step needs a stronger model than this session (step says `opus`, session is not Opus), stop and give Flynn the command: `tools/session/next.sh <id>`. If this session is stronger than the step needs, say so in one line and continue.

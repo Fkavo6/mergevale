@@ -1,0 +1,35 @@
+# Build state
+
+The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
+
+Next step: ST-01
+Paused: yes
+Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
+Branch: phase-5
+Last step done: S-00
+Last work commit: see logs/S-00.md
+Tests last run: core 273, app 279 (end of phase 4B, 2026-12-13); not run since.
+
+## Paused
+
+Flynn paused building on 2026-12-13 ("3b"). Build steps (5A and later) do not start until Flynn says to resume; the session that hears it sets `Paused: no` here and commits.
+Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
+
+## Waiting on Flynn
+
+- API-00: run `ant auth login` in Terminal, then credits (coached in the chat on 2026-12-13).
+- 5A-00: yes or no to adding `~/Documents/GitHub` to ai-bridge's allowed code folders and removing the side copy `~/repositories/mergevale-5a`.
+- NM-01: the game name (shortlist in `docs/story/name-shortlist-2026-12-13.md`).
+- Resume the build when ready.
+
+## Open issues
+
+- Codex's sandbox could not run `swift test` on 2026-12-13 (clang module cache under `~/.cache`: Operation not permitted). `procedures/build.md` now points the cache into the project; 5A-00 tests whether that works.
+- An untested Codex draft of Task 1 sits uncommitted in `/Users/flynnkavanaugh/repositories/mergevale-5a` (job 20261214040939-94c588). 5A-00 saves it as a patch; 5A-01 redoes the task cleanly.
+- GPT's cast and chapter 1 draft (not checked) is in `build/story/chapter-1-gpt-draft-2026-12-13.md`; ST-01 checks it.
+
+## Decisions (short; details in the spec and logs)
+
+- iPhone first with SwiftUI; Android only later if the game does well (Flynn, 2026-12-13, "1a").
+- Claude API set up now for Batch jobs (Flynn, "2b"); every batch needs a cost estimate and his yes.
+- One step per session with this folder (Flynn, 2026-12-13).
