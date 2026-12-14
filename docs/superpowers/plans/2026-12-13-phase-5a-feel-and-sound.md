@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-13-phase-5-polish-and-story-design.md` (sections 2.1, 4.1 to 4.4, 8, 9.3, 10, 11).
 
-**Status (2026-12-13):** written and reviewed; a text check then applied every edit to the 13 files that two or more tasks share, in task order, on scratch copies, and every quoted block matched exactly once. No Swift has been compiled yet. Waiting for Flynn's answers to spec section 2.1 (six proposed changes). Task 1 Step 0 checks them; nothing is built before.
+**Status (2026-12-13):** ready to run. Written and reviewed; a text check then applied every edit to the 13 files that two or more tasks share, in task order, on scratch copies, and every quoted block matched exactly once. No Swift has been compiled yet. Flynn answered spec section 2.1 on 2026-12-13 ("3a": all six as recommended), so Task 1 Step 0 passes. He asked for coding to go through ai-bridge (Codex) where it fits; Claude reviews each change, runs the tests and commits. 
 
 ---
 
