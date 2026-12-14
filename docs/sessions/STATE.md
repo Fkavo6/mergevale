@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: API-00
+Next step: ST-01
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5a
-Last step done: 5A-00
+Last step done: API-00
 Last work commit: a598e9b
-Tests last run: core 273, app 279, 0 failures (5A-00 baseline, 2026-12-14, before any 5A code).
+Tests last run: core 273, app 279, 0 failures (5A-00 baseline, 2026-12-14, before any 5A code; API-00 changed no code).
 
 ## Paused
 
@@ -17,9 +17,11 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 
 ## Waiting on Flynn
 
-- Nothing right now. (API-00: signed in 2026-12-14; its session makes one tiny test call, and only if that is refused for lack of credits does it wait on Flynn.)
+- Nothing right now.
 
 ## Open issues
+
+- The Claude API sign in (`ant`) expires 2026-12-14 08:08 -05:00. Its test call worked before that; whether the token renews itself is unverified. If a later `ant` call fails with an auth error, Flynn runs `ant auth login` in Terminal again (API-00 log).
 
 - Codex can run core `swift test` only with `--disable-sandbox` (5A-00, 2026-12-14; `procedures/build.md` section 2 has the command). It never runs `xcodebuild`; this session runs app tests.
 - Codex's untested Task 1 draft is saved at `build/5a-00/task-01-codex-draft.patch` for comparison only; the side copy is removed and Codex may now edit this checkout (2026-12-14). 5A-01 redoes the task cleanly.

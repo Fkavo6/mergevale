@@ -11,7 +11,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 ## Setup
 
 - [x] S-00 general, opus: Session system: CLAUDE.md, next and end skills, procedures, steps, launcher (2026-12-13)
-- [ ] API-00 general, haiku: Claude API sign in, credits and a test call (needs Flynn)
+- [x] API-00 general, haiku: Claude API sign in, credits and a test call (needs Flynn) (2026-12-14)
 
 ## Story and name (not building; allowed while the build is paused)
 

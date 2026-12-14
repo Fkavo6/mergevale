@@ -28,5 +28,6 @@ Coach Flynn one item per turn (he runs these in the Terminal app on the Mac, not
 ## Notes
 
 - Flynn's answer (2026-12-14): "i signed into the api". Checked the same day: `ant auth status` shows an active OAuth profile in his individual Console organization, workspace "Mergevale", no `ANTHROPIC_API_KEY` set. Item 1 is done; credits (item 2) are not confirmed yet. Run item 3 anyway: the one tiny test call is part of the setup Flynn chose ("2b") and costs a fraction of a cent; a call refused for lack of credits costs nothing. If it is refused, record under Waiting on Flynn that he needs to add or claim credits, and end the step blocked.
+- Result (2026-12-14, autopilot session): the test call answered (`msg_011Ci14gAXDBVh2kZAcXQG61`, claude-haiku-5-5, 12 input and 14 output tokens). That is the credits check: the call was not refused, so credits are in place.
 - Warn Flynn before item 1: if Claude Code ever says its own login is expiring or has ended, run `/login` in Claude Code first. Otherwise Claude Code can switch to this Console sign in without asking and bill the conversation to the Console account.
 - Never put an API key in this repo or in `~/.zshrc`; the sign in needs no key.
