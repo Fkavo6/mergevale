@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: 5A-11
+Next step: 5A-12
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5a
-Last step done: 5A-10
-Last work commit: 546a7f7
-Tests last run: core 282, 0 failures (5A-10, 2026-12-14; unchanged). App 410, 0 failures (5A-10, 2026-12-14; 8 new BoardGeometryTests).
+Last step done: 5A-11
+Last work commit: 8aa9706
+Tests last run: core 282, 0 failures (5A-11, 2026-12-14; unchanged). App 428, 0 failures (5A-11, 2026-12-14; 18 new BoardMotionTests).
 
 ## Paused
 
@@ -26,6 +26,7 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 
 - Codex can run core `swift test` only with `--disable-sandbox` (5A-00, 2026-12-14; `procedures/build.md` section 2 has the command). It never runs `xcodebuild`; this session runs app tests.
 - The 14 bundled sounds were picked by file name and length, not by ear (5A-06, 2026-12-14). The 5A-17 walkthrough on the phone is the first listen; a swap updates `App/Resources/Sounds/SOURCES.md`. The sound player's tests (5A-07) never play audio either, so the ambient session, the player pools and the rising merge pitch are first heard in that walkthrough. Likewise the haptics (5A-08) are only mapped and compared in tests, never felt, until that walkthrough. 5A-09 wired both to RootView through the feel director; it is tested only against a fake player and a launch smoke check (no tapping), so the first real sound and haptic from a tap is that walkthrough too.
+- 5A-11 board motion was seen only through a launch screenshot and timed snapshots of a throwaway hosted test that called the model directly (spawn arc, send to town flight, rest pose). Not seen: touch taps and drags through the wrapped cells (including a drag during a flight and rapid taps), the refused shake, the tap merge pull and sparkles, VoiceOver focus, and Reduce Motion. First sight is the 5A-17 walkthrough; no tap tool is installed on this Mac and nothing was installed unattended (5A-11 log).
 - Codex's untested Task 1 draft is saved at `build/5a-00/task-01-codex-draft.patch` for comparison only; the side copy is removed and Codex may now edit this checkout (2026-12-14). 5A-01 redid the task cleanly without it; the patch can be deleted at the phase end.
 - Claude Code's own sign-in can end any time before 2026-12-17; the autopilot stops rather than run on the Console sign-in. Flynn runs `/login` in Claude Code to renew it.
 - ST-01 checked the cast: `docs/story/chapter-1-cast-poster.md`. The look check is weak (no outfits or props seen for the five reference games; Merge Mansion and Travel Town rosters not opened). ART-01 compares the drawn drafts against those games' cast art before Flynn picks.
