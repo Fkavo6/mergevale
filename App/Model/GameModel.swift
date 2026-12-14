@@ -32,6 +32,17 @@ final class GameModel {
     /// The coins just collected, for the rising number over the cottage.
     private(set) var collectFlash: CollectFlash? = nil
     @ObservationIgnored private var flashCount = 0
+    /// The feel log (phase 5 spec section 4): the moments just played on the board and in the town, newest last, for the
+    /// motion, sounds and haptics. One action can add several. Only the last `feelLogSize` are kept. Ids count up and are
+    /// never reused, so each reader keeps the last id it handled and acts only on newer ones.
+    private(set) var feels: [Feel] = []
+    /// How many feels the log keeps. A reader that falls further behind only misses motion; the game state is the truth.
+    static let feelLogSize = 32
+    /// The id of the newest feel ever added. Start over does not reset it, so ids are never reused.
+    @ObservationIgnored private var feelCount = 0
+    /// Top tier pieces sent to the town since the Town tab was last on screen, for the number on the tab (phase 5 spec
+    /// section 4.1).
+    private(set) var unseenSentCount = 0
     /// Where "now" comes from: the game clock in the app (`GameClock`, phase 4 spec section 5.1), a fixed clock in tests.
     @ObservationIgnored private let clock: () -> Date
     /// Where a day starts, for the shop's daily prices. The phone's calendar in the app, so a time zone change while the
@@ -122,23 +133,33 @@ final class GameModel {
         if let from = selected {
             selected = nil
             if from != c {
-                report(state.move(from: from, to: c))
+                report(state.move(from: from, to: c), from: from, byDrag: false)
             }
             return
         }
         switch state.board[c] {
         case .some(.generator), .some(.basket):
-            if refusedWhileClockHolds() { return }
+            if refusedWhileClockHolds() {
+                // A refused tap shakes, the clock hold included. Emitted here and not in `refusedWhileClockHolds`, which
+                // the town actions share.
+                emit([.refused(at: c, reason: .clockHolds)])
+                return
+            }
             var generatorRNG = rng
             let result = state.tap(c, now: clock(), rng: &generatorRNG)
             rng = generatorRNG
             switch result {
             case .boardFull:
+                emit([.refused(at: c, reason: .boardFull)])
                 show(.boardFull, "The board is full. Merge or move pieces to make room.")
             case .outOfEnergy(let nextIn):
+                emit([.refused(at: c, reason: .outOfEnergy)])
                 show(.notAllowed, EnergyText.outOfEnergy(nextIn: nextIn))
                 askAboutNotesIfDue()
-            case .spawned, .notAGenerator:
+            case .spawned(let at, let item):
+                emit([.spawned(from: c, to: at, item: item)])
+                save()
+            case .notAGenerator:
                 save()
             }
         case .some(.item):
@@ -157,7 +178,7 @@ final class GameModel {
     /// The end of a drag from `a` to `b`.
     func drop(from a: Coord, to b: Coord) {
         selected = nil
-        report(state.move(from: a, to: b))
+        report(state.move(from: a, to: b), from: a, byDrag: true)
     }
 
     func newGame() {
@@ -167,6 +188,9 @@ final class GameModel {
         heldNews = nil
         townMode = .idle
         collectFlash = nil
+        // The old game's moments must not play on the new board. `feelCount` keeps counting, so no id comes back.
+        feels = []
+        unseenSentCount = 0
         save()
     }
 
@@ -224,7 +248,10 @@ final class GameModel {
         caughtUpNow()
         switch state.sendToTown(from: c) {
         case .sent(let item):
-            show(.townNews, joined("\(item.name) went to the town.", landWaitingGenerators()))
+            let landed = landWaitingGenerators()
+            emit([.sentToTown(from: c, item: item)] + Self.landedFeels(landed.landings))
+            unseenSentCount += 1
+            show(.townNews, joined("\(item.name) went to the town.", landed.text))
             save()
         case .storageFull:
             show(.notAllowed, "Storage is full. Use a piece from storage first.")
@@ -239,11 +266,24 @@ final class GameModel {
         sendSelectedToTown()
     }
 
-    /// Lands the generators that were waiting for a free cell. Returns what to tell the player, nil when none landed.
-    private func landWaitingGenerators() -> String? {
+    /// The Town tab is on screen: the number on it goes away.
+    func townSeen() {
+        if unseenSentCount != 0 {
+            unseenSentCount = 0
+        }
+    }
+
+    /// Lands the generators that were waiting for a free cell. Returns where each landed, for the feel log, and what to
+    /// tell the player, nil when none landed.
+    private func landWaitingGenerators() -> (landings: [GeneratorLanding], text: String?) {
         let landings = state.landPendingGenerators()
-        guard !landings.isEmpty else { return nil }
-        return landings.map { "The \(Catalog.generator($0.chain).name) has arrived." }.joined(separator: " ")
+        guard !landings.isEmpty else { return ([], nil) }
+        return (landings, landings.map { "The \(Catalog.generator($0.chain).name) has arrived." }.joined(separator: " "))
+    }
+
+    /// The feel events for generators that just landed, in landing order.
+    private static func landedFeels(_ landings: [GeneratorLanding]) -> [FeelEvent] {
+        landings.map { .generatorLanded(chain: $0.chain, at: $0.at) }
     }
 
     /// What to tell the player about milestones just reached, nil when nothing happened (phase 3 spec section 5.3): each
@@ -828,16 +868,34 @@ final class GameModel {
         notice = Notice(id: noticeCount, kind: kind, text: full)
     }
 
-    private func report(_ result: MoveResult) {
+    /// Adds `events` to the feel log at once, in order, each with the next id, and drops the oldest past `feelLogSize`.
+    /// The log is written once per call, so one action makes one change for the views to see. An action's own results
+    /// come here directly.
+    private func emit(_ events: [FeelEvent]) {
+        guard !events.isEmpty else { return }
+        var log = feels
+        for event in events {
+            feelCount += 1
+            log.append(Feel(id: feelCount, event: event))
+        }
+        feels = Array(log.suffix(Self.feelLogSize))
+    }
+
+    /// Tells what a move did. A merge goes into the feel log with the cell the piece came from and whether a drag brought
+    /// it (phase 5 spec section 4.1), followed by any generator it let land; a top tier piece or a first discovery also
+    /// gets a banner. The game is saved when anything moved.
+    private func report(_ result: MoveResult, from: Coord, byDrag: Bool) {
         switch result {
-        case .merged(_, let item, let isNew):
+        case .merged(let into, let item, let isNew):
             // A merge frees a cell, so a waiting generator may land. One notice carries both texts.
-            let arrived = landWaitingGenerators()
+            let landed = landWaitingGenerators()
+            emit([.merged(from: from, into: into, item: item, isNewDiscovery: isNew, byDrag: byDrag)]
+                + Self.landedFeels(landed.landings))
             if item.isTopTier {
-                show(.readyForTown, joined("\(item.name) is ready for the town.", arrived))
+                show(.readyForTown, joined("\(item.name) is ready for the town.", landed.text))
             } else if isNew {
-                show(.newPiece, joined("New piece: \(item.name)!", arrived))
-            } else if let arrived {
+                show(.newPiece, joined("New piece: \(item.name)!", landed.text))
+            } else if let arrived = landed.text {
                 show(.townNews, arrived)
             }
         case .nothing, .moved, .swapped:
