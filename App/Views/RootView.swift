@@ -22,8 +22,8 @@ struct RootView: View {
             TownView(model: model)
                 .tabItem { Label("Town", systemImage: "house.fill") }
         }
-        // While the notes card asks, VoiceOver cannot reach the screens or the tab bar behind it.
-        .accessibilityHidden(model.isAskingAboutNotes)
+        // While the notes card asks or the level card shows, VoiceOver cannot reach the screens or the tab bar behind it.
+        .accessibilityHidden(model.isAskingAboutNotes || model.levelMoment != nil)
         .tint(Palette.newGame)
         // The notes card covers both screens and the tab bar while it asks (phase 4 spec section 5.2).
         .overlay {
@@ -33,6 +33,9 @@ struct RootView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: model.isAskingAboutNotes)
+        // The new town level card covers both screens and the tab bar until it is closed (phase 5 spec section 4.1). The
+        // model never shows it and the notes card at the same time: each one counts as a cover for the other.
+        .overlay { LevelMomentLayer(model: model) }
         // One announcement per notice, whichever screen is showing it. `initial` also reads out a banner set while the model
         // was made, before any view existed (builds that ended while the app was closed).
         .onChange(of: model.notice?.id, initial: true) {

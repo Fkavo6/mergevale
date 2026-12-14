@@ -181,6 +181,17 @@ final class ViewTextTests: XCTestCase {
         XCTAssertEqual(ShopSheet.roadBuyLabel, "Buy road tile, 5 coins")
     }
 
+    // MARK: Level card
+
+    func testTheLevelCardTitleNamesTheLevel() {
+        XCTAssertEqual(LevelUpCard.title(level: 2), "Town level 2")
+        XCTAssertEqual(LevelUpCard.title(level: 3), "Town level 3")
+    }
+
+    func testTheLevelCardClosesWithAContinueButton() {
+        XCTAssertEqual(LevelUpCard.continueLabel, "Continue")
+    }
+
     // MARK: Drop point
 
     /// A 400 by 500 grid view at (16, 100) with 44 point tiles: the tiles are 352 by 440, so they start at (40, 130).
