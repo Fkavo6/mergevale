@@ -9,6 +9,8 @@ Every piece of work to launch is a small step in `ROADMAP.md`. Each step runs in
 2. The session checks the repo, does the step, verifies it, commits on the branch, writes a log, updates `STATE.md` and `ROADMAP.md`, and stops with a short report.
 3. Answer its questions if it asks any, then close it (`/exit`) and run `next.sh` again for the next step.
 
+Hands off: `tools/session/autopilot.sh` runs the steps one after another, each in its own fresh unattended session (`claude -p` on the step's model, auto permission mode), saves each report in `build/sessions/`, and stops when the next thing needs Flynn, a step does not finish cleanly, or Claude Code is no longer signed in with the claude.ai plan. `touch build/sessions/STOP` stops it before the next step. A Claude Code session can also run it in the background and relay the reports.
+
 Already inside Claude Code? `/clear` then `/next-step` does the same in the current session window, but keeps the model you are on.
 
 Pause or resume: tell any session "pause the build" or "resume the build"; it records `Paused:` in `STATE.md` (in its step's last commit, or in a `State:` commit if no step ran). While paused, only the steps listed there run.

@@ -22,7 +22,8 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 ## Open issues
 
 - Codex's sandbox could not run `swift test` on 2026-12-13 (clang module cache under `~/.cache`: Operation not permitted). `procedures/build.md` now points the cache into the project; 5A-00 tests whether that works.
-- An untested Codex draft of Task 1 sits uncommitted in `/Users/flynnkavanaugh/repositories/mergevale-5a` (job 20261214040939-94c588). 5A-00 saves it as a patch; 5A-01 redoes the task cleanly.
+- Codex's untested Task 1 draft is saved at `build/5a-00/task-01-codex-draft.patch` for comparison only; the side copy is removed and Codex may now edit this checkout (2026-12-14). 5A-01 redoes the task cleanly.
+- Claude Code's own sign-in can end any time before 2026-12-17; the autopilot stops rather than run on the Console sign-in. Flynn runs `/login` in Claude Code to renew it.
 - GPT's cast and chapter 1 draft (not checked) is in `build/story/chapter-1-gpt-draft-2026-12-13.md`; ST-01 checks it.
 
 ## Decisions (short; details in the spec and logs)

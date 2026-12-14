@@ -17,6 +17,8 @@ Codex can edit the main checkout, the 5A work happens on `phase-5a` in `/Users/f
 
 ## Do
 
+Items 1 and 2 were done on 2026-12-14 in the S-00 session, on Flynn's "1a": the draft is saved (`build/5a-00/task-01-codex-draft.patch`, 131 lines, checked against the side copy), `codeRoots` is now `["~/repositories", "~/Documents/GitHub"]` (old file copied to `build/5a-00/ai-bridge-config.before.json`), and the side copy is removed (`git worktree list` shows only the main checkout; branch `phase-5a` remains at 41e71e3). Start at item 3.
+
 1. Save the old Codex draft: `mkdir -p build/5a-00 && git -C /Users/flynnkavanaugh/repositories/mergevale-5a diff > build/5a-00/task-01-codex-draft.patch` and check the file is not empty.
 2. If Flynn said yes: in `~/repositories/ai-bridge/config.json` change only the `codeRoots` line from `"codeRoots": ["~/repositories"],` to `"codeRoots": ["~/repositories", "~/Documents/GitHub"],` (a one line edit; do not rewrite the file; `node -e "JSON.parse(require('fs').readFileSync(process.argv[1]))" ~/repositories/ai-bridge/config.json` must pass). Then remove the side copy: `git worktree remove --force /Users/flynnkavanaugh/repositories/mergevale-5a` (it holds only the draft saved in item 1) and `git worktree prune`.
    If Flynn said no: keep the side copy, set `Work folder: /Users/flynnkavanaugh/repositories/mergevale-5a` in STATE, merge `phase-5` into it (`git -C <side copy> stash`, `git -C <side copy> merge --ff-only phase-5`), and continue there.
