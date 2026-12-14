@@ -324,4 +324,192 @@ final class GameModelFeelTests: XCTestCase {
         model.tapCell(toolShed)
         XCTAssertEqual(model.feels.map(\.id), [2], "a reader whose cursor is at 1 still sees the next feel")
     }
+
+    // MARK: Town helpers
+
+    private func parts(_ kind: BuildingKind) -> [Item] {
+        Catalog.building(kind).parts.flatMap { Array(repeating: $0.item, count: $0.count) }
+    }
+
+    /// Puts a blueprint of `kind` at `origin` and fills it with `partsIn` parts through the core, at the clock's time. The
+    /// parts not put in stay in storage, so the model can put them in. Returns the blueprint's id.
+    @discardableResult
+    private func addBlueprint(_ kind: BuildingKind, at origin: Coord, partsIn: Int, to g: inout GameState) -> Int {
+        g.storage = parts(kind)
+        guard case .placed(let id) = g.placeBlueprint(kind, at: origin) else {
+            XCTFail("the blueprint did not fit")
+            return 0
+        }
+        for _ in 0..<partsIn { _ = g.addPart(fromStorage: 0, now: clock.now) }
+        return id
+    }
+
+    /// A new game with its first cottage (id 1) finished at (1, 6) with its starting coins waiting, so energy is on, the
+    /// Flour sack is on the board and the next cottage takes 15 minutes. 2 points: level 1, and every town below stays
+    /// under the 6 points of level 2, so no level card (Task 4) changes what these tests see.
+    private func gameWithFirstCottage() -> GameState {
+        var g = GameState.newGame()
+        addBlueprint(.cottage, at: Coord(1, 6), partsIn: 4, to: &g)
+        return g
+    }
+
+    /// Adds a finished Town Hall at (0, 0), so its gift is ready. Returns its id.
+    @discardableResult
+    private func addFinishedHall(to g: inout GameState) -> Int {
+        let id = g.town.nextBuildingID
+        var hall = Building(id: id, kind: .townhall, origin: Coord(0, 0))
+        hall.parts = parts(.townhall)
+        hall.isFinished = true
+        hall.earningSince = clock.now
+        g.town.buildings.append(hall)
+        g.town.nextBuildingID += 1
+        return id
+    }
+
+    /// Where the generator of `chain` stands on the model's board.
+    private func cell(of chain: ChainID, in model: GameModel) throws -> Coord {
+        try XCTUnwrap(Board.allCoords.first { model.state.board[$0] == .generator(Generator(chain: chain)) })
+    }
+
+    // MARK: Coins
+
+    func testCollectingACottageLogsTheCoinsFromThatBuildingAndKeepsTheFlash() throws {
+        let model = try makeModel(gameWithFirstCottage())
+        let waiting = model.amountWaiting(in: 1)
+        XCTAssertGreaterThan(waiting, 0)
+        XCTAssertTrue(model.collect(1))
+        XCTAssertEqual(model.feels.map(\.event), [.coinsCollected(amount: waiting, source: .building(id: 1))])
+        XCTAssertEqual(model.collectFlash?.buildingID, 1)
+        XCTAssertEqual(model.collectFlash?.amount, waiting)
+    }
+
+    func testTheTownHallGiftLogsItsCoinsAndRaisesThemOverTheHall() throws {
+        var g = gameWithFirstCottage()
+        let hall = addFinishedHall(to: &g)
+        let model = try makeModel(g)
+        model.collectGift()
+        XCTAssertEqual(
+            model.feels.map(\.event),
+            [.coinsCollected(amount: Economy.giftCoins, source: .gift(buildingID: hall))]
+        )
+        XCTAssertEqual(model.collectFlash?.buildingID, hall)
+        XCTAssertEqual(model.collectFlash?.amount, 25)
+        XCTAssertEqual(model.notice?.text, "Gift: 25 coins and a bread basket.", "the banner is as before")
+    }
+
+    func testAGiftRefusedByAFullBoardLogsNothing() throws {
+        var g = gameWithFirstCottage()
+        addFinishedHall(to: &g)
+        for c in Board.allCoords where g.board[c] == nil {
+            g.board[c] = .item(twig)
+        }
+        let model = try makeModel(g)
+        model.collectGift()
+        XCTAssertEqual(model.notice?.kind, .boardFull)
+        XCTAssertEqual(model.feels, [])
+        XCTAssertNil(model.collectFlash)
+    }
+
+    // MARK: Buildings finished
+
+    func testACatchUpLogsEachFinishedBuildingInTheOrderTheyFinished() throws {
+        var g = gameWithFirstCottage()
+        let cottage = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        g.ownedBlueprints = [.warehouse]
+        let warehouse = addBlueprint(.warehouse, at: Coord(0, 0), partsIn: 7, to: &g)
+        let model = try makeModel(g)
+        XCTAssertEqual(model.feels, [], "nothing was due when the game opened")
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.catchUp()
+        XCTAssertEqual(model.feels.map(\.event), [.buildingFinished(id: cottage), .buildingFinished(id: warehouse)])
+        XCTAssertEqual(model.notice?.text, "Cottage and Warehouse finished! Storage holds 16.", "the banner is as before")
+    }
+
+    func testACatchUpThatFindsNothingLogsNothing() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        clock.now = clock.now.addingTimeInterval(600)
+        model.catchUp()
+        XCTAssertEqual(model.feels, [], "ten minutes in, the 15 minute build is not due")
+    }
+
+    func testTheFirstCottageLogsItsFinishThenTheFlourSackThenEnergyStarting() throws {
+        var g = GameState.newGame()
+        let id = addBlueprint(.cottage, at: Coord(1, 6), partsIn: 3, to: &g)
+        let model = try makeModel(g)
+        model.tapStorage(0)
+        model.tapTownTile(Coord(1, 6))
+        let sack = try cell(of: .bakery, in: model)
+        XCTAssertEqual(
+            model.feels.map(\.event),
+            [.buildingFinished(id: id), .generatorLanded(chain: .bakery, at: sack), .energyStarted]
+        )
+    }
+
+    func testOpeningASaveWhoseBuildEndedWhileClosedLogsTheFinish() throws {
+        var g = gameWithFirstCottage()
+        let id = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        clock.now = clock.now.addingTimeInterval(3_600)
+        let model = try makeModel(g)
+        XCTAssertEqual(model.feels.map(\.event), [.buildingFinished(id: id)], "RootView reads it on its first frame")
+    }
+
+    // MARK: Under a cover (decision D3)
+
+    func testCatchUpFeelsWaitUnderACoverAndAreLoggedOnceWhenItCloses() throws {
+        var g = gameWithFirstCottage()
+        let id = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        model.setCovered(true)
+        clock.now = clock.now.addingTimeInterval(901)
+        model.catchUp()
+        XCTAssertEqual(model.feels, [], "nothing plays under the cover")
+        XCTAssertEqual(model.state.town.building(id: id)?.isFinished, true, "the game moved on all the same")
+        model.setCovered(false)
+        XCTAssertEqual(model.feels.map(\.event), [.buildingFinished(id: id)])
+        XCTAssertEqual(model.notice?.text, "Cottage finished!", "together with its banner")
+        model.setCovered(true)
+        model.setCovered(false)
+        XCTAssertEqual(model.feels.map(\.event), [.buildingFinished(id: id)], "logged once")
+    }
+
+    func testAnActionUnderACoverLogsItsOwnFeelAtOnceAndHoldsWhatItsCatchUpFound() throws {
+        var g = gameWithFirstCottage()
+        let id = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        model.setCovered(true)
+        clock.now = clock.now.addingTimeInterval(901)
+        XCTAssertTrue(model.collect(1))
+        let coins = try XCTUnwrap(model.collectFlash?.amount)
+        XCTAssertEqual(model.feels.map(\.event), [.coinsCollected(amount: coins, source: .building(id: 1))])
+        model.setCovered(false)
+        XCTAssertEqual(
+            model.feels.map(\.event),
+            [.coinsCollected(amount: coins, source: .building(id: 1)), .buildingFinished(id: id)]
+        )
+        XCTAssertEqual(model.notice?.text, "Cottage finished!")
+    }
+
+    func testIsScreenCoveredFollowsTheCover() throws {
+        let model = try makeModel(gameWithFirstCottage())
+        XCTAssertFalse(model.isScreenCovered)
+        model.setCovered(true)
+        XCTAssertTrue(model.isScreenCovered)
+        model.setCovered(false)
+        XCTAssertFalse(model.isScreenCovered)
+    }
+
+    func testANewGameDropsFeelsHeldUnderACover() throws {
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        let model = try makeModel(g)
+        model.setCovered(true)
+        clock.now = clock.now.addingTimeInterval(901)
+        model.catchUp()
+        model.newGame()
+        model.setCovered(false)
+        XCTAssertEqual(model.feels, [], "the old town's finish does not play in the new game")
+        XCTAssertNil(model.notice)
+    }
 }

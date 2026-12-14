@@ -29,7 +29,7 @@ final class GameModel {
     private(set) var isAskingAboutNotes = false
     /// The picture behind both screens: it follows the part the blueprint needs next (spec 2B section 4.6).
     var scene: SceneKind { SceneKind(nextPart: state.nextNeededPart) }
-    /// The coins just collected, for the rising number over the cottage.
+    /// The coins just collected, for the rising number over the cottage, or over the Town Hall for its daily gift.
     private(set) var collectFlash: CollectFlash? = nil
     @ObservationIgnored private var flashCount = 0
     /// The feel log (phase 5 spec section 4): the moments just played on the board and in the town, newest last, for the
@@ -76,6 +76,12 @@ final class GameModel {
     /// The notice showing when the cover opened, so closing can tell a banner an action showed under the cover from an
     /// older one.
     @ObservationIgnored private var noticeIDAtCover: Int?
+    /// Feel events that town news brought while the screen was covered, logged when the cover closes together with
+    /// `heldNews` (phase 5 decision D3), so a finish never plays its sound and haptic unseen under a sheet.
+    @ObservationIgnored private var heldFeels: [FeelEvent] = []
+    /// True while something covers the screen: an observed copy of `isCovered`, which the idle nudge reads (phase 5
+    /// decision D11). Written only when it changes, so views are not woken for nothing.
+    private(set) var isScreenCovered = false
 
     @ObservationIgnored private var rng: SeededRNG
     private let saveURL: URL
@@ -190,6 +196,7 @@ final class GameModel {
         collectFlash = nil
         // The old game's moments must not play on the new board. `feelCount` keeps counting, so no id comes back.
         feels = []
+        heldFeels = []
         unseenSentCount = 0
         save()
     }
@@ -202,15 +209,23 @@ final class GameModel {
         updateCover()
     }
 
-    /// Works out `isCovered` from the views, the notes card and the system prompt, and tells the news that waited when
-    /// nothing covers the screen any more.
+    /// Works out `isCovered` (and its observed copy `isScreenCovered`) from the views, the notes card and the system
+    /// prompt. When nothing covers the screen any more, the feel events that waited are logged and the news that waited
+    /// is told, so the sound, the haptic and the banner come together (phase 5 decision D3).
     private func updateCover() {
         let covered = viewCovered || isAskingAboutNotes || awaitingSystemAnswer
         if covered, !isCovered {
             noticeIDAtCover = notice?.id
         }
         isCovered = covered
-        guard !covered, let text = heldNews else { return }
+        if isScreenCovered != covered {
+            isScreenCovered = covered
+        }
+        guard !covered else { return }
+        let feelsThatWaited = heldFeels
+        heldFeels = []
+        emit(feelsThatWaited)
+        guard let text = heldNews else { return }
         heldNews = nil
         if let shown = notice, shown.id != noticeIDAtCover {
             show(shown.kind, "\(text) \(shown.text)")
@@ -307,6 +322,19 @@ final class GameModel {
     /// when a Town Hall is), then the milestone sentences.
     private func newsText(_ news: TownNews) -> String? {
         joinedOptional(finishedText(news.finished), milestoneText(news.milestones))
+    }
+
+    /// The feel events for what town news found (phase 5 spec section 4.1): each finished building in the order it
+    /// finished, then the milestones' events.
+    private func feelEvents(_ news: TownNews) -> [FeelEvent] {
+        news.finished.map { FeelEvent.buildingFinished(id: $0) } + feelEvents(news.milestones)
+    }
+
+    /// The feel events for milestones just reached, in banner order: each new generator that found a cell, then energy
+    /// turning on. A level is not a feel event (phase 5 decisions D4 and D5).
+    private func feelEvents(_ news: MilestoneNews) -> [FeelEvent] {
+        Self.landedFeels(news.landed)
+            + (news.energyStarted ? [FeelEvent.energyStarted] : [])
     }
 
     private func finishedText(_ ids: [Int]) -> String? {
@@ -537,14 +565,16 @@ final class GameModel {
         }
     }
 
-    /// Brings the town up to `now` and saves when anything changed. Returns what to tell the player, nil when nothing
-    /// happened; the caller shows it or holds it.
+    /// Brings the town up to `now` and saves when anything changed. What it found goes into the feel log, or waits while
+    /// the screen is covered (`emit(caughtUp:)`). Returns what to tell the player, nil when nothing happened; the caller
+    /// shows it or holds it.
     private func catchUp(at now: Date) -> String? {
         let before = state
         let news = state.catchUp(now: now)
         if state != before {
             save()
         }
+        emit(caughtUp: feelEvents(news))
         return newsText(news)
     }
 
@@ -730,6 +760,7 @@ final class GameModel {
         case .collected(let amount):
             flashCount += 1
             collectFlash = CollectFlash(id: flashCount, buildingID: id, amount: amount)
+            emit([.coinsCollected(amount: amount, source: .building(id: id))])
             save()
             return true
         case .baskets(let placed, let left):
@@ -776,6 +807,7 @@ final class GameModel {
             save()
         case .decorPlaced(_, let news):
             save()
+            emit(caughtUp: feelEvents(news))
             if let text = milestoneText(news) { show(.townNews, text) }
         case .doesNotFit:
             let name = kind.map { Catalog.building($0).name } ?? "piece"
@@ -794,6 +826,7 @@ final class GameModel {
         case .allPartsIn(let id, let found):
             if found.finished.contains(id) {
                 // The town's first cottage takes no time, so it is finished already.
+                emit(caughtUp: feelEvents(found))
                 if let text = newsText(found) { show(.townNews, text) }
             } else if let spec = state.town.building(id: id)?.spec,
                       case .beingBuilt(let endsAt)? = state.town.building(id: id)?.buildState {
@@ -839,6 +872,14 @@ final class GameModel {
     private func collectGift(now: Date) -> Bool {
         switch state.collectGift(now: now, calendar: calendar) {
         case .collected:
+            // The gift's coins rise over the Town Hall and go into the log like a cottage's (phase 5 spec section 4.1). A
+            // gift is ready only with a finished Town Hall, so the id is always found.
+            let hallID = state.town.buildings.first { $0.kind == .townhall && $0.isFinished }?.id
+            if let hallID {
+                flashCount += 1
+                collectFlash = CollectFlash(id: flashCount, buildingID: hallID, amount: Economy.giftCoins)
+            }
+            emit([.coinsCollected(amount: Economy.giftCoins, source: .gift(buildingID: hallID))])
             show(.townNews, "Gift: \(Economy.giftCoins) coins and a bread basket.")
             save()
             return true
@@ -879,6 +920,17 @@ final class GameModel {
             log.append(Feel(id: feelCount, event: event))
         }
         feels = Array(log.suffix(Self.feelLogSize))
+    }
+
+    /// Logs the feel events that town news brought (a catch-up, the first cottage's instant finish, a Park bed's Charm):
+    /// at once, or, while something covers the screen, held in `heldFeels` until `updateCover` logs them with the held
+    /// banner (phase 5 decision D3). An action's own results (coins collected, a merge) go straight to `emit(_:)`.
+    private func emit(caughtUp events: [FeelEvent]) {
+        if isCovered {
+            heldFeels += events
+        } else {
+            emit(events)
+        }
     }
 
     /// Tells what a move did. A merge goes into the feel log with the cell the piece came from and whether a drag brought

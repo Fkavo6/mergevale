@@ -34,7 +34,8 @@ enum FeelEvent: Equatable, Sendable {
     case merged(from: Coord, into: Coord, item: Item, isNewDiscovery: Bool, byDrag: Bool)
     /// The top tier `item` in `from` went into storage.
     case sentToTown(from: Coord, item: Item)
-    /// A generator that waited for a free cell landed in `at`.
+    /// A generator of `chain` landed in cell `at`: one that waited for a free cell, or a milestone's new generator (the
+    /// Flour sack, the Flower basket) that found one at once.
     case generatorLanded(chain: ChainID, at: Coord)
     /// `amount` coins went into the total.
     case coinsCollected(amount: Int, source: CoinSource)
