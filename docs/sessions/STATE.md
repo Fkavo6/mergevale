@@ -17,7 +17,7 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 
 ## Waiting on Flynn
 
-- Nothing right now. (API-00: signed in 2026-12-14; its session checks credits and makes one tiny test call.)
+- Nothing right now. (API-00: signed in 2026-12-14; its session makes one tiny test call, and only if that is refused for lack of credits does it wait on Flynn.)
 
 ## Open issues
 

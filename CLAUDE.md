@@ -25,7 +25,7 @@ The work is split into small steps listed in `docs/sessions/ROADMAP.md`. Each se
 
 - Autonomy (Flynn, 2026-12-13: "dont ask for permission to commit or merge to the repo. I want this project to be as autonomous as possible. and should have full control of the project and all files within it."): in this repo, commit, push, open PRs, merge into `main` (merge commit, only after the tests pass and CI is green), and edit or delete any file, branch or worktree of this project, without asking. This overrides the global rules on asking before commits and on Flynn merging his own PRs, for this repo only.
 - Still ask Flynn first, each time: TestFlight uploads, adding testers, publishing the studio site, anything that spends money (ElevenLabs, Claude API batches), and changes to accounts or to files outside this project (record the yes in the step file).
-- The iPhone 17 simulator whose id starts with 60D753E3 holds Flynn's own save: never boot it, install on it, erase it or name it in a command. Tests and UI checks use E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED.
+- The iPhone 17 simulator whose id starts with 60D753E3 holds Flynn's own save: never boot it, install on it, erase it or name it in a command (not even to filter a list: to check the test simulator, use `xcrun simctl list devices | grep E4EC7AA6`). Tests and UI checks use E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED.
 - Stage files by explicit path (`git add <paths>`). Never commit `Mergevale.xcodeproj`, `App/Info.plist` or anything in `build/`.
 - The repo is public: no secrets, keys, private emails, AI art drafts or video frames in commits. API keys never go in this repo or in `~/.zshrc`.
 - No em dashes or en dashes in code, comments, strings or docs. U.S. spelling.

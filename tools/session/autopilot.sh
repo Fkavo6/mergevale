@@ -56,9 +56,9 @@ for (( i = 1; i <= max; i++ )); do
       -n "mergevale $step" "$prompt" ) > "$log" 2>&1
   rc=$?
 
-  print "---- $step report (last 40 lines) ----"
+  print -r -- "==== $step report (last 40 lines) ===="
   tail -n 40 "$log"
-  print "----"
+  print -r -- "===="
 
   after=$(git -C "$work" rev-parse HEAD)
   state_commit=$(git -C "$work" log -1 --format=%H -- docs/sessions/STATE.md)
