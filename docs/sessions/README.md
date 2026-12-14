@@ -15,7 +15,7 @@ Pause or resume: tell any session "pause the build" or "resume the build"; it re
 
 Answers: when a step waits on you, `STATE.md` lists it under Waiting on Flynn. Answer in any session ("NM-01: a"); the session writes your answer into the step file and STATE, so the step can run.
 
-For sessions: A change to STATE outside a step (pause, resume, or Flynn's answer to a waiting step, which is also written into that step file) is committed on its own: `git add` STATE (and the step file), message `State: <what changed>`, with the trailers. Then the session stops or runs `/next-step`.
+For sessions: When Flynn answers the gate of the step this session is running, the answer goes into that step file and rides in the step's log and state commit. Any other change to STATE outside a step (pause, resume, or an answer for a different step, which is also written into that step file) is committed on its own: `git add` STATE (and the step file), message `State: <what changed>`, with the trailers. Then the session stops or runs `/next-step`.
 
 ## Files
 

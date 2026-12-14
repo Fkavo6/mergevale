@@ -27,4 +27,4 @@ Gate: before: Flynn's answers to the ST-01 questions (player framing, child vill
 
 ## Notes
 
-- Flynn's answers: not given yet.
+- (No answer recorded yet.)

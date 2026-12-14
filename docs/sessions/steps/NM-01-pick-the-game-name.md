@@ -18,7 +18,7 @@ Flynn's pick is recorded in `docs/story/name-shortlist-2026-12-13.md` (Status li
 ## Do
 
 1. Record the answer (date and Flynn's words) in the shortlist's Status line.
-2. If the pick is a new name: before NM-02, a research step checks USPTO trademarks and the domain for it (add `NM-01b` to ROADMAP, research, sonnet).
+2. If the pick is (e), keep Mergevale: mark `NM-01b` and `NM-02` skipped in ROADMAP (`[-]`, with the date). A new name keeps both open (NM-01b checks USPTO trademarks and the domain before NM-02 renames).
 3. `/end-step`.
 
 ## Done when
@@ -27,4 +27,4 @@ Flynn's pick is recorded in `docs/story/name-shortlist-2026-12-13.md` (Status li
 
 ## Notes
 
-- Flynn's answer: not given yet (shortlist sent 2026-12-13).
+- (No answer recorded yet; shortlist sent 2026-12-13.)
