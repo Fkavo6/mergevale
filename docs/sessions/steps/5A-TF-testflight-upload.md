@@ -30,4 +30,4 @@ Task file: none
 
 - Written by the 5A-17 session on 2026-12-14. Each upload needs Flynn's yes (CLAUDE.md); the 5A-17 report asked for it.
 - After the upload, the phone checks that the 5A-17 walkthrough could not do: every sound by ear, the silent switch muting the game, haptics, the press shrink on buttons, a Shop buy, VoiceOver (hidden hints and Send to town not read, level card title first), the notes card on a first refusal, iOS 17 if a device has it.
-- (No answer recorded yet.)
+- Flynn's answer (2026-12-14): 1a, yes, upload 0.5.0 (1) for internal testing after 5A-RL merges (the recommended option; his standing rule "continue with all recommended answers. stop as little as possible. do all tasks regarding the pinwick project automatically now and in the future.").

@@ -47,6 +47,8 @@ for (( i = 1; i <= max; i++ )); do
   files=( "$repo"/docs/sessions/steps/${step}-*.md(N) )
   model=""
   (( ${#files} )) && model=$(sed -n 's/^Session model: *//p' "$files[1]" | head -n 1)
+  # No step file yet: take the model from the ROADMAP line ("- [ ] <id> <type>, <model>: ...").
+  [[ -z "$model" ]] && model=$(sed -n "s/^- \[ \] $step [a-z-]*, \([a-z]*\):.*/\1/p" "$repo/docs/sessions/ROADMAP.md" | head -n 1)
   model="${model:-opus}"
   before=$(git -C "$work" rev-parse HEAD)
   log="$logdir/$(date +%Y%m%d-%H%M%S)-$step.log"

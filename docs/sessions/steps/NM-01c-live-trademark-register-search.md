@@ -30,4 +30,4 @@ The trademark part of `docs/story/name-check-printwick.md` is complete: the live
 ## Notes
 
 - Written by the NM-01b session on 2026-12-14. NM-01b's direct query to the USPTO search service was blocked by the session's safety check and was not tried another way, so this step uses a browser page or Flynn.
-- (No answer recorded yet.)
+- Flynn's answer (2026-12-14): the recommended options, "1a 2a" (his standing rule "continue with all recommended answers. stop as little as possible. do all tasks regarding the pinwick project automatically now and in the future."): 1a a Claude session with the Claude in Chrome extension searches the live registers (an unattended `claude -p` session may not have the Chrome tools; then the orchestrating session does this step itself in Chrome); 2a decide the domain at NM-02, nothing bought now.

@@ -1,5 +1,6 @@
 # Mergevale handoff
 
+> To orchestrate the build (run the autopilot, relay reports), start with `docs/handoff-orchestrator-2026-12-14.md`.
 > Since 2026-12-13 the work runs one step per Claude Code session: start with `CLAUDE.md` and `docs/sessions/README.md`, not this file. This handoff is background for spec, plan and phase-end steps.
 
 Written 2026-12-13, at the end of the Claude Code session that built phases 2A to 4B. A new session (any model) should read this whole file before doing anything; it is meant to stand alone. A copy is in `~/Desktop/Handoff/mergevale-handoff-2026-12-13.md`.

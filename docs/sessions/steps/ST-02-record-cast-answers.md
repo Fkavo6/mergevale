@@ -27,4 +27,4 @@ Gate: before: Flynn's answers to the ST-01 questions (player framing, child vill
 
 ## Notes
 
-- (No answer recorded yet.)
+- Flynn's answer (2026-12-14): the recommended options, "1a 2a 3a" (his standing rule "continue with all recommended answers. stop as little as possible. do all tasks regarding the pinwick project automatically now and in the future."): 1a Tansy hired the player directly; 2a a household child later, with an adult handling orders; 3a the six characters approved, with Bryn Marlow replacing the clashing gardener name.

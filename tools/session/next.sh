@@ -29,6 +29,8 @@ model="${2:-}"
 if [[ -z "$model" && ${#files} -ge 1 ]]; then
   model=$(sed -n 's/^Session model: *//p' "$files[1]" | head -n 1)
 fi
+# No step file yet: take the model from the ROADMAP line ("- [ ] <id> <type>, <model>: ...").
+[[ -z "$model" ]] && model=$(sed -n "s/^- \[ \] $step [a-z-]*, \([a-z]*\):.*/\1/p" "$repo/docs/sessions/ROADMAP.md" | head -n 1)
 model="${model:-opus}"
 
 if [[ ${#files} -ge 1 ]]; then
