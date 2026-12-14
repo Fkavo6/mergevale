@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: NM-01b
+Next step: 5A-01
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5a
-Last step done: NM-01
-Last work commit: a4af27c
-Tests last run: core 273, app 279, 0 failures (5A-00 baseline, 2026-12-14, before any 5A code; API-00 and ST-01 changed no code).
+Last step done: NM-01b
+Last work commit: b5432cc
+Tests last run: core 273, app 279, 0 failures (5A-00 baseline, 2026-12-14, before any 5A code; API-00, ST-01, NM-01 and NM-01b changed no code).
 
 ## Paused
 
@@ -18,6 +18,7 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 ## Waiting on Flynn
 
 - ST-02 (cast answers): read `docs/story/chapter-1-cast-poster.md` section 9 and answer three questions, for example "1a 2a 3a" (recommended first). 1: how Tansy found the player (a: hired directly, b: answered a poster). 2: a child villager later (a: a household child with an adult handling orders, b: adults only). 3: the six characters (a: approved, with Bryn Marlow replacing the clashing gardener name; b: changes). Record the answers under Notes in `docs/sessions/steps/ST-02-record-cast-answers.md`.
+- NM-01c (name check, not urgent: NM-02 runs after 5A): answer two questions, for example "1a 2a". 1: who searches the live USPTO register and TMview for PRINTWICK (a: a Claude session in your Chrome with the Claude in Chrome extension, run while you are there; b: you search tmsearch.uspto.gov and tmdn.org/tmview yourself and paste what you find). 2: domain, since printwick.com is taken (a: decide at NM-02, nothing bought now; b: register printwick.app now, price checked first). Record under Notes in `docs/sessions/steps/NM-01c-live-trademark-register-search.md`.
 
 ## Open issues
 
@@ -35,4 +36,4 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 - Claude API set up now for Batch jobs (Flynn, "2b"); every batch needs a cost estimate and his yes.
 - One step per session with this folder (Flynn, 2026-12-13).
 - Full autonomy inside this repo: commit, push, PR and merge after CI without asking; TestFlight, testers, site, money and outside changes still ask (Flynn, 2026-12-13, "3a"; see CLAUDE.md).
-- Steps allowed while paused kept as listed (Flynn, "4a"). Game name: Printwick (Flynn, "2a"; recorded by NM-01, 2026-12-14). NM-01b and NM-02 stay open because the name changes.
+- Steps allowed while paused kept as listed (Flynn, "4a"). Game name: Printwick (Flynn, "2a"; recorded by NM-01, 2026-12-14). NM-01b found no blocker for Printwick (`docs/story/name-check-printwick.md`); NM-02 also needs NM-01c (live register search).

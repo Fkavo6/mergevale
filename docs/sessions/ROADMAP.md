@@ -18,8 +18,9 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [x] ST-01 research, sonnet: Check the cast and chapter 1 draft, write it up, ask Flynn (needs none) (2026-12-14)
 - [ ] ST-02 research, sonnet: Record Flynn's cast answers and settle chapter 1 (needs ST-01, Flynn)
 - [x] NM-01 general, haiku: Pick the game name (needs Flynn) (2026-12-14, Printwick)
-- [ ] NM-01b research, sonnet: Trademark and domain check for a new name, only if renaming (needs NM-01)
-- [ ] NM-02 general, sonnet: Rename in the app, store record and site, only if renaming; each outside change needs Flynn's yes (needs NM-01b, 5A-17)
+- [x] NM-01b research, sonnet: Trademark and domain check for a new name, only if renaming (needs NM-01) (2026-12-14, no blocker seen; live registers not reached, see NM-01c)
+- [ ] NM-01c research, sonnet: Live USPTO and TMview search for Printwick in a browser page (NM-01b could not reach the registers) (needs NM-01b, Flynn)
+- [ ] NM-02 general, sonnet: Rename in the app, store record and site, only if renaming; each outside change needs Flynn's yes (needs NM-01b, NM-01c, 5A-17)
 
 ## Phase 5A: feel and sound (plan split, one task per step)
 
