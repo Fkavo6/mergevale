@@ -20,6 +20,9 @@ struct BoardView: View {
 
     /// Resets by itself when the gesture ends or is cancelled (a call, the app leaving), so a piece never stays lifted.
     @GestureState private var drag: DragInfo?
+    /// How many times each cell has wiggled for the idle nudge (phase 5A plan D11). A cell's count is its wiggle's
+    /// trigger and only goes up, so each nudge plays once and a redraw never plays it again.
+    @State private var wiggles: [Coord: Int] = [:]
     private let bannerGap: CGFloat = 8
     /// Space between the grid and the edge of the tray.
     private let trayPadding: CGFloat = 8
@@ -58,6 +61,11 @@ struct BoardView: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
+        // After 10 seconds with no touch, the first two pieces that can merge wiggle once (phase 5 spec section 3).
+        .modifier(IdleNudgeTimer(model: model, dragging: drag != nil) { pair in
+            wiggles[pair.first, default: 0] += 1
+            wiggles[pair.second, default: 0] += 1
+        })
         .onAppear {
             visible = true
             cursor = model.feels.last?.id ?? cursor
@@ -115,6 +123,19 @@ struct BoardView: View {
             }
         }
         .frame(width: side, height: side)
+        // The idle nudge's wiggle: the cell turns a little either way and back, in half a second. Taps and drags work
+        // as usual while it plays.
+        .keyframeAnimator(initialValue: 0.0, trigger: wiggles[c, default: 0]) { content, degrees in
+            content.rotationEffect(.degrees(degrees))
+        } keyframes: { _ in
+            KeyframeTrack {
+                CubicKeyframe(IdleNudge.peakDegrees, duration: IdleNudge.wiggleSeconds * 0.2)
+                CubicKeyframe(-IdleNudge.peakDegrees, duration: IdleNudge.wiggleSeconds * 0.25)
+                CubicKeyframe(IdleNudge.peakDegrees * 0.5, duration: IdleNudge.wiggleSeconds * 0.2)
+                CubicKeyframe(-IdleNudge.peakDegrees * 0.25, duration: IdleNudge.wiggleSeconds * 0.15)
+                CubicKeyframe(0, duration: IdleNudge.wiggleSeconds * 0.2)
+            }
+        }
         .scaleEffect(dragged ? 1.1 : 1)
         .offset(dragged ? (drag?.offset ?? .zero) : .zero)
         .onTapGesture {
@@ -131,7 +152,12 @@ struct BoardView: View {
                 }
                 .onEnded { value in
                     guard model.state.board[c] != nil,
-                          let target = BoardGeometry.coord(at: value.location, side: side) else { return }
+                          let target = BoardGeometry.coord(at: value.location, side: side) else {
+                        // A drag from an empty cell, or one that ends in a gap or off the board, moves nothing, but it
+                        // is still a touch, so the idle nudge waits again.
+                        model.noteTouch()
+                        return
+                    }
                     model.drop(from: c, to: target)
                 }
         )
