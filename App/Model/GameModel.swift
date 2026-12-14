@@ -27,6 +27,10 @@ final class GameModel {
     private(set) var townMode: TownMode = .idle
     /// True while the game's own card asks whether to send notes (phase 4 spec section 5.2).
     private(set) var isAskingAboutNotes = false
+    /// Touches on the board screen so far, for the idle nudge (phase 5 spec section 3, phase 5A plan D11). Every board
+    /// action counts one, and so does a board touch that reaches no action; the board waits 10 seconds after the latest
+    /// before two pieces that can merge wiggle. Not saved.
+    private(set) var touchCount = 0
     /// The New town level card while it shows, nil otherwise (phase 5 spec section 4.1, decision D4). It covers the screen
     /// like a sheet: news found meanwhile waits until `closeLevelMoment()`.
     private(set) var levelMoment: LevelMoment?
@@ -146,6 +150,7 @@ final class GameModel {
     /// A tap: with a cell already picked, moves the picked piece here. Otherwise a generator or a bread basket drops a
     /// piece and an item is picked.
     func tapCell(_ c: Coord) {
+        noteTouch()
         if let from = selected {
             selected = nil
             if from != c {
@@ -187,17 +192,20 @@ final class GameModel {
 
     /// Picks up any piece, generators included, so the next tap moves it. Used by long press and VoiceOver.
     func pick(_ c: Coord) {
+        noteTouch()
         guard state.board[c] != nil else { return }
         selected = c
     }
 
     /// The end of a drag from `a` to `b`.
     func drop(from a: Coord, to b: Coord) {
+        noteTouch()
         selected = nil
         report(state.move(from: a, to: b), from: a, byDrag: true)
     }
 
     func newGame() {
+        noteTouch()
         state = GameState.newGame()
         selected = nil
         notice = nil
@@ -213,6 +221,13 @@ final class GameModel {
         // The level card no longer covers the screen. Nothing waits any more, so this only works out the cover again.
         updateCover()
         save()
+    }
+
+    /// Counts a touch on the board screen, so the idle nudge waits 10 seconds again (phase 5 spec section 3, phase 5A plan
+    /// D11). The board actions call it themselves; the board view calls it for a touch that reaches no action, like a drag
+    /// that ends in a gap.
+    func noteTouch() {
+        touchCount += 1
     }
 
     /// Called by the views when a sheet or dialog opens over the screen (`true`) and when it closes (`false`). Closing tells
@@ -288,6 +303,7 @@ final class GameModel {
 
     /// Sends the picked top tier item into storage.
     func sendSelectedToTown() {
+        noteTouch()
         guard let c = selected else { return }
         selected = nil
         // Storage room depends on a finished Warehouse, so a build that ended while the app was closed counts.
@@ -699,6 +715,7 @@ final class GameModel {
 
     /// A tap on the energy count: says how long until energy is full.
     func tapEnergy() {
+        noteTouch()
         guard let reading = energyNow() else { return }
         show(.energy, EnergyText.banner(reading))
     }
