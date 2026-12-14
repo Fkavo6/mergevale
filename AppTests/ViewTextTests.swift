@@ -192,6 +192,30 @@ final class ViewTextTests: XCTestCase {
         XCTAssertEqual(LevelUpCard.continueLabel, "Continue")
     }
 
+    // MARK: Settings
+
+    func testTheSettingsSheetUsesTheseWords() {
+        XCTAssertEqual(SettingsSheet.title, "Settings")
+        XCTAssertEqual(SettingsSheet.soundEffects, "Sound effects")
+        XCTAssertEqual(SettingsSheet.music, "Music")
+        XCTAssertEqual(SettingsSheet.haptics, "Haptics")
+        XCTAssertEqual(SettingsSheet.close, "Close")
+    }
+
+    func testStartOverInSettingsAsksTheSameQuestionAsTheOldNewGameButton() {
+        XCTAssertEqual(SettingsSheet.startOver, "Start over")
+        XCTAssertEqual(SettingsSheet.startOverQuestion, "Start over?")
+        XCTAssertEqual(SettingsSheet.startOverMessage, "This clears the board, the town, storage and coins.")
+        XCTAssertEqual(SettingsSheet.cancel, "Cancel")
+    }
+
+    func testTheNotesRowTurnsNotesOnUntilTheSystemHasAskedThenOpensTheSettingsApp() {
+        XCTAssertEqual(SettingsSheet.notesRowTitle(.neverAsked), "Turn on notes")
+        XCTAssertEqual(SettingsSheet.notesRowHint(.neverAsked), "Asks whether Mergevale may send notes")
+        XCTAssertEqual(SettingsSheet.notesRowTitle(.asked), "Notification settings")
+        XCTAssertEqual(SettingsSheet.notesRowHint(.asked), "Opens Mergevale in the Settings app")
+    }
+
     // MARK: Drop point
 
     /// A 400 by 500 grid view at (16, 100) with 44 point tiles: the tiles are 352 by 440, so they start at (40, 130).
