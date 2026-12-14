@@ -26,7 +26,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 
 - [x] 5A-00 general, sonnet: Set up the work folder, branch and test baselines (needs S-00, Flynn) (2026-12-14)
 - [x] 5A-01 build, sonnet: Branch and core pair finder (needs 5A-00) (2026-12-14)
-- [ ] 5A-02 build, sonnet: Feel log and board events (needs 5A-01)
+- [x] 5A-02 build, sonnet: Feel log and board events (needs 5A-01) (2026-12-14)
 - [ ] 5A-03 build, sonnet: Town feel events and holding them under a cover (needs 5A-02)
 - [ ] 5A-04 build, sonnet: Level moment as a cover (needs 5A-03)
 - [ ] 5A-05 build, sonnet: Feel switches in the settings store (needs 5A-04)
