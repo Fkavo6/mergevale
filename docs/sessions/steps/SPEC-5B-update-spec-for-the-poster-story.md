@@ -13,6 +13,8 @@ The phase 5 spec's 5B part (sections 5.1 to 5.4, 7, 9 and 11 as needed) describe
 
 ## Read
 
+From the plan procedure, use the "Spec steps" part.
+
 - docs/superpowers/specs/2026-12-13-phase-5-polish-and-story-design.md, sections 1, 3, 3.1, 5, 7, 9, 11, 12
 - docs/story/chapter-1-cast-poster.md
 - docs/story/name-shortlist-2026-12-13.md (Status line only)

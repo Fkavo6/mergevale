@@ -13,6 +13,8 @@ The 5B plan is reviewed, split into one file per task, and every task has a step
 
 ## Read
 
+From the plan procedure, use the "Plan steps" items 5 to 8.
+
 - the 5B plan file named in docs/sessions/logs/5B-P1.md
 
 ## Done when

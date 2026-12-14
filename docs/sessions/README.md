@@ -11,7 +11,11 @@ Every piece of work to launch is a small step in `ROADMAP.md`. Each step runs in
 
 Already inside Claude Code? `/clear` then `/next-step` does the same in the current session window, but keeps the model you are on.
 
-Pause or resume: tell any session "pause the build" or "resume the build"; it sets `Paused:` in `STATE.md`. While paused, only the steps listed there run.
+Pause or resume: tell any session "pause the build" or "resume the build"; it records `Paused:` in `STATE.md` (in its step's last commit, or in a `State:` commit if no step ran). While paused, only the steps listed there run.
+
+Answers: when a step waits on you, `STATE.md` lists it under Waiting on Flynn. Answer in any session ("NM-01: a"); the session writes your answer into the step file and STATE, so the step can run.
+
+For sessions: A change to STATE outside a step (pause, resume, or Flynn's answer to a waiting step, which is also written into that step file) is committed on its own: `git add` STATE (and the step file), message `State: <what changed>`, with the trailers. Then the session stops or runs `/next-step`.
 
 ## Files
 

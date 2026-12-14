@@ -10,6 +10,7 @@ Task file: docs/superpowers/plans/2026-12-13-phase-5a-feel-and-sound/task-17-fin
 
 ## Read
 
+- docs/sessions/procedures/build.md (the finish task's code and doc changes go through Codex the same way)
 - docs/superpowers/plans/2026-12-13-phase-5a-feel-and-sound/99-after-the-tasks.md (carried to 5B, writers' notes)
 - docs/superpowers/plans/2026-12-13-phase-5a-feel-and-sound/00-contract.md
 - docs/superpowers/plans/2026-12-13-phase-5a-feel-and-sound/task-17-finish-version-full-test-run-walkthrough.md

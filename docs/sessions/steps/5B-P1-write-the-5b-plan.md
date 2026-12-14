@@ -13,6 +13,8 @@ Gate: none
 
 ## Read
 
+From the plan procedure, use the "Plan steps" items 1 to 4.
+
 - docs/superpowers/specs/2026-12-13-phase-5-polish-and-story-design.md, sections 2, 3.1, 5, 7, 8, 10, 11
 - docs/superpowers/plans/2026-12-13-phase-5a-feel-and-sound/99-after-the-tasks.md ("Carried to the 5B plan")
 - docs/story/chapter-1-cast-poster.md

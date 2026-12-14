@@ -18,6 +18,11 @@ fi
 
 step="${1:-$(sed -n 's/^Next step: *//p' "$state" | head -n 1)}"
 [[ -n "$step" ]] || { print -u2 "No step given and no 'Next step:' line in $state"; exit 1; }
+if [[ "$step" == none* ]]; then
+  print "No step is ready: each open step waits on Flynn or on another step."
+  sed -n '/^## Waiting on Flynn/,/^## /p' "$state" | sed '$d'
+  exit 0
+fi
 files=( "$repo"/docs/sessions/steps/${step}-*.md(N) )
 
 model="${2:-}"

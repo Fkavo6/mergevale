@@ -4,7 +4,7 @@ Platform: iPhone first, built with SwiftUI (Flynn, 2026-12-13, "1a"); Android on
 
 How to read a line: `- [ ] <id> <type>, <session model>: <title> (needs <steps>)`. `[x]` means done, with the date. "Flynn" in needs means it waits for his answer or action. Each step has a file in `docs/sessions/steps/` (a session writes a missing one from `_template.md` when it reaches the line).
 
-Order rule: the next step is the first open line, top to bottom, whose needs are all ticked and that is not waiting on Flynn. `/end-step` applies it and writes the result into `STATE.md`.
+Order rule: the next step is the first open line, top to bottom, whose step needs are all ticked and that is not waiting on Flynn; if none qualifies, `Next step: none`. A step is waiting on Flynn when its ROADMAP needs include "Flynn" and his answer or yes is not yet recorded under `## Notes` in its step file (as `Flynn's answer (YYYY-MM-DD): ...`). Waiting steps are listed by id under `## Waiting on Flynn` in STATE, each with what he must do. While `Paused: yes`, only the steps STATE allows while paused qualify. `/end-step` applies the rule and writes the result into `STATE.md`.
 
 Phases further out have only their planning steps listed. Their build steps (`<phase>-01` onward) are written by that phase's split step, because the task list comes from its plan.
 

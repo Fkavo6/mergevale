@@ -12,13 +12,13 @@ Tests last run: core 273, app 279 (end of phase 4B, 2026-12-13); not run since.
 
 ## Paused
 
-Flynn paused building on 2026-12-13 ("3b"). Build steps (5A and later) do not start until Flynn says to resume; the session that hears it sets `Paused: no` here and commits.
+Flynn paused building on 2026-12-13 ("3b"). Build steps (5A and later) do not start until Flynn says to resume; the session that hears it sets `Paused: no` here (see the README for how STATE changes are committed).
 Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 
 ## Waiting on Flynn
 
-- API-00: run `ant auth login` in Terminal, then credits (coached in the chat on 2026-12-13).
-- 5A-00: yes or no to adding `~/Documents/GitHub` to ai-bridge's allowed code folders and removing the side copy `~/repositories/mergevale-5a`.
+- API-00: run `ant auth login` in the Terminal app and buy or claim API credits; the API-00 session (haiku) coaches it and checks the result.
+- 5A-00 (also needs resume): yes or no to adding `~/Documents/GitHub` to ai-bridge's allowed code folders and removing the side copy `~/repositories/mergevale-5a`.
 - NM-01: the game name (shortlist in `docs/story/name-shortlist-2026-12-13.md`).
 - Resume the build when ready.
 
