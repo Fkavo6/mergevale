@@ -1,6 +1,6 @@
 # Game name shortlist (for the "Make the Poster True" premise)
 
-Status: waiting on Flynn's pick (step NM-01). Checked 2026-12-13. "No match" means the searches below found nothing with that title; it is not a trademark clearance.
+Status: Flynn picked Printwick (option 1, "2a", recorded 2026-12-13; step NM-01, recorded 2026-12-14). NM-01b (trademark and domain check) and NM-02 (rename) stay open. Checked 2026-12-13. "No match" means the searches below found nothing with that title; it is not a trademark clearance.
 
 ## Shortlist (recommended first)
 
