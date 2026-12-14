@@ -254,6 +254,29 @@ final class GameModelNotesTests: XCTestCase {
         XCTAssertEqual(model.notice?.text, "Cottage finished!")
     }
 
+    func testALevelReachedUnderTheNotesCardShowsItsLevelCardAfterTheAnswer() throws {
+        // The second cottage is being built when the third's last part goes in, so the third waits for a builder, which
+        // opens the notes card. A day later both have finished: 3 cottages, level 2, found while the card still asks.
+        var g = gameWithFirstCottage()
+        addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        addBlueprint(.cottage, at: Coord(4, 0), partsIn: 3, to: &g)
+        let model = try makeModel(g)
+        model.tapStorage(0)
+        model.tapTownTile(Coord(4, 0))
+        XCTAssertTrue(model.isAskingAboutNotes)
+        clock.now = clock.now.addingTimeInterval(86_400)
+        model.catchUp()
+        XCTAssertNil(model.levelMoment, "the level card does not open over the notes card")
+        model.answerNotesAsk(yes: false)
+        XCTAssertEqual(model.levelMoment?.level, 2, "it opens when the notes card closes")
+        XCTAssertEqual(model.notice?.text, "All parts are in. The cottage waits for a builder.", "the news still waits")
+        model.closeLevelMoment()
+        XCTAssertEqual(
+            model.notice?.text,
+            "2 buildings finished! Town level 2! Energy refilled. The Warehouse blueprint is free to build. The Flower basket has arrived."
+        )
+    }
+
     func testTheCardAsksInTheSpecsWords() {
         XCTAssertEqual(NotesAskCard.question, "Get a note when energy is full or a build finishes?")
         XCTAssertEqual(NotesAskCard.yes, "Yes")

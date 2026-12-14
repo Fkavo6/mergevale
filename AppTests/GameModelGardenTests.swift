@@ -110,6 +110,7 @@ final class GameModelGardenTests: XCTestCase {
         XCTAssertNil(model.notice)
         clock.now = clock.now.addingTimeInterval(901)
         model.catchUp()
+        model.closeLevelMoment()
         XCTAssertEqual(model.notice?.text, "Cottage finished! Town level 3! Energy refilled. The Town Hall blueprint is free to build.")
         XCTAssertTrue(try saved().owns(.townhall))
     }
@@ -170,6 +171,7 @@ final class GameModelGardenTests: XCTestCase {
         let model = try makeModel(town(cottages: 6, storage: [parkBed]))  // 12 points: level 2
         model.tapStorage(0)
         model.tapTownTile(Coord(7, 9))
+        model.closeLevelMoment()
         XCTAssertEqual(model.notice?.kind, .townNews)
         XCTAssertEqual(model.notice?.text, "Town level 3! Energy refilled. The Town Hall blueprint is free to build.")
     }

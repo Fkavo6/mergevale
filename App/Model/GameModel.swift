@@ -27,6 +27,16 @@ final class GameModel {
     private(set) var townMode: TownMode = .idle
     /// True while the game's own card asks whether to send notes (phase 4 spec section 5.2).
     private(set) var isAskingAboutNotes = false
+    /// The New town level card while it shows, nil otherwise (phase 5 spec section 4.1, decision D4). It covers the screen
+    /// like a sheet: news found meanwhile waits until `closeLevelMoment()`.
+    private(set) var levelMoment: LevelMoment?
+    /// A level reached while something else covered the screen, shown as the card when that cover closes.
+    @ObservationIgnored private var heldLevel: LevelMoment?
+    /// The id of the newest level card.
+    @ObservationIgnored private var levelCount = 0
+    /// Counts up each time a level card that refilled energy closes, so the energy count pulses then (decision D5). Never
+    /// reset, not even by a new game, so a view keyed on it never pulses for nothing.
+    private(set) var energyPulse = 0
     /// The picture behind both screens: it follows the part the blueprint needs next (spec 2B section 4.6).
     var scene: SceneKind { SceneKind(nextPart: state.nextNeededPart) }
     /// The coins just collected, for the rising number over the cottage, or over the Town Hall for its daily gift.
@@ -64,9 +74,9 @@ final class GameModel {
     /// `caughtUpNow()` and cleared when the action ends, so it never reaches a later, unrelated banner.
     @ObservationIgnored private var catchUpText: String?
     /// True while something covers the screen: the Shop sheet, the Build menu or the Start over question (the views say so
-    /// through `setCovered`), the notes card, or the system's prompt after it. Every catch-up then (one with no tap, like a
-    /// build ending, and the one before an action) keeps its news in `heldNews` instead of showing it under the cover,
-    /// where it would time out unseen. Worked out in `updateCover`.
+    /// through `setCovered`), the notes card, the system's prompt after it, or the level card (phase 5 decision D4). Every
+    /// catch-up then (one with no tap, like a build ending, and the one before an action) keeps its news in `heldNews`
+    /// instead of showing it under the cover, where it would time out unseen. Worked out in `updateCover`.
     @ObservationIgnored private var isCovered = false
     /// What the views last said through `setCovered`, kept apart from the card and the system prompt so neither closing
     /// uncovers a sheet that is still open.
@@ -197,7 +207,11 @@ final class GameModel {
         // The old game's moments must not play on the new board. `feelCount` keeps counting, so no id comes back.
         feels = []
         heldFeels = []
+        levelMoment = nil
+        heldLevel = nil
         unseenSentCount = 0
+        // The level card no longer covers the screen. Nothing waits any more, so this only works out the cover again.
+        updateCover()
         save()
     }
 
@@ -209,11 +223,29 @@ final class GameModel {
         updateCover()
     }
 
-    /// Works out `isCovered` (and its observed copy `isScreenCovered`) from the views, the notes card and the system
-    /// prompt. When nothing covers the screen any more, the feel events that waited are logged and the news that waited
-    /// is told, so the sound, the haptic and the banner come together (phase 5 decision D3).
+    /// The level card closed: its Continue button, a tap or the escape gesture (phase 5 spec section 4.1). A refill pulses
+    /// the energy count now that it can be seen (decision D5), and what waited behind the card follows: a level card that
+    /// waited, or the feel events and the banner.
+    func closeLevelMoment() {
+        guard let moment = levelMoment else { return }
+        levelMoment = nil
+        if moment.energyRefilled {
+            energyPulse += 1
+        }
+        updateCover()
+    }
+
+    /// Works out `isCovered` (and its observed copy `isScreenCovered`) from the views, the notes card, the system prompt
+    /// and the level card. A level that waited behind another cover becomes the card first (decision D4), and the news
+    /// keeps waiting behind it. When nothing covers the screen any more, the feel events that waited are logged and the
+    /// news that waited is told, so the sound, the haptic and the banner come together (phase 5 decision D3).
     private func updateCover() {
-        let covered = viewCovered || isAskingAboutNotes || awaitingSystemAnswer
+        let otherCover = viewCovered || isAskingAboutNotes || awaitingSystemAnswer
+        if !otherCover, levelMoment == nil, let waiting = heldLevel {
+            heldLevel = nil
+            levelMoment = waiting
+        }
+        let covered = otherCover || levelMoment != nil
         if covered, !isCovered {
             noticeIDAtCover = notice?.id
         }
@@ -307,13 +339,19 @@ final class GameModel {
     /// refilled. The Warehouse blueprint is free to build. The Flower basket has arrived." A generator that waits for a
     /// cell is announced when it lands.
     private func milestoneText(_ news: MilestoneNews) -> String? {
-        let levels = news.levels.map { "Town level \($0)!" }
+        let sentences = news.levels.map { "Town level \($0)!" } + milestoneLines(news)
+        return sentences.isEmpty ? nil : sentences.joined(separator: " ")
+    }
+
+    /// The milestone sentences that follow the levels, in banner order: "Energy refilled.", the blueprints that are free
+    /// now, the generators that arrived, then the sentence that energy is on. The level card shows them one per line
+    /// (phase 5 decision D4).
+    private func milestoneLines(_ news: MilestoneNews) -> [String] {
         let refilled = news.energyRefilled ? [EnergyText.refilled] : []
         let free = news.unlocked.map { "The \(Catalog.building($0).name) blueprint is free to build." }
         let arrived = news.landed.map { "The \(Catalog.generator($0.chain).name) has arrived." }
         let started = news.energyStarted ? [EnergyText.started] : []
-        let sentences = levels + refilled + free + arrived + started
-        return sentences.isEmpty ? nil : sentences.joined(separator: " ")
+        return refilled + free + arrived + started
     }
 
     /// What to tell the player about what a catch-up found (phase 3 spec section 4.3), nil when nothing happened. First the
@@ -335,6 +373,31 @@ final class GameModel {
     private func feelEvents(_ news: MilestoneNews) -> [FeelEvent] {
         Self.landedFeels(news.landed)
             + (news.energyStarted ? [FeelEvent.energyStarted] : [])
+    }
+
+    /// Makes the New town level card for the levels in `news` (phase 5 decision D4): one card for the highest level, with
+    /// every line. With nothing covering the screen it shows at once and becomes the cover, so the banner and the feel
+    /// events found with it wait until it closes. Under another cover (a sheet, the notes card, a card already showing) it
+    /// waits in `heldLevel`, and a second level found meanwhile joins it: one card for the highest level, every line once.
+    /// Nothing happens when no level was reached. Every news path calls it before it logs or tells anything.
+    private func recordLevels(_ news: MilestoneNews) {
+        guard let reached = news.levels.max() else { return }
+        levelCount += 1
+        var level = reached
+        var lines = milestoneLines(news)
+        var refilled = news.energyRefilled
+        if let waiting = heldLevel {
+            level = max(waiting.level, level)
+            lines = waiting.lines + lines.filter { !waiting.lines.contains($0) }
+            refilled = refilled || waiting.energyRefilled
+        }
+        let moment = LevelMoment(id: levelCount, level: level, lines: lines, energyRefilled: refilled)
+        if isCovered {
+            heldLevel = moment
+        } else {
+            levelMoment = moment
+            updateCover()
+        }
     }
 
     private func finishedText(_ ids: [Int]) -> String? {
@@ -554,8 +617,8 @@ final class GameModel {
     // MARK: Builders
 
     /// Brings the town up to now (phase 3 spec section 4.3): builds that ended are finished, waiting ones start, and
-    /// milestones are handed out. What happened becomes one banner; the game is saved when anything changed. While a sheet
-    /// or dialog covers the screen the banner waits until it closes (see `setCovered`).
+    /// milestones are handed out. What happened becomes one banner; the game is saved when anything changed. While a
+    /// sheet, a dialog or the level card covers the screen the banner waits until it closes (see `setCovered`).
     func catchUp() {
         guard let text = catchUp(at: clock()) else { return }
         if isCovered {
@@ -574,6 +637,7 @@ final class GameModel {
         if state != before {
             save()
         }
+        recordLevels(news.milestones)
         emit(caughtUp: feelEvents(news))
         return newsText(news)
     }
@@ -807,8 +871,9 @@ final class GameModel {
             save()
         case .decorPlaced(_, let news):
             save()
+            recordLevels(news)
             emit(caughtUp: feelEvents(news))
-            if let text = milestoneText(news) { show(.townNews, text) }
+            if let text = milestoneText(news) { tell(.townNews, text) }
         case .doesNotFit:
             let name = kind.map { Catalog.building($0).name } ?? "piece"
             show(.notAllowed, "The \(name) does not fit there.")
@@ -826,8 +891,9 @@ final class GameModel {
         case .allPartsIn(let id, let found):
             if found.finished.contains(id) {
                 // The town's first cottage takes no time, so it is finished already.
+                recordLevels(found.milestones)
                 emit(caughtUp: feelEvents(found))
-                if let text = newsText(found) { show(.townNews, text) }
+                if let text = newsText(found) { tell(.townNews, text) }
             } else if let spec = state.town.building(id: id)?.spec,
                       case .beingBuilt(let endsAt)? = state.town.building(id: id)?.buildState {
                 show(.townNews, "The \(spec.nameInSentence) is being built. Ready in \(BuildTime.short(endsAt.timeIntervalSince(now))).")
@@ -907,6 +973,20 @@ final class GameModel {
         catchUpText = nil
         noticeCount += 1
         notice = Notice(id: noticeCount, kind: kind, text: full)
+    }
+
+    /// Tells news that an action found itself (the first cottage's instant finish, a Park bed's Charm): a banner now, or,
+    /// while something covers the screen (the level card included), held with the other news until `updateCover` tells
+    /// it as town news (phase 5 decision D4). Like `show`, it puts the text the action's catch-up showed first and uses
+    /// it up, so the banner after the card reads as it would have with no card.
+    private func tell(_ kind: Notice.Kind, _ text: String) {
+        guard isCovered else {
+            show(kind, text)
+            return
+        }
+        let full = catchUpText.map { "\($0) \(text)" } ?? text
+        catchUpText = nil
+        heldNews = joinedOptional(heldNews, full)
     }
 
     /// Adds `events` to the feel log at once, in order, each with the next id, and drops the oldest past `feelLogSize`.
