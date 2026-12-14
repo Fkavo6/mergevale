@@ -2,8 +2,8 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: ST-01
-Paused: yes
+Next step: 5A-00
+Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5
 Last step done: S-00
@@ -12,13 +12,12 @@ Tests last run: core 273, app 279 (end of phase 4B, 2026-12-13); not run since.
 
 ## Paused
 
-Flynn paused building on 2026-12-13 ("3b"). Build steps (5A and later) do not start until Flynn says to resume; the session that hears it sets `Paused: no` here (see the README for how STATE changes are committed).
+Flynn resumed building on 2026-12-14 ("resume building"); it had been paused since 2026-12-13 ("3b"). Next step set to 5A-00 so building starts now; after it the ROADMAP order rule runs the short story and name steps above 5A (ST-01, NM-01, NM-01b), so Flynn's cast questions reach him early, then 5A-01 onward. If Flynn pauses again, this list applies:
 Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 
 ## Waiting on Flynn
 
 - API-00: run `ant auth login` in the Terminal app and buy or claim API credits; the API-00 session (haiku) coaches it and checks the result.
-- Resume the build when ready (5A-00 is the first build step; its folder answer is recorded).
 
 ## Open issues
 
