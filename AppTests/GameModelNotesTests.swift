@@ -1,4 +1,5 @@
 import MergevaleCore
+import UserNotifications
 import XCTest
 @testable import Mergevale
 
@@ -22,6 +23,16 @@ final class GameModelNotesTests: XCTestCase {
         }
         func scheduleIfAllowed(_ notes: [PlannedNote]) { scheduled.append(notes) }
         func removeAll() { removals += 1 }
+        /// What `readStatus` answers, a moment later on the main actor as the system does.
+        var status: NotesStatus = .asked
+        func readStatus(then: @escaping @MainActor @Sendable (NotesStatus) -> Void) {
+            let status = self.status
+            Task { @MainActor in then(status) }
+        }
+    }
+    /// Set by a callback the model calls on the main actor.
+    @MainActor private final class Flag {
+        var isSet = false
     }
     private let clock = Clock()
     private let notes = FakeNotes()
@@ -275,6 +286,66 @@ final class GameModelNotesTests: XCTestCase {
             model.notice?.text,
             "2 buildings finished! Town level 2! Energy refilled. The Warehouse blueprint is free to build. The Flower basket has arrived."
         )
+    }
+
+    // MARK: The Settings row (phase 5 spec section 4.4, contract D19)
+
+    func testTheSettingsRowReadsWhetherTheSystemWasEverAsked() async throws {
+        let model = try makeModel(gameWithFirstCottage())
+        notes.status = .neverAsked
+        let before = await model.notesStatus()
+        XCTAssertEqual(before, .neverAsked)
+        notes.status = .asked
+        let after = await model.notesStatus()
+        XCTAssertEqual(after, .asked)
+    }
+
+    func testWithoutANoteCenterTheSettingsRowOnlyOpensTheSettingsApp() async throws {
+        try JSONEncoder().encode(gameWithFirstCottage()).write(to: saveURL)
+        let clock = self.clock
+        let model = GameModel(saveURL: saveURL, clock: { clock.now })
+        let status = await model.notesStatus()
+        XCTAssertEqual(status, .asked)
+        model.turnOnNotes {}
+        XCTAssertNil(askedFlag, "nothing is asked and nothing is kept")
+    }
+
+    func testOnlyANotDeterminedAnswerCountsAsNeverAsked() {
+        XCTAssertEqual(SystemNoteCenter.status(for: .notDetermined), .neverAsked)
+        XCTAssertEqual(SystemNoteCenter.status(for: .denied), .asked)
+        XCTAssertEqual(SystemNoteCenter.status(for: .authorized), .asked)
+        XCTAssertEqual(SystemNoteCenter.status(for: .provisional), .asked)
+    }
+
+    func testTurnOnNotesShowsTheSystemPromptAndTheCardNeverAsksAfter() throws {
+        let model = try makeModel(game(energy: 0, countedSecondsAgo: 28))
+        model.turnOnNotes {}
+        XCTAssertEqual(notes.systemAsks, 1)
+        XCTAssertEqual(askedFlag, true)
+        notes.answerSystem?()
+        model.tapCell(GameState.toolShedStart)
+        XCTAssertEqual(model.notice?.text, "Out of energy. 1 more in 1 min 32 s.")
+        XCTAssertFalse(model.isAskingAboutNotes, "the card does not ask after the system has")
+    }
+
+    func testNewsWaitsForTheSystemPromptFromSettingsAndThenForTheSheet() throws {
+        var g = game(energy: 50)
+        let id = addBlueprint(.cottage, at: Coord(4, 6), partsIn: 4, to: &g)
+        if let i = g.town.buildings.firstIndex(where: { $0.id == id }) {
+            g.town.buildings[i].buildEndsAt = clock.now.addingTimeInterval(30)
+        }
+        let model = try makeModel(g)
+        let answered = Flag()
+        model.setCovered(true)
+        model.turnOnNotes { answered.isSet = true }
+        clock.now = clock.now.addingTimeInterval(31)
+        model.catchUp()
+        XCTAssertNotEqual(model.notice?.text, "Cottage finished!", "the system prompt covers the screen")
+        notes.answerSystem?()
+        XCTAssertTrue(answered.isSet, "the row hears when the prompt is answered")
+        XCTAssertNotEqual(model.notice?.text, "Cottage finished!", "the Settings sheet still covers the screen")
+        model.setCovered(false)
+        XCTAssertEqual(model.notice?.text, "Cottage finished!")
     }
 
     func testTheCardAsksInTheSpecsWords() {

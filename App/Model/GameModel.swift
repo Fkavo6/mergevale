@@ -752,6 +752,32 @@ final class GameModel {
         }
     }
 
+    /// Whether the system has asked about notes yet, for the Settings sheet's notes row (phase 5 spec section 4.4, contract
+    /// D19). With no note center there is nothing to ask, so the row only opens the Settings app.
+    func notesStatus() async -> NotesStatus {
+        guard let notes else { return .asked }
+        return await withCheckedContinuation { continuation in
+            notes.readStatus { continuation.resume(returning: $0) }
+        }
+    }
+
+    /// "Turn on notes" in the Settings sheet (contract D19): shows the system's prompt, as a yes on the notes card does,
+    /// and keeps the card from asking later. The prompt covers the screen, so news that comes meanwhile waits for it (and
+    /// for the sheet under it). `answered` runs once the prompt is answered, so the row can read the status again. With no
+    /// note center it does nothing.
+    func turnOnNotes(then answered: @escaping @MainActor @Sendable () -> Void) {
+        guard let notes else { return }
+        settings.set(true, forKey: Self.notesAskedKey)
+        awaitingSystemAnswer = true
+        updateCover()
+        notes.askSystem { [weak self] in
+            guard let self else { return }
+            self.awaitingSystemAnswer = false
+            self.updateCover()
+            answered()
+        }
+    }
+
     /// The notes to schedule when the app goes to the background (spec section 5.2): "Energy is full." when energy is on
     /// and below 100, at the game time it fills, then "<Building> is finished." for every build under way or waiting, at
     /// the moment it would finish, found by catching up a copy of the game one build end at a time. Each fires after its
