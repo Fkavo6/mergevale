@@ -36,7 +36,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [x] 5A-09 build, sonnet: Feel director, and sounds and haptics from RootView (needs 5A-08) (2026-12-14)
 - [x] 5A-10 build, sonnet: BoardGeometry, the board's cell math in one testable place (needs 5A-09) (2026-12-14)
 - [x] 5A-11 build, sonnet: Board motion (needs 5A-10) (2026-12-14)
-- [ ] 5A-12 build, sonnet: Town motion (coins fly to a rolling count, buildings settle with a dust puff, the energy count pulses) (needs 5A-11)
+- [x] 5A-12 build, sonnet: Town motion (coins fly to a rolling count, buildings settle with a dust puff, the energy count pulses) (needs 5A-11) (2026-12-14)
 - [ ] 5A-13 build, sonnet: Level card (needs 5A-12)
 - [ ] 5A-14 build, sonnet: Town tab badge (needs 5A-13)
 - [ ] 5A-15 build, sonnet: Idle nudge (needs 5A-14)
