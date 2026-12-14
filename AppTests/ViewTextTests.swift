@@ -271,4 +271,12 @@ final class ViewTextTests: XCTestCase {
             "Reduce Motion: the count changes at once"
         )
     }
+
+    // MARK: Tabs (phase 5 decision D8)
+
+    func testTheTabsAreTheBoardThenTheTownWithTheirNamesAndIcons() {
+        XCTAssertEqual(RootTab.allCases, [.board, .town])
+        XCTAssertEqual(RootTab.allCases.map(\.title), ["Board", "Town"])
+        XCTAssertEqual(RootTab.allCases.map(\.systemImage), ["square.grid.3x3.fill", "house.fill"])
+    }
 }

@@ -12,15 +12,28 @@ struct RootView: View {
     /// Plays each new moment's sound and returns its haptic, once (phase 5 decision D2).
     let director: FeelDirector
     @Environment(\.scenePhase) private var scenePhase
+    /// The tab on screen. The app always opens on the Board.
+    @State private var tab: RootTab = .board
     /// The haptic to play next. Each one gets a new number, so the same haptic twice in a row still plays.
     @State private var haptic: HapticBeat?
 
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             ContentView(model: model)
-                .tabItem { Label("Board", systemImage: "square.grid.3x3.fill") }
+                .tabItem { Label(RootTab.board.title, systemImage: RootTab.board.systemImage) }
+                .tag(RootTab.board)
             TownView(model: model)
-                .tabItem { Label("Town", systemImage: "house.fill") }
+                .tabItem { Label(RootTab.town.title, systemImage: RootTab.town.systemImage) }
+                .tag(RootTab.town)
+                // The pieces sent from the board since the town was last open (phase 5 decision D8). SwiftUI shows no
+                // badge for 0.
+                .badge(model.unseenSentCount)
+        }
+        // Opening the Town tab clears its badge.
+        .onChange(of: tab) { _, shown in
+            if shown == .town {
+                model.townSeen()
+            }
         }
         // While the notes card asks or the level card shows, VoiceOver cannot reach the screens or the tab bar behind it.
         .accessibilityHidden(model.isAskingAboutNotes || model.levelMoment != nil)
@@ -111,4 +124,27 @@ private struct HapticBeat: Equatable {
     let number: Int
     /// The haptic to play.
     let feedback: SensoryFeedback
+}
+
+/// The two tabs of the bar at the bottom (spec section 6), so RootView knows which one is on screen: opening the Town
+/// tab clears its badge (phase 5 decision D8).
+enum RootTab: Hashable, CaseIterable {
+    case board
+    case town
+
+    /// The tab's name under its icon.
+    var title: String {
+        switch self {
+        case .board: "Board"
+        case .town: "Town"
+        }
+    }
+
+    /// The tab's SF Symbol.
+    var systemImage: String {
+        switch self {
+        case .board: "square.grid.3x3.fill"
+        case .town: "house.fill"
+        }
+    }
 }

@@ -512,4 +512,21 @@ final class GameModelFeelTests: XCTestCase {
         XCTAssertEqual(model.feels, [], "the old town's finish does not play in the new game")
         XCTAssertNil(model.notice)
     }
+
+    // MARK: Town tab badge (Task 14)
+
+    func testAfterTheTownIsSeenALookWithNothingSentKeepsNoBadgeAndTheNextSendShowsOne() throws {
+        let timberWall = Item(chain: .lumber, tier: 6)
+        var g = GameState.newGame()
+        g.board[Coord(0, 1)] = .item(timberWall)
+        g.board[Coord(1, 1)] = .item(timberWall)
+        let model = try makeModel(g)
+        model.sendToTown(from: Coord(0, 1))
+        model.townSeen()
+        XCTAssertEqual(model.unseenSentCount, 0, "opening the town clears the badge")
+        model.townSeen()
+        XCTAssertEqual(model.unseenSentCount, 0, "a second look with nothing sent changes nothing")
+        model.sendToTown(from: Coord(1, 1))
+        XCTAssertEqual(model.unseenSentCount, 1, "the next piece sent shows a badge of 1, not 2")
+    }
 }
