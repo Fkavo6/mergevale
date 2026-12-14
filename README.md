@@ -85,7 +85,7 @@ In Xcode, pick an iPhone simulator and press Run.
 - A stored Park bed goes where it is tapped or dragged: on grass it is decor (more Charm); on the Town Hall blueprint it is the last part. Other blueprints do not use it.
 - The Town Hall is 3 by 3: 4 Timber walls, 3 Stone foundations, 2 Roofs and a Park bed, then 4 hours of building. The meadow scene shows while it needs its Park bed, and a bread basket then drops Flowers.
 - A finished Town Hall gives a second builder, so two buildings can be built at once, and a gift once per calendar day: tap its gift bubble for 25 coins and a bread basket.
-- Catch-up news that comes while the Shop, the Build menu or the Start over question is open waits until it closes. Banners can run to 3 lines and stay longer when they are long (up to 8 seconds).
+- Catch-up news that comes while the Shop, the Build menu or the Settings sheet is open waits until it closes. Banners can run to 3 lines and stay longer when they are long (up to 8 seconds).
 - A 3A save loads with its town level told once in a banner when the app opens (and the Flower basket, if the town has reached level 2).
 
 ## Energy (phase 4A)
@@ -93,7 +93,7 @@ In Xcode, pick an iPhone simulator and press Run.
 - Generator taps are free until the town's first cottage is finished. Then energy turns on, full at 100, and the banner says "Energy is on: each tap uses 1, and 1 comes back every 2 min."
 - Each generator tap uses 1. With none left the tap is refused with "Out of energy. 1 more in 1 min 32 s." Bread basket taps, merges and the town use no energy.
 - 1 comes back every 2 minutes up to 100, also while the app is closed. Each new town level fills it ("Energy refilled.").
-- The bolt and number sit beside the coins on the board. Tapping them shows how long until energy is full. To make room, New game is now a round arrow icon (VoiceOver still reads "New game", and it still asks first).
+- The bolt and number sit beside the coins on the board. Tapping them shows how long until energy is full. To make room, New game became a round arrow icon; since 5A the Settings gear has that spot and Start over is in Settings (it still asks first).
 - Saves are version 6. Older saves load with energy off; a town that already has a finished cottage turns it on, full, the first time it opens.
 
 ## Game clock and notes (phase 4B)

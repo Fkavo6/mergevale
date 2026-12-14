@@ -2,7 +2,7 @@
 
 Drafted 2026-12-12, adapted from TileStride's `docs/RELEASING.md` (repo `Fkavo6/wendway`), which uploads to the same Apple team.
 
-Status: 0.3.0 (1) UPLOADED 2026-12-13 from the archive of commit `4c7e764` (phase 3B, merged into `main` as PR #2). Processing finished: TestFlight shows build 1 of version 0.3.0 as "Ready to Submit", expiring in 90 days (checked 2026-12-13). No tester groups yet. 0.4.0 (1) UPLOADED 2026-12-13 from the archive of commit `5823df6` (phase 4B, PR #4), for internal testers only (Flynn, 2026-12-13). Adding testers needs his yes (given 2026-12-13 for himself; not done yet because App Store Connect was signed out in Chrome). The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log).
+Status: 0.3.0 (1) UPLOADED 2026-12-13 from the archive of commit `4c7e764` (phase 3B, merged into `main` as PR #2). Processing finished: TestFlight shows build 1 of version 0.3.0 as "Ready to Submit", expiring in 90 days (checked 2026-12-13). No tester groups yet. 0.4.0 (1) UPLOADED 2026-12-13 from the archive of commit `5823df6` (phase 4B, PR #4), for internal testers only (Flynn, 2026-12-13). Adding testers needs his yes (given 2026-12-13 for himself; not done yet because App Store Connect was signed out in Chrome). The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log). 0.5.0 (1) (phase 5A, feel and sound) is built on `phase-5a`, not archived; its TestFlight upload (step 5A-TF) needs Flynn's yes.
 
 Rule for Claude: do not run any upload or submit step without Flynn's explicit yes in chat for that step. Registering the App ID, creating the App Store Connect record, adding testers and submitting for Beta App Review each need their own yes.
 
@@ -99,13 +99,34 @@ On the first tester build (after phase 4B), also try:
 - Generator taps are free until the first cottage is finished. Its banner then says energy is on, and a bolt with 100 shows beside the coins.
 - Tap generators until energy runs out: "Out of energy. 1 more in ..." shows, and a bread basket still gives pieces. Tap the bolt to see how long until it is full.
 - Leave the app closed for a while: energy comes back, 1 every 2 minutes. Reaching a new town level fills it ("Energy refilled.").
-- New game is now the round arrow at the top right; it still asks before starting over.
-- Run out of energy, or put the last part into a second cottage: a card asks about notes. Yes shows the system prompt; Not now does not ask again, also after New game.
+- Start over is in Settings (the gear at the top right of the board, from 0.5.0); it still asks before starting over.
+- Run out of energy, or put the last part into a second cottage: a card asks about notes. Yes shows the system prompt; Not now does not ask again, also after Start over.
 - With notes allowed, start a build or spend some energy and leave the app: a note says "Cottage is finished." or "Energy is full." at about the right time. Open the app: leftover notes are gone.
 - Clock check, in this order: open 0.4.0 once with the clock on automatic (the very first launch has no saved game time, so it takes the phone's clock as it is). Then, online, push the phone's clock a few hours forward and open the app: builds and energy do not jump. Then restart the phone with the clock still pushed forward, wait until a page loads in Safari, and open the app: they still do not jump. Set the clock back to automatic afterwards. If builds did jump, game time stays ahead until real time catches up, and only deleting the app resets it. In Console (the phone selected, subsystem com.dunewaterstudio.mergevale), the line "Restart id readable: true" or "false" shows at launch. Known gap: opening the app before the network is up after a restart (within about 4 seconds) counts as offline and lets a pushed clock in.
 - Right after a restart, tap a generator at once: "Checking the time. Try again in a moment." may show for a moment, then taps work.
 
+On the 0.5.0 build (phase 5A), also try:
+
+- Tap a generator: the piece arcs to its cell and the generator squashes. Merge two pieces: they pull together and the new one pops with a sparkle, bigger for higher tiers. Each has its sound, and a merge to tier 5 or 6 a stronger tap.
+- Tap a generator with no energy or a full board: it shakes once, with a soft warning buzz.
+- Send a top tier piece to the town: it flies toward the Town tab, which shows a number until you open it.
+- Collect a cottage's coins: they fly to the coin count, which rolls up. Watch a build finish on the Town tab: a dust puff.
+- Reach a new town level: a card with the level and what it brought, and confetti; Continue closes it, and the energy count on the board pulses the next time you open it.
+- Leave the board alone for 10 seconds: two pieces that can merge wiggle once.
+- The gear opens Settings: Sound effects, Haptics, notes, Start over. Turn each switch off and check it stays off after closing the app. The phone's silent switch mutes the game, and music from another app keeps playing.
+- Turn on Reduce Motion (Settings, Accessibility, Motion): pieces fade instead of flying, nothing shakes or wiggles, the level card has no confetti.
+
 ## Run log
+
+2026-12-14 (branch `phase-5a`, 0.5.0 (1), not archived):
+- Core 282 tests and app 469 tests, 0 failures, on the spare iPhone 17e simulator (E4EC7AA6).
+- The owner's backup (phase 1 board) still decodes with the 5A core, with energy off.
+- Compliance scan (rule pack v2.5.1): 0 critical. 2 high: the known missing privacy policy reference in the app's sources (the policy is live on the studio site), and "On-Demand Resources", which points at a build data file in `.build/dd-release`, not at the app. 3 medium: a fixed size icon in the Settings sheet, haptics (flagged from a dSYM file), and the 2026 age rating questions in App Store Connect.
+- A throwaway UI test (not committed) drove the walkthrough on the spare iPhone 17e with screen recordings, from a fresh install and from a seeded save. Seen: a new piece arcs from the generator to its cell; a tap merge pulls the two pieces together, then the new piece pops with sparkles (frame by frame, the new piece never shows before the motion starts); a drag merge pops; a refused tap moves the generator for about a third of a second and shows "Out of energy. 1 more in 59 s."; Send to town flies a copy down and to the right, and the Town tab shows 1 until it is opened; collected coins fly up to the count, which reads 20; a cottage finishing on the Town tab settles in with a dust puff and "Cottage finished!"; the level card shows Town level 2 with its three lines and confetti, ignores a tap 0.37 s after it opens, closes on Continue, and the "Town level 2!" banner follows; the energy count pulses about 0.4 s after the Board tab opens; the idle wiggle plays once about 10 s after the board shows and once more 10 s after a touch, then not again for 15 s.
+- Settings: Sound effects and Haptics switches, no Music switch, Turn on notes, Start over. Sound effects turned off stays off after quitting the app. Close and a swipe down both close the sheet. Turn on notes shows the system prompt; after Don't Allow the row reads Notification settings, and Mergevale's page in the Settings app shows Notifications Off. Start over asks first (on iOS 27 the question is a popover with no Cancel button; a tap outside it cancels), and confirming closes the sheet and starts a new game.
+- Reduce Motion on: new pieces fade in at their cell; merges fade in with no pull, pop or sparkle; a sent piece fades where it was and the Town tab still shows 1; coins change with no flight; the finished cottage fades in with no dust puff; the level card has no confetti; no idle wiggle came in 30 s.
+- Text at xxxLarge and at the largest accessibility size: the header stays whole, the Settings sheet fits at half height (its text stops growing at xxxLarge), and the level card shows whole with Continue reachable.
+- Not checked: sound by ear and haptics (they need a real phone), the press shrink on buttons, a Shop buy (the save had no coins), the energy pulse staying off with Reduce Motion, VoiceOver itself (the UI test's element tree also lists views the code hides from VoiceOver, so it cannot stand in), the notes card on a first refusal (the walkthrough had already answered the system prompt), and iOS 17.
 
 2026-12-13 (upload of 0.4.0 (1), with Flynn's yes):
 - `xcodebuild -exportArchive ... -allowProvisioningUpdates` with `build/ExportOptions.plist` on the archive of `5823df6`: `Upload succeeded`, `** EXPORT SUCCEEDED **`. Log in `build/upload-0.4.0-1.log`. Processing not checked yet (App Store Connect signed out in Chrome).
