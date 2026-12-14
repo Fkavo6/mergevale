@@ -27,5 +27,6 @@ Coach Flynn one item per turn (he runs these in the Terminal app on the Mac, not
 
 ## Notes
 
+- Flynn's answer (2026-12-14): "i signed into the api". Checked the same day: `ant auth status` shows an active OAuth profile in his individual Console organization, workspace "Mergevale", no `ANTHROPIC_API_KEY` set. Item 1 is done; credits (item 2) are not confirmed yet, so ask about them, then run item 3.
 - Warn Flynn before item 1: if Claude Code ever says its own login is expiring or has ended, run `/login` in Claude Code first. Otherwise Claude Code can switch to this Console sign in without asking and bill the conversation to the Console account.
 - Never put an API key in this repo or in `~/.zshrc`; the sign in needs no key.

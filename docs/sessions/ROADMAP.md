@@ -12,7 +12,6 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 
 - [x] S-00 general, opus: Session system: CLAUDE.md, next and end skills, procedures, steps, launcher (2026-12-13)
 - [ ] API-00 general, haiku: Claude API sign in, credits and a test call (needs Flynn)
-- [ ] API-01 general, sonnet: Batch API helper script (needs API-00)
 
 ## Story and name (not building; allowed while the build is paused)
 
@@ -47,6 +46,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 
 ## Phase 5B: orders, story scenes, chapter 1, tutorial
 
+- [ ] API-01 general, sonnet: Batch API helper script (needs API-00; nothing before 5B uses it)
 - [ ] SPEC-5B plan, opus: Update the phase 5 spec for the poster story (needs ST-02, NM-01)
 - [ ] ART-01 art, sonnet: Character sheet drafts for the six villagers (needs ST-02)
 - [ ] ART-01b art, sonnet: Finish the character art Flynn picked (needs ART-01, Flynn)
