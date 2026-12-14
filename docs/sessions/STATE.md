@@ -2,12 +2,12 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: NM-01
+Next step: NM-01b
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5a
-Last step done: ST-01
-Last work commit: db5c63e
+Last step done: NM-01
+Last work commit: a4af27c
 Tests last run: core 273, app 279, 0 failures (5A-00 baseline, 2026-12-14, before any 5A code; API-00 and ST-01 changed no code).
 
 ## Paused
@@ -35,4 +35,4 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 - Claude API set up now for Batch jobs (Flynn, "2b"); every batch needs a cost estimate and his yes.
 - One step per session with this folder (Flynn, 2026-12-13).
 - Full autonomy inside this repo: commit, push, PR and merge after CI without asking; TestFlight, testers, site, money and outside changes still ask (Flynn, 2026-12-13, "3a"; see CLAUDE.md).
-- Steps allowed while paused kept as listed (Flynn, "4a"). Game name: Printwick (Flynn, "2a"; NM-01 records it).
+- Steps allowed while paused kept as listed (Flynn, "4a"). Game name: Printwick (Flynn, "2a"; recorded by NM-01, 2026-12-14). NM-01b and NM-02 stay open because the name changes.
