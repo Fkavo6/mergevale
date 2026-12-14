@@ -13,7 +13,6 @@ The `ant` command line tool (installed 2026-12-13, version 2.19.0) is signed in 
 
 ## Read
 
-- docs/sessions/procedures/general.md
 
 ## Do
 

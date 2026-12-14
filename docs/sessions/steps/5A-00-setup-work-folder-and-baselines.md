@@ -13,7 +13,6 @@ Codex can edit the main checkout, the 5A work happens on `phase-5a` in `/Users/f
 
 ## Read
 
-- docs/sessions/procedures/general.md
 - docs/sessions/STATE.md
 
 ## Do

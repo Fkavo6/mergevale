@@ -14,7 +14,8 @@ Task file: <path, build and phase-end steps only>
 
 ## Read
 
-- docs/sessions/procedures/<type>.md
+(The procedure for the Type is read first. List only the other files.)
+
 - <only the files this step needs>
 
 ## Do

@@ -13,13 +13,12 @@ Gate: none
 
 ## Read
 
-- docs/sessions/procedures/research.md
 - build/story/chapter-1-gpt-draft-2026-12-13.md (GPT's draft, not checked)
-- docs/story/premises-2026-12-13.md, section 1 only (the approved premise)
+- docs/story/premises-2026-12-13.md: only the block that starts `**1. Make the Poster True**` and ends before `**2.` (the approved premise), plus the second check section for it
 
 ## Do
 
-1. Check every new name (Ada Kett, Len Vale, Nell Fenwick, and Tansy Platen, Otto Brindle and Mavis Trot again) with Haiku agents per `research.md`: games, books, films, famous people. Replace any name that clashes, then check the replacement.
+1. Check the three new names from GPT's draft (Ada Kett, Len Vale, Nell Fenwick) with Haiku agents per `research.md`: games, books, films, famous people. Tansy Platen, Otto Brindle and Mavis Trot were checked on 2026-12-13 (see the premises file); re-run only a quick store search for them. Replace any name that clashes, then check the replacement.
 2. Check the looks and the poster lines for anything close to Animal Crossing, Dinkum, Merge Mansion, Travel Town or Family Farm Merge (the overlap found on 2026-12-13: a heroine returning to her valley where "the windmill has stopped turning").
 3. Check the draft against the game facts: the first cottage finishes instantly and brings the Flour sack and energy, the second takes 15 minutes, the Warehouse 60 minutes, the Town Hall costs 300 coins and takes 4 hours, town level 2 opens the Flower basket and the Town Hall purchase, level 3 ends chapter 1. Fix lines that contradict them.
 4. Write `docs/story/chapter-1-cast-poster.md` (cast, the poster lines, the beat sheet, the bell ending, what was searched and what was not). Keep it plain and short enough to review in ten minutes.

@@ -13,7 +13,6 @@ Draft gouache character sheets (portrait plus three expressions) for the six app
 
 ## Read
 
-- docs/sessions/procedures/art.md
 - docs/story/chapter-1-cast-poster.md (the looks)
 - docs/superpowers/specs/2026-12-13-phase-5-polish-and-story-design.md, section 9
 

@@ -13,7 +13,6 @@ Gate: before: Flynn's answers to the ST-01 questions (player framing, child vill
 
 ## Read
 
-- docs/sessions/procedures/research.md
 - docs/story/chapter-1-cast-poster.md
 - docs/sessions/logs/ST-01.md
 

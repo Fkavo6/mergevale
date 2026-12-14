@@ -10,7 +10,6 @@ Task file: docs/superpowers/plans/2026-12-13-phase-5a-feel-and-sound/task-09-fee
 
 ## Read
 
-- docs/sessions/procedures/build.md
 - docs/superpowers/plans/2026-12-13-phase-5a-feel-and-sound/00-contract.md
 - docs/superpowers/plans/2026-12-13-phase-5a-feel-and-sound/task-09-feel-director-and-sounds-and-haptics.md
 

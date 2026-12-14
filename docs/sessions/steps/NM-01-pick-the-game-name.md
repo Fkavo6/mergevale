@@ -13,7 +13,6 @@ Flynn's pick is recorded in `docs/story/name-shortlist-2026-12-13.md` (Status li
 
 ## Read
 
-- docs/sessions/procedures/general.md
 - docs/story/name-shortlist-2026-12-13.md
 
 ## Do

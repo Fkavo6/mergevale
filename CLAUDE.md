@@ -10,7 +10,7 @@ The work is split into small steps listed in `docs/sessions/ROADMAP.md`. Each se
 - Read only what the step lists. Do not read `docs/HANDOFF.md`, whole plans, other task files or old logs unless the step says so. Plans are split: one file per task.
 - Finish: run the `end-step` skill (`/end-step`). It verifies, commits, writes the step log, updates STATE and ROADMAP, and reports. Then stop: never start the next step in the same session.
 - If a step turns out too big, finish a clean slice, add the rest to ROADMAP as a new step, and end.
-- Brain notes (Obsidian): step sessions skip the start-of-session brain read; STATE and the step file replace it. Spec, plan and phase-end steps still read the Mergevale brain note, and phase-end steps update the brain.
+- Brain notes (Obsidian): in this repo, step sessions skip the start-of-session brain read from the global CLAUDE.md; STATE and the step file replace it. Spec, plan and phase-end steps still read the Mergevale brain note, and phase-end steps update the brain.
 
 ## Who does what (keep Claude usage low)
 

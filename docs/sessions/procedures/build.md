@@ -4,23 +4,26 @@ A build step carries out one task file of a phase plan. Codex (GPT through the a
 
 ## 1. Before anything
 
-- The work folder and branch come from `docs/sessions/STATE.md` (`Work folder:`, `Branch:`). Run every command there.
+- The work folder and branch come from `docs/sessions/STATE.md` (`Work folder:`, `Branch:`). Run every command there. The plan's commands spell out `/Users/flynnkavanaugh/Documents/GitHub/mergevale`; if the work folder is different, use the work folder instead.
+- The plan's "For agentic workers" banner (subagent driven development) does not apply: this procedure replaces it, one task per session.
+- The step file's Notes override the task file where they differ (for example a step already done, such as creating the branch).
 - `git -C <work folder> status -sb` must show the step's branch and a clean tree (untracked files under `build/` are fine). Otherwise stop and report.
 - Read the plan's `00-contract.md` (Before you start, Decisions, Shared names, Code style; skim the File map) and the step's task file. Open another task file only if the task text points to it.
 
 ## 2. Send the task to Codex
 
-Call `mcp__ai-bridge__code` with `engine: "openai"`, `project` = the work folder, `wait_seconds: 0`, default model and effort. Only one editing job per folder at a time. Prompt, with the paths filled in:
+Call `mcp__ai-bridge__code` with `engine: "openai"`, `project` = the work folder, `wait_seconds: 0`, default model and effort, and this text as `task`, with the paths and notes filled in. Only one editing job per folder at a time.
 
 > You are implementing one task of a written plan in the Mergevale iPhone game repo (Swift, SwiftUI, XcodeGen).
 > Read first: <path to 00-contract.md> and <path to the task file>.
-> Do the task's steps that change source or test files, in order, exactly as written. Each Find block must match exactly once; if one does not, stop and report it instead of guessing.
+> Step notes (these override the task file): <paste the step file's Notes, or "none">.
+> Do the task's steps that change source or test files, in order, exactly as written. Each quoted block you replace (Find or Before) must match exactly once; if one does not, stop and report it instead of guessing. Append blocks go at the end of the named file.
 > Skip: creating or switching branches, git add, git commit, xcodegen, xcodebuild, and steps that only run app tests (the reviewer runs those).
-> Run the core tests the task names with the module cache inside the project: `cd Packages/MergevaleCore && CLANG_MODULE_CACHE_PATH=$PWD/.build/clang-cache swift test --filter <Class>`. If the sandbox still blocks the build, say so and go on.
-> Do not edit files the task does not list. No em dashes or en dashes anywhere. Never name or use simulator 60D753E3.
+> Run the core test steps the task names (the filtered run, then the full `swift test`), with the module cache inside the project: `cd Packages/MergevaleCore && CLANG_MODULE_CACHE_PATH=$PWD/.build/clang-cache swift test --filter <Class>`. If the sandbox still blocks the build, say so and go on.
+> Do not edit files the task does not list. No em dashes or en dashes anywhere. Do not run any simulator or xcodebuild command.
 > Reply with: the steps you did, the files you changed, the test output (pass and fail counts), and anything that did not match the plan.
 
-Collect the result with `mcp__ai-bridge__job_status`. The job folder (`~/repositories/ai-bridge/output/jobs/<id>/`) has `changes.diff` and a `before/` copy of every changed file.
+Collect the result with `mcp__ai-bridge__job_status`, about once a minute (a task usually takes 1 to 10 minutes; a small one took 30 seconds). The cache variable is only for Codex's sandbox; your own test runs in section 4 do not need it. The job folder (`~/repositories/ai-bridge/output/jobs/<id>/`) has `changes.diff` and a `before/` copy of every changed file.
 
 ## 3. Check Codex's work
 
@@ -46,4 +49,4 @@ The task file gives the expected counts. A different count is a finding, not a p
 
 ## 6. Commit
 
-Use the task's own commit step (paths and message), with this session's trailers, staging by explicit path. Then run `/end-step`.
+Use the task's own commit step (paths and message), staging by explicit path. Replace the task's hard-coded `Co-Authored-By` and `Claude-Session` lines with the ones this session's harness gives. Then run `/end-step`.

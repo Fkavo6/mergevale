@@ -57,7 +57,8 @@ Task file: {rel(t)}
 
 ## Read
 
-- docs/sessions/procedures/build.md
+(The build procedure is read first, by its Type.)
+
 - {rel(contract)}
 - {rel(t)}
 

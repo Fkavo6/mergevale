@@ -13,7 +13,6 @@ Gate: none
 
 ## Read
 
-- docs/sessions/procedures/general.md
 - The `claude-api` skill, then its `python/claude-api/README.md` and `python/claude-api/batches.md` (do not write SDK calls from memory)
 
 ## Do

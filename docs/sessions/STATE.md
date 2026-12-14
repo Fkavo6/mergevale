@@ -7,7 +7,7 @@ Paused: yes
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5
 Last step done: S-00
-Last work commit: see logs/S-00.md
+Last work commit: d321672
 Tests last run: core 273, app 279 (end of phase 4B, 2026-12-13); not run since.
 
 ## Paused
