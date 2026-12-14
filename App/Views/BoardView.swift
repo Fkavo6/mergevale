@@ -14,7 +14,6 @@ struct BoardView: View {
 
     /// Resets by itself when the gesture ends or is cancelled (a call, the app leaving), so a piece never stays lifted.
     @GestureState private var drag: DragInfo?
-    private let gap: CGFloat = 6
     private let bannerGap: CGFloat = 8
     /// Space between the grid and the edge of the tray.
     private let trayPadding: CGFloat = 8
@@ -22,7 +21,7 @@ struct BoardView: View {
     var body: some View {
         GeometryReader { geo in
             let trayInset = trayPadding * 2
-            let side = cellSide(for: CGSize(
+            let side = BoardGeometry.side(for: CGSize(
                 width: geo.size.width - trayInset,
                 height: geo.size.height - NoticeBanner.height - bannerGap - trayInset
             ))
@@ -76,7 +75,8 @@ struct BoardView: View {
                         state = DragInfo(from: c, offset: value.translation)
                     }
                     .onEnded { value in
-                        guard model.state.board[c] != nil, let target = coord(at: value.location, side: side) else { return }
+                        guard model.state.board[c] != nil,
+                              let target = BoardGeometry.coord(at: value.location, side: side) else { return }
                         model.drop(from: c, to: target)
                     }
             )
@@ -88,37 +88,12 @@ struct BoardView: View {
                     Button("Send to town") { model.sendToTown(from: c) }
                 }
             }
-            .position(x: center(c.x, side), y: center(c.y, side))
+            .position(BoardGeometry.center(c, side: side))
             .zIndex(dragged ? 1 : 0)
     }
 
-    /// The largest square cell that fits both the width and the height.
-    private func cellSide(for size: CGSize) -> CGFloat {
-        let byWidth = (size.width - gap * CGFloat(Board.width - 1)) / CGFloat(Board.width)
-        let byHeight = (size.height - gap * CGFloat(Board.height - 1)) / CGFloat(Board.height)
-        return max(1, floor(min(byWidth, byHeight)))
-    }
-
+    /// The length of `count` cells of `side` points and the gaps between them.
     private func length(_ count: Int, _ side: CGFloat) -> CGFloat {
-        CGFloat(count) * side + CGFloat(count - 1) * gap
-    }
-
-    private func center(_ index: Int, _ side: CGFloat) -> CGFloat {
-        CGFloat(index) * (side + gap) + side / 2
-    }
-
-    /// The cell under a point in board space. Nil outside the board or in the gap between two cells.
-    private func coord(at point: CGPoint, side: CGFloat) -> Coord? {
-        guard let x = index(at: point.x, side: side), let y = index(at: point.y, side: side) else { return nil }
-        let c = Coord(x, y)
-        return Board.contains(c) ? c : nil
-    }
-
-    /// The column or row under one coordinate, nil when it falls in a gap or before the board.
-    private func index(at value: CGFloat, side: CGFloat) -> Int? {
-        guard value >= 0 else { return nil }
-        let step = side + gap
-        let i = Int(floor(value / step))
-        return value - CGFloat(i) * step <= side ? i : nil
+        CGFloat(count) * side + CGFloat(count - 1) * BoardGeometry.gap
     }
 }
