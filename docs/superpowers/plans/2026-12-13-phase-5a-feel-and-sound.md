@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-13-phase-5-polish-and-story-design.md` (sections 2.1, 4.1 to 4.4, 8, 9.3, 10, 11).
 
-**Status (2026-12-13):** written, reviewed once, not yet run. Waiting for Flynn's answers to spec section 2.1 (six proposed changes). Task 1 Step 0 checks them; nothing is built before.
+**Status (2026-12-13):** written and reviewed; a text check then applied every edit to the 13 files that two or more tasks share, in task order, on scratch copies, and every quoted block matched exactly once. No Swift has been compiled yet. Waiting for Flynn's answers to spec section 2.1 (six proposed changes). Task 1 Step 0 checks them; nothing is built before.
 
 ---
 
@@ -1092,12 +1092,11 @@ cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && git add App/Feel/FeelEven
 ```
 
 
-
 ### Task 3: Town feel events and holding them under a cover
 
 **Files:**
 - Modify: `App/Feel/FeelEvent.swift` (the `generatorLanded` case and its doc comment, lines 37 to 38)
-- Modify: `App/Model/GameModel.swift` (after Task 2: lines 32 to 33 `collectFlash`; 76 to 78 `noticeIDAtCover`; 193 to 196 end of `newGame`; 206 to 215 `updateCover`; 308 to 310 `newsText`; 540 to 549 `catchUp(at:)`; 730 to 733 `collect(_:now:)`; 777 to 779 `putProducer` `.decorPlaced`; 796 to 797 `putPart` first cottage; 841 to 844 `collectGift(now:)`; 871 to 881 `emit(_:)`)
+- Modify: `App/Model/GameModel.swift` (after Task 2: lines 32 to 33 `collectFlash`; 76 to 78 `noticeIDAtCover`; 192 to 195 end of `newGame`; 205 to 214 `updateCover`; 308 to 310 `newsText`; 540 to 549 `catchUp(at:)`; 730 to 733 `collect(_:now:)`; 777 to 779 `putProducer` `.decorPlaced`; 796 to 797 `putPart` first cottage; 841 to 844 `collectGift(now:)`; 871 to 881 `emit(_:)`)
 - Test: `AppTests/GameModelFeelTests.swift` (append inside the class: replace the last three lines of the file, the end of testNewGameClearsTheLogAndTheSentCountButNeverReusesAnId and the class's closing brace)
 
 What this task adds: the town's feel events (`coinsCollected`, `buildingFinished` and `energyStarted`, plus `generatorLanded` for a milestone's new generator), the hold for feel events that town news brings while a cover is up (decision D3: `heldFeels`, logged in `updateCover` together with `heldNews`), and the observed `isScreenCovered` mirror for the idle nudge (D11). An action's own result (coins collected) is logged at once even under a cover; what a catch-up finds waits. Every town state in these tests stays under the 6 points of level 2, so Task 4's level card does not change what they expect. No banner text changes.
@@ -1342,7 +1341,7 @@ with:
     private(set) var isScreenCovered = false
 ```
 
-In `App/Model/GameModel.swift`, replace (lines 193 to 196, the end of `newGame()` as Task 2 left it):
+In `App/Model/GameModel.swift`, replace (lines 192 to 195, the end of `newGame()` as Task 2 left it):
 
 ```swift
         feels = []
@@ -1363,7 +1362,7 @@ with:
 
 - [ ] **Step 4: Hold catch-up feels under a cover and log them when it closes**
 
-In `App/Model/GameModel.swift`, replace (lines 206 to 215, the top of `updateCover`):
+In `App/Model/GameModel.swift`, replace (lines 205 to 214, the top of `updateCover`):
 
 ```swift
     /// Works out `isCovered` from the views, the notes card and the system prompt, and tells the news that waited when
@@ -1403,7 +1402,7 @@ with:
 
 The rest of `updateCover` (the `if let shown = notice ...` block that tells the held banner) stays as it is. The feel events go into the log before the banner is shown, so RootView's sound, haptic and announcement come in the same update.
 
-In `App/Model/GameModel.swift`, replace (lines 871 to 881, `emit(_:)` from Task 2):
+In `App/Model/GameModel.swift`, replace (lines 871 to 882, `emit(_:)` from Task 2):
 
 ```swift
     /// Adds `events` to the feel log at once, in order, each with the next id, and drops the oldest past `feelLogSize`.
@@ -1650,7 +1649,7 @@ Expected: one commit with 3 files changed; `git status --short` shows nothing af
 
 **Files:**
 - Create: `App/Feel/LevelMoment.swift`
-- Modify: `App/Model/GameModel.swift` (after Task 3: lines 28 to 29 `isAskingAboutNotes`; 66 to 69 the `isCovered` doc comment; 199 to 203 end of `newGame`; 213 to 217 top of `updateCover`; 309 to 317 `milestoneText`; 335 to 338 `feelEvents(_: MilestoneNews)`; 557 to 558 the `catchUp()` doc comment; 574 to 579 end of `catchUp(at:)`; 808 to 811 `putProducer` `.decorPlaced`; 828 to 830 `putPart` first cottage; 905 to 910 `show`)
+- Modify: `App/Model/GameModel.swift` (after Task 3: lines 28 to 29 `isAskingAboutNotes`; 66 to 69 the `isCovered` doc comment; 198 to 202 end of `newGame`; 212 to 216 top of `updateCover`; 309 to 317 `milestoneText`; 335 to 338 `feelEvents(_: MilestoneNews)`; 557 to 558 the `catchUp()` doc comment; 574 to 579 end of `catchUp(at:)`; 808 to 811 `putProducer` `.decorPlaced`; 828 to 830 `putPart` first cottage; 905 to 910 `show`)
 - Modify: `AppTests/GameModelBakeryTests.swift` (lines 422 to 428), `AppTests/GameModelEnergyTests.swift` (lines 139 to 141), `AppTests/GameModelBuildTests.swift` (lines 208 to 209, 220 to 221, 363 to 367, 449 to 451, 541 to 545, 569 to 570), `AppTests/GameModelGardenTests.swift` (lines 112 to 113, 172 to 174): the 10 assertions of decision D4
 - Modify: `AppTests/GameModelNotesTests.swift` (insert before line 257, `testTheCardAsksInTheSpecsWords`)
 - Test: `AppTests/GameModelLevelMomentTests.swift` (new)
@@ -2235,7 +2234,7 @@ with:
 
 - [ ] **Step 6: Close the card, and count it as a cover**
 
-In `App/Model/GameModel.swift`, replace (lines 213 to 217, the doc comment and first line of `updateCover` from Task 3):
+In `App/Model/GameModel.swift`, replace (lines 212 to 216, the doc comment and first line of `updateCover` from Task 3):
 
 ```swift
     /// Works out `isCovered` (and its observed copy `isScreenCovered`) from the views, the notes card and the system
@@ -2275,7 +2274,7 @@ with:
 
 The rest of `updateCover` stays as Task 3 left it. A waiting level becomes the card on the same pass, so `covered` stays true and neither `heldFeels` nor `heldNews` is let out until that card closes too.
 
-In `App/Model/GameModel.swift`, replace (lines 199 to 203, the end of `newGame()` as Task 3 left it):
+In `App/Model/GameModel.swift`, replace (lines 198 to 202, the end of `newGame()` as Task 3 left it):
 
 ```swift
         feels = []
@@ -2643,12 +2642,6 @@ cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && git add App/Feel/LevelMom
 ```
 Expected: one commit with 8 files changed; `git status --short` shows nothing afterwards (Mergevale.xcodeproj and App/Info.plist are ignored and never staged).
 
-
-- `SoundName.fileExtension` ("caf")
-- `FeelSound.cue(for:)` and `FeelSound.mergeSounds`
-- on SystemSoundPlayer: `init(bundle:)` (default `.main`), `prepare()`, `nextPlayer(for:)`, `isPrepared`, `poolSize`, `musicName`, `musicExtension` and `musicVolume`
-- a new test file, `AppTests/SystemSoundPlayerTests.swift`
-- one `project.yml` exclude, so `SOURCES.md` stays in the repo but out of the app. A generated project was checked: 14 .caf and 4 license files are in Copy Bundle Resources and SOURCES.md is not.
 
 ### Task 5: Feel switches in the settings store
 
@@ -3216,7 +3209,7 @@ Expected: `git status --short` shows exactly these 24 paths staged (`A ` for the
 **Files:**
 - Create: `App/Feel/FeelMapping.swift` (FeelSound here; Task 8 adds FeelMotion to this file)
 - Create: `App/Feel/SoundPlayer.swift`
-- Test: `AppTests/FeelMappingTests.swift` (Task 8 appends its tests to this class)
+- Test: `AppTests/FeelMappingTests.swift` (Task 8 appends two more test classes to this file)
 - Test: `AppTests/SystemSoundPlayerTests.swift`
 
 - [ ] **Step 1: Write the failing FeelSound tests**
@@ -3659,7 +3652,7 @@ Expected: `git status --short` lists only the four files, staged as `A `; then t
 
 - [ ] **Step 1: Write the failing haptic tests**
 
-At the top of `AppTests/FeelMappingTests.swift`, make the imports read exactly as follows. Task 7 wrote the same lines without `import SwiftUI`; the tests need it for `.warning` and `.success`.
+At the top of `AppTests/FeelMappingTests.swift`, replace Task 7's three import lines (`import MergevaleCore`, `import XCTest`, `@testable import Mergevale`) so the imports read exactly as follows; the tests need `import SwiftUI` for `.warning` and `.success`.
 
 ```swift
 import MergevaleCore
@@ -4631,7 +4624,6 @@ Not checked here: haptics (the Simulator plays none; checked on a real phone in 
 ```bash
 cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && git add App/MergevaleApp.swift App/Views/RootView.swift && git commit -m "App: RootView plays the feel sounds and haptics" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -m "Claude-Session: https://claude.ai/code/session_01D2hRLCfr1EYdscNGXVKJP1"
 ```
-
 
 
 ### Task 10: BoardGeometry, the board's cell math in one testable place
@@ -5814,7 +5806,7 @@ struct BoardView: View {
 }
 ```
 
-What changed from Task 10's file: the doc comment's second paragraph; the `reduceMotion`, `visible`, `cursor`, `motions` and `ghosts` properties; `onAppear` and `onDisappear` on the GeometryReader; the ghost layer and the `onChange` in `grid`; the `KeyframeAnimator` around `CellView` in `cell`, with the dragged cell's zIndex raised from 1 to 3 so a piece flying in (zIndex 2) never covers it; and the new `play(side:)`, which removes each cell's motion just after it ends (so a cell is raised only while its piece flies) and each ghost after `BoardMotion.longestSeconds`. The gestures, the VoiceOver actions and the layout are unchanged. `visible` is the flag the idle nudge (Task 15) also reads.
+What changed from Task 10's file: the doc comment's second paragraph; the `reduceMotion`, `visible`, `cursor`, `motions` and `ghosts` properties; `onAppear` and `onDisappear` on the GeometryReader; the ghost layer and the `onChange` in `grid`; the `KeyframeAnimator` around `CellView` in `cell`, with the dragged cell's zIndex raised from 1 to 3 so a piece flying in (zIndex 2) never covers it; and the new `play(side:)`, which removes each cell's motion just after it ends (so a cell is raised only while its piece flies) and each ghost after `BoardMotion.longestSeconds`. The gestures, the VoiceOver actions and the layout are unchanged. Task 15's idle nudge keeps its own `visible` flag and does not read this one.
 
 - [ ] **Step 9: Build and run the whole app suite**
 
@@ -7177,7 +7169,7 @@ The Town tab shows how many pieces were sent from the board since the town was l
 
 **Files:**
 - Modify: `App/Views/RootView.swift` (line 8 state; lines 11-16 the TabView; after the last line of the file, the new `RootTab` enum)
-- Test: `AppTests/ViewTextTests.swift` (append inside the class, after its last test; Task 13 added tests there)
+- Test: `AppTests/ViewTextTests.swift` (append inside the class, after its last test; Tasks 12 and 13 added tests there)
 - Test: `AppTests/GameModelFeelTests.swift` (append inside the class, after its last test; the file is Task 2's)
 
 - [ ] **Step 1: Write the failing test for the tabs.** In `AppTests/ViewTextTests.swift`, add this inside `ViewTextTests`, after the last test (just before the class's closing brace, the file's last line):
@@ -7201,7 +7193,7 @@ cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && xcodebuild -project Merge
 
 Expected: `error: cannot find 'RootTab' in scope`, then `** TEST FAILED **`.
 
-- [ ] **Step 3: Add `RootTab`.** At the end of `App/Views/RootView.swift`, after the closing brace of `RootView` (the file's last line), add:
+- [ ] **Step 3: Add `RootTab`.** At the end of `App/Views/RootView.swift`, after the closing brace of the `HapticBeat` struct that Task 9 added (the file's last line), add:
 
 ```swift
 
@@ -7263,7 +7255,7 @@ Expected: `Executed 1 test, with 0 failures (0 unexpected)` and `** TEST SUCCEED
 
 - [ ] **Step 6: Wire the tab selection, the badge and the look.** In `App/Views/RootView.swift`:
 
-Line 8 today:
+Line 8 at the start of 5A (line 14 after Tasks 9 and 13):
 
 ```swift
     @Environment(\.scenePhase) private var scenePhase
@@ -7277,7 +7269,7 @@ becomes:
     @State private var tab: RootTab = .board
 ```
 
-Lines 11-16 today (the start of `body`):
+Lines 11-16 at the start of 5A (lines 17 to 22 after Tasks 9 and 13; the start of `body`):
 
 ```swift
         TabView {
@@ -7422,7 +7414,7 @@ cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && git add App/Views/RootVie
 After 10 seconds of wall time with no touch on the board screen, the first two pieces that can merge (Task 1's `Board.firstMergeablePair()`) wiggle once (spec 3 and 4.1, plan D11). The model counts touches. A view modifier waits, checks and hands the pair to BoardView, which turns those two cells a little either way and back. The nudge is off with Reduce Motion. It is skipped while something covers the screen, while a piece is picked, during a drag, while the Town tab shows and while the app is in the background.
 
 **Files:**
-- Modify: `App/Model/GameModel.swift` (insert after line 29, `isAskingAboutNotes`; first line of `tapCell` at 121 to 122, `pick` at 152 to 153, `drop` at 158 to 159, `newGame` at 163 to 164; insert before line 173, the doc comment of `setCovered`; `sendSelectedToTown` at 219 to 220; `tapEnergy` at 567 to 568)
+- Modify: `App/Model/GameModel.swift` (insert after line 29, `isAskingAboutNotes`; first line of `tapCell` at 121 to 122, `pick` at 152 to 153, `drop` at 158 to 159, `newGame` at 163 to 164; insert before line 173, the doc comment of `setCovered`; `sendSelectedToTown` at 219 to 220; `tapEnergy` at 567 to 568) Line numbers here are from the start of 5A; after Tasks 2 to 4 they are about: tapCell 148, pick 189, drop 195, newGame 200, the setCovered doc comment 218, sendSelectedToTown 290, tapEnergy 701. Match by the quoted text.
 - Create: `App/Feel/IdleNudge.swift` (holds `IdleNudge` and `IdleNudgeTimer`)
 - Modify: `App/Views/BoardView.swift` (Task 11's version of the file, matched by text: insert after the `drag` state; insert after the end of the `GeometryReader`; insert after the cell's `.frame(width: side, height: side)`; replace the drag's `.onEnded` block)
 - Test: `AppTests/GameModelTouchTests.swift` (new)
@@ -7854,8 +7846,8 @@ cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && grep -c "@GestureState pr
 ```
 Expected: `1` five times. These greps check the leading spaces too, so a `1` means the Find blocks below match Task 11's file exactly. If Task 11 changed one of these lines, apply that edit at the same place in the new code:
 - the state goes next to `drag`;
-- the modifier goes on the outermost view of `body`;
-- the wiggle goes directly under the `CellView(...)` line of `cell(_:side:)`;
+- the modifier goes right after the `GeometryReader`'s closing brace;
+- the wiggle goes right after the cell's `.frame(width: side, height: side)`, outside Task 11's keyframe animator;
 - the `noteTouch()` call goes in the branch of the drag's `onEnded` that returns without a drop.
 
 Find:
@@ -7989,7 +7981,7 @@ cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && git add App/Feel/IdleNudg
   - `App/Model/GameModel.swift`: insert before 604 (the doc comment of `plannedNotes()`)
   - `App/Views/ContentView.swift`: 3-5, 9-13, 26-41, 48-57
   - `App/Views/RootView.swift`: 12, 14, 23, 37-38, 49-54, 68 (Tasks 9, 13 and 14 edit this file before Task 16)
-  - `App/Views/TownView.swift`: 6-8, 17, 32, 35-36, 58-61 (Tasks 12 and 14 edit this file before Task 16)
+  - `App/Views/TownView.swift`: 6-8, 23, 32, 35-36, 58-61 (Task 12 edits this file before Task 16)
   - `App/Views/ShopSheet.swift`: 6-7, 136-145, 155-157
   - `App/Views/TownToolRow.swift`: 6-8, 34-35, 134-135
   - `App/Views/NotesAskCard.swift`: 6-7, 50-51, 63-66, 73-76
@@ -8366,7 +8358,7 @@ after:
 }
 ```
 
-- [ ] **Step 10: Add the two model methods to `App/Model/GameModel.swift`.** Before the line `    /// The notes to schedule when the app goes to the background (spec section 5.2): "Energy is full." when energy is on` (line 604, right after `answerNotesAsk(yes:)`), insert:
+- [ ] **Step 10: Add the two model methods to `App/Model/GameModel.swift`.** Before the line `    /// The notes to schedule when the app goes to the background (spec section 5.2): "Energy is full." when energy is on` (about line 781 once Tasks 2 to 15 are in, right after `answerNotesAsk(yes:)`), insert:
 
 ```swift
     /// Whether the system has asked about notes yet, for the Settings sheet's notes row (phase 5 spec section 4.4, contract
@@ -8403,7 +8395,7 @@ after:
 cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,id=E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED' test -only-testing:MergevaleTests/GameModelNotesTests 2>&1 | tail -30
 ```
 
-Expected: `with 0 failures` and `** TEST SUCCEEDED **` (19 tests if no earlier task added tests to this class: 14 before plus these 5).
+Expected: `with 0 failures` and `** TEST SUCCEEDED **` (20 tests: 14 before, 1 from Task 4, plus these 5).
 
 - [ ] **Step 12: Commit.**
 
@@ -8627,7 +8619,7 @@ cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && xcodegen generate
 cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination 'platform=iOS Simulator,id=E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED' test -only-testing:MergevaleTests/ViewTextTests 2>&1 | tail -30
 ```
 
-Expected: `with 0 failures` and `** TEST SUCCEEDED **` (the 3 new tests plus the ones already in the class, which Tasks 12 and 13 also add to).
+Expected: `with 0 failures` and `** TEST SUCCEEDED **` (30 tests: 20 before 5A, 4 from Task 12, 2 from Task 13, 1 from Task 14, plus these 3).
 
 - [ ] **Step 17: Commit.**
 
@@ -9489,6 +9481,13 @@ Eight writers drafted the tasks against the real code; one reviewer then checked
 - SystemSoundPlayer differs from "preloaded" in the contract. It makes all 42 players (14 sounds x 3) on first use, which reads every file, but it does not call `prepareToPlay()` on each one. On the spare simulator, making them took about 30 ms and preparing them took about 0.35 s on the main thread, which would make the first tap hitch. Each player now prepares itself the first time it plays. These timings are from the simulator only; no device was measured. The ambient category is set once per app run (a static flag), so the extra players made in tests do not set it again while the session is on.
 - SoundPlayer does not read FeelSettings, because the contract's `SystemSoundPlayer()` takes no arguments. FeelDirector (Task 9) gates the cues. Task 16's direct calls must check the switch first: `play(.button)`, `play(.sheetOpen)` and `play(.sheetClose)` check `settings.soundEffects`, and `setMusic(playing: true)` checks `settings.music`.
 - these tasks add a few names and files beyond 5a-tasks.md:
+
+The names and files Tasks 6 and 7 add beyond the starting contract:
+- `SoundName.fileExtension` ("caf")
+- `FeelSound.cue(for:)` and `FeelSound.mergeSounds`
+- on SystemSoundPlayer: `init(bundle:)` (default `.main`), `prepare()`, `nextPlayer(for:)`, `isPrepared`, `poolSize`, `musicName`, `musicExtension` and `musicVolume`
+- a new test file, `AppTests/SystemSoundPlayerTests.swift`
+- one `project.yml` exclude, so `SOURCES.md` stays in the repo but out of the app. A generated project was checked: 14 .caf and 4 license files are in Copy Bundle Resources and SOURCES.md is not.
 
 ### Notes from writing Tasks 8 and 9
 
