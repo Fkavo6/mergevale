@@ -32,7 +32,7 @@ For sessions: When Flynn answers the gate of the step this session is running, t
 
 ## Who does the work
 
-Sessions run without asking inside this repo: they commit, push, open PRs and merge into `main` once CI passes (Flynn, 2026-12-13). They still ask before TestFlight uploads, testers, the studio site, money and anything outside the repo.
+Sessions run without asking inside this repo: they commit, push, open PRs and merge into `main` once CI passes (Flynn, 2026-12-13). Since 2026-12-14 they also take every recommended option, TestFlight internal uploads, internal testers and the game's site pages included; they stop only for money beyond his plans, a public release, or a question with no recommended option (`CLAUDE.md`).
 
 Codex (GPT, through ai-bridge) writes the code, cheap Claude agents (Haiku, Sonnet) run tests and checks, and the session model (Sonnet for build steps, Opus for specs, plans and phase ends) reviews and commits. Bulk text can go to the Claude Batch API at half price, with a cost estimate and Flynn's yes first.
 

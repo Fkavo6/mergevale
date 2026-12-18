@@ -21,12 +21,12 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 
 ## Open issues
 
-- The Claude API sign in (`ant`) expires 2026-12-14 08:08 -05:00. Its test call worked before that; whether the token renews itself is unverified. If a later `ant` call fails with an auth error, Flynn runs `ant auth login` in Terminal again (API-00 log).
+- The Claude API sign in (`ant`) renews itself: a free call on 2026-12-18 worked after the 2026-12-14 expiry. If a later call fails with an auth error, Flynn runs `ant auth login` in Terminal.
 
 - Codex can run core `swift test` only with `--disable-sandbox` (5A-00, 2026-12-14; `procedures/build.md` section 2 has the command). It never runs `xcodebuild`; this session runs app tests.
 - Still unseen after the 5A-17 walkthrough (which saw the motion, Settings, Reduce Motion and large text on the simulator; `docs/RELEASING.md` run log): every sound by ear (the 14 sounds were picked by file name, 5A-06; a swap updates `App/Resources/Sounds/SOURCES.md`), the silent switch, haptics, the press shrink, a Shop buy, VoiceOver (hidden hints and Send to town not read, level card title first), the notes card on a first refusal, iOS 17. Check on a phone after 5A-TF.
 - For 5B-P1: the 5A whole branch review's minor items (idle nudge re-arms without a touch, D11; two sounds for one tap when held jingles release, D12; a banner swallowed under the level card, D4; and five more) are listed with file and line in `docs/sessions/logs/5A-17.md`. Fix or carry them in the 5B plan.
-- Claude Code's own sign-in can end any time before 2026-12-17; the autopilot stops rather than run on the Console sign-in. Flynn runs `/login` in Claude Code to renew it.
+- Claude Code was still signed in with the claude.ai plan on 2026-12-18. The autopilot stops rather than run on the Console sign-in; Flynn runs `/login` in Claude Code to renew it.
 - ST-01 checked the cast: `docs/story/chapter-1-cast-poster.md`. The look check is weak (no outfits or props seen for the five reference games; Merge Mansion and Travel Town rosters not opened). ART-01 compares the drawn drafts against those games' cast art before Flynn picks.
 - For SPEC-5B: the chapter end should wait for both town level 3 and the bell (level 3 usually comes first); Tansy guides the tutorial; order cards and the poster Goal card are proposals the spec must add.
 
