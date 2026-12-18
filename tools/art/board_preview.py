@@ -186,13 +186,13 @@ h1{font-size:28px;margin:0 0 6px}h2{font-size:22px;margin:52px 0 2px}h3{font-siz
 .lede,.note{color:var(--soft);max-width:820px;margin:4px 0 14px}.note{font-size:14px}.note b,.lede b{color:var(--text)}
 .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-top:14px}
 .cap{color:var(--soft);font-size:14px;margin:0 0 6px;text-align:center}
-.phone{width:393px;height:760px;border-radius:38px;border:8px solid #0d140f;position:relative;overflow:hidden;box-shadow:0 8px 24px #0006;flex:none;background:#223a2a}
+.phone{width:409px;height:760px;border-radius:38px;border:8px solid #0d140f;position:relative;overflow:hidden;box-shadow:0 8px 24px #0006;flex:none;background:#223a2a}
 .phone>.bg{position:absolute;inset:0;background-size:cover;background-position:50% 50%}
 .top{position:absolute;left:12px;right:12px;top:44px;display:flex;gap:10px}
 .chip{display:flex;align-items:center;gap:6px;background:#fffaec99;border-radius:14px;padding:3px 10px 3px 6px;color:#3a2414;font:600 15px system-ui}
 .ic{width:24px;height:24px;background-size:contain;background-repeat:no-repeat;background-position:center;display:inline-block}
 .ic.big{width:44px;height:44px}
-.grid{position:absolute;left:12px;top:100px;display:grid}
+.grid{position:absolute;left:14px;top:100px;display:grid}
 .cell{background:#ffffff9e;border-radius:12px;display:flex;align-items:center;justify-content:center}
 .cell.gen{background:#fff3c8b0}
 .tray{position:absolute;left:12px;right:12px;bottom:18px;height:64px;border-radius:16px;background:#fffaec80;display:flex;align-items:center;gap:10px;padding:0 14px;color:#3a2414;font:600 14px system-ui}
