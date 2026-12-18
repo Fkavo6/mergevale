@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: SPEC-5B
+Next step: API-01
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: main
-Last step done: ST-02
-Last work commit: 2a433aa
-Tests last run: core 282, 0 failures (5A-TF, 2026-12-18); app 469, 0 failures (5A-17, 2026-12-14, full run on the spare simulator; no code changed since). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (5A-TF, 2026-12-18; processing not checked). ST-02 (2026-12-18, docs only) marked the chapter 1 cast approved. NM-01c (2026-12-18) was blocked: the unattended session had no Chrome tools, so nothing was searched. It waits on Flynn to run it interactively; NM-02 waits on it. SPEC-5B and ART-01 run meanwhile.
+Last step done: SPEC-5B
+Last work commit: 82d5bfb
+Tests last run: core 282, 0 failures (5A-TF, 2026-12-18); app 469, 0 failures (5A-17, 2026-12-14, full run on the spare simulator; no code changed since). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (5A-TF, 2026-12-18; processing not checked). SPEC-5B (2026-12-18, docs only) updated the phase 5 spec for the poster story.
 
 ## Paused
 
@@ -19,6 +19,7 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 
 - Flynn, on his phone: when build 1 of 0.5.0 shows in TestFlight (App Store Connect, TestFlight, iOS Builds), add yourself as an internal tester and run the phone checks (`docs/RELEASING.md` section 6, "On the 0.5.0 build"; the unseen list is under Open issues). Not a step; nothing else waits on it.
 - NM-01c: run it in an interactive session with the Chrome extension on, because unattended `claude -p` sessions have no Chrome tools: in Terminal `cd ~/Documents/GitHub/mergevale && claude --chrome`, then `/next-step NM-01c`. Its answer (1a 2a) is already recorded; only the browser is missing. NM-02 (rename) waits on it.
+- MUS-01 (music loop): needs his yes because it spends ElevenLabs credits. It has no cost yet: `tools/session/next.sh MUS-01` checks the balance and the price first, then asks. Nothing else waits on it.
 - Flynn's standing rule (2026-12-14): take every recommended answer and stop as little as possible. Still stops only for money beyond his plans, a public release, or a question with no recommended option (CLAUDE.md).
 
 ## Open issues
@@ -30,7 +31,9 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 - For 5B-P1: the 5A whole branch review's minor items (idle nudge re-arms without a touch, D11; two sounds for one tap when held jingles release, D12; a banner swallowed under the level card, D4; and five more) are listed with file and line in `docs/sessions/logs/5A-17.md`. Fix or carry them in the 5B plan.
 - Claude Code was still signed in with the claude.ai plan on 2026-12-18. The autopilot stops rather than run on the Console sign-in; Flynn runs `/login` in Claude Code to renew it.
 - The cast is approved (ST-02): `docs/story/chapter-1-cast-poster.md`. The look check is weak (no outfits or props seen for the five reference games; Merge Mansion and Travel Town rosters not opened). ART-01 compares the drawn drafts against those games' cast art before Flynn picks.
-- For SPEC-5B: the chapter end should wait for both town level 3 and the bell (level 3 usually comes first); Tansy guides the tutorial; order cards and the poster Goal card are proposals the spec must add.
+- For API-01: its step file asks for Flynn's yes before the two request test; the later standing rule stops only for batches over a few dollars. Run `estimate` first and report the cost.
+- For 5B-P1: the nine choices SPEC-5B made are in spec section 2.2 (Flynn may change any before the plan is built). Text still to write is listed at the end of spec section 5.3. The row of three cards at today's panel height is not checked in a mockup yet.
+- `docs/HANDOFF.md` still describes the dropped "travelling builders" story as direction history; the spec and the cast file are the current ones.
 
 ## Decisions (short; details in the spec and logs)
 
