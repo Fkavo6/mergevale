@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: 5B-TF
+Next step: ART-02
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: main
-Last step done: 5B-RL
-Last work commit: 670b19a
-Tests last run: core 330, 0 failures (5B-RL, 2026-12-18, on `phase-5b` before the merge; CI `core-tests` green on the PR); app 552, 0 failures, none skipped (5B-16, at dfbc300, with the draft catalog on this Mac; without it the app builds and one test skips; no app code changed since). Phase 5B is on main (PR #6, merge 670b19a), version 0.6.0 (1); 5B-TF uploads it. Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (processing not checked).
+Last step done: 5B-TF
+Last work commit: 81cb8fe
+Tests last run: core 330, 0 failures (5B-TF, 2026-12-18, on `main` at e3a308c; CI `core-tests` green on PR #6); app 552, 0 failures, none skipped (5B-16, at dfbc300, with the draft catalog on this Mac; without it the app builds and one test skips; no app code changed since). Phase 5B is on main (PR #6, merge 670b19a), version 0.6.0 (1), and 0.6.0 (1) is uploaded to TestFlight (5B-TF, 2026-12-18, from e3a308c, letter stand-ins, no drafts; processing not checked). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded too (processing not checked).
 
 ## Paused
 
@@ -17,10 +17,10 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 
 ## Waiting on Flynn
 
-- Flynn, on his phone: when build 1 of 0.5.0 shows in TestFlight (App Store Connect, TestFlight, iOS Builds), add yourself as an internal tester and run the phone checks (`docs/RELEASING.md` section 6, "On the 0.5.0 build"). 0.6.0 follows with 5B-TF, so waiting for it and checking both lists at once is fine too. Not a step; nothing else waits on it.
+- Flynn, on his phone: when builds 0.5.0 (1) and 0.6.0 (1) show in TestFlight (App Store Connect, TestFlight, iOS Builds), add yourself as an internal tester and run the phone checks (`docs/RELEASING.md` section 6, "On the 0.5.0 build" and "On the 0.6.0 build"). Not a step; nothing else waits on it.
 - NM-01c: run it in an interactive session with the Chrome extension on, because unattended `claude -p` sessions have no Chrome tools: in Terminal `cd ~/Documents/GitHub/mergevale && claude --chrome`, then `/next-step NM-01c`. Its answer (1a 2a) is already recorded; only the browser is missing. NM-02 (rename) waits on it.
 - MUS-01 (music loop): needs his yes because it spends ElevenLabs credits. It has no cost yet: `tools/session/next.sh MUS-01` checks the balance and the price first, then asks. Nothing else waits on it.
-- Art drafts, not a blocker: open `build/art/characters/preview-r2.html` (six villagers, 4.4 MB) and `build/art/scenes/preview.html` (meadow, Town Hall steps, poster paper, folded second poster, 2.7 MB) on the Mac mini, one file each. Say "approve" or name changes per villager or picture. A change request adds a redo step; the scenes were made to match the villagers as drawn. His approval also decides what testers see: until then the 0.6.0 TestFlight build leaves the drafts out and shows colored circles with first letters (5B plan, D13). Round 1 picks were recorded under your standing rule (ChatGPT for all six); say "A for <name>" if you want Gemini's look for anyone.
+- Art drafts, not a blocker: open `build/art/characters/preview-r2.html` (six villagers, 4.4 MB) and `build/art/scenes/preview.html` (meadow, Town Hall steps, poster paper, folded second poster, 2.7 MB) on the Mac mini, one file each. Say "approve" or name changes per villager or picture. A change request adds a redo step; the scenes were made to match the villagers as drawn. His approval also decides what testers see: until then TestFlight builds leave the drafts out (the uploaded 0.6.0 (1) shows colored circles with first letters, 5B plan, D13). Round 1 picks were recorded under your standing rule (ChatGPT for all six); say "A for <name>" if you want Gemini's look for anyone.
 - Flynn's standing rule (2026-12-14): take every recommended answer and stop as little as possible. Still stops only for money beyond his plans, a public release, or a question with no recommended option (CLAUDE.md).
 
 ## Open issues
