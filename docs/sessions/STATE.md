@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: ST-02
+Next step: 5A-TF
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: main
 Last step done: 5A-RL
 Last work commit: d034fd5
-Tests last run: core 282, 0 failures (5A-RL, 2026-12-18); app 469, 0 failures (5A-17, 2026-12-14, full run on the spare simulator; no code changed since). Phase 5A is merged into main (PR #5); next in order after ST-02: NM-01c, then 5A-TF (its answer is recorded).
+Tests last run: core 282, 0 failures (5A-RL, 2026-12-18); app 469, 0 failures (5A-17, 2026-12-14, full run on the spare simulator; no code changed since). Phase 5A is merged into main (PR #5); 5A-TF runs first, ahead of the ROADMAP order, so the tested 0.5.0 (1) is uploaded before NM-02 renames the app; after it the order rule applies again (ST-02, NM-01c, NM-02).
 
 ## Paused
 
