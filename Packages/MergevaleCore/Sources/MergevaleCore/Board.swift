@@ -148,3 +148,32 @@ public struct Board: Hashable, Codable, Sendable {
         return best
     }
 }
+
+/// Two cells whose items merge with each other, for the idle nudge (phase 5 spec section 4.1).
+public struct MergeablePair: Hashable, Sendable {
+    /// The pair's cell that comes first in reading order.
+    public let first: Coord
+    /// The later cell, holding an item equal to the one in `first`.
+    public let second: Coord
+
+    public init(first: Coord, second: Coord) {
+        self.first = first
+        self.second = second
+    }
+}
+
+extension Board {
+    /// The first two cells, in reading order, whose items merge: the earliest cell holding an item below the top tier that
+    /// has an equal item later on the board, paired with the first such later cell. Generators and bread baskets never
+    /// merge, so they are skipped. Nil when no two items merge. Used by the idle nudge (phase 5 spec section 4.1).
+    public func firstMergeablePair() -> MergeablePair? {
+        let coords = Board.allCoords
+        for (index, first) in coords.enumerated() {
+            guard case .item(let item)? = self[first], !item.isTopTier else { continue }
+            if let second = coords[(index + 1)...].first(where: { self[$0] == .item(item) }) {
+                return MergeablePair(first: first, second: second)
+            }
+        }
+        return nil
+    }
+}

@@ -5,6 +5,8 @@ import SwiftUI
 /// The text grows with the reader's text size; when the card is taller than the screen it scrolls.
 struct NotesAskCard: View {
     let model: GameModel
+    /// The button sound for Yes and Not now (phase 5 spec section 4.3).
+    let sounds: ViewSounds
     @AccessibilityFocusState private var questionFocused: Bool
 
     static let question = "Get a note when energy is full or a build finishes?"
@@ -48,6 +50,7 @@ struct NotesAskCard: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($questionFocused)
             Button {
+                sounds.play(.button)
                 model.answerNotesAsk(yes: true)
             } label: {
                 Text(Self.yes)
@@ -61,8 +64,9 @@ struct NotesAskCard: View {
                             .shadow(color: .black.opacity(0.2), radius: 4, y: 3)
                     )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressFeel())
             Button {
+                sounds.play(.button)
                 model.answerNotesAsk(yes: false)
             } label: {
                 Text(Self.notNow)
@@ -72,7 +76,7 @@ struct NotesAskCard: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressFeel())
         }
         .padding(20)
         .background { FrostedPanel(cornerRadius: 20) }

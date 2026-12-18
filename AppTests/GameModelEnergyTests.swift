@@ -137,6 +137,7 @@ final class GameModelEnergyTests: XCTestCase {
         g.town.nextBuildingID = 4
         let model = try makeModel(g)
         XCTAssertEqual(model.state.energy?.points, 100)
+        model.closeLevelMoment()
         let text = model.notice?.text ?? "no banner"
         XCTAssertTrue(text.hasPrefix("Town level 2! Energy refilled. "), text)
     }

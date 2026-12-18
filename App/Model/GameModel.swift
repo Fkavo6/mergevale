@@ -27,11 +27,36 @@ final class GameModel {
     private(set) var townMode: TownMode = .idle
     /// True while the game's own card asks whether to send notes (phase 4 spec section 5.2).
     private(set) var isAskingAboutNotes = false
+    /// Touches on the board screen so far, for the idle nudge (phase 5 spec section 3, phase 5A plan D11). Every board
+    /// action counts one, and so does a board touch that reaches no action; the board waits 10 seconds after the latest
+    /// before two pieces that can merge wiggle. Not saved.
+    private(set) var touchCount = 0
+    /// The New town level card while it shows, nil otherwise (phase 5 spec section 4.1, decision D4). It covers the screen
+    /// like a sheet: news found meanwhile waits until `closeLevelMoment()`.
+    private(set) var levelMoment: LevelMoment?
+    /// A level reached while something else covered the screen, shown as the card when that cover closes.
+    @ObservationIgnored private var heldLevel: LevelMoment?
+    /// The id of the newest level card.
+    @ObservationIgnored private var levelCount = 0
+    /// Counts up each time a level card that refilled energy closes, so the energy count pulses then (decision D5). Never
+    /// reset, not even by a new game, so a view keyed on it never pulses for nothing.
+    private(set) var energyPulse = 0
     /// The picture behind both screens: it follows the part the blueprint needs next (spec 2B section 4.6).
     var scene: SceneKind { SceneKind(nextPart: state.nextNeededPart) }
-    /// The coins just collected, for the rising number over the cottage.
+    /// The coins just collected, for the rising number over the cottage, or over the Town Hall for its daily gift.
     private(set) var collectFlash: CollectFlash? = nil
     @ObservationIgnored private var flashCount = 0
+    /// The feel log (phase 5 spec section 4): the moments just played on the board and in the town, newest last, for the
+    /// motion, sounds and haptics. One action can add several. Only the last `feelLogSize` are kept. Ids count up and are
+    /// never reused, so each reader keeps the last id it handled and acts only on newer ones.
+    private(set) var feels: [Feel] = []
+    /// How many feels the log keeps. A reader that falls further behind only misses motion; the game state is the truth.
+    static let feelLogSize = 32
+    /// The id of the newest feel ever added. Start over does not reset it, so ids are never reused.
+    @ObservationIgnored private var feelCount = 0
+    /// Top tier pieces sent to the town since the Town tab was last on screen, for the number on the tab (phase 5 spec
+    /// section 4.1).
+    private(set) var unseenSentCount = 0
     /// Where "now" comes from: the game clock in the app (`GameClock`, phase 4 spec section 5.1), a fixed clock in tests.
     @ObservationIgnored private let clock: () -> Date
     /// Where a day starts, for the shop's daily prices. The phone's calendar in the app, so a time zone change while the
@@ -53,9 +78,9 @@ final class GameModel {
     /// `caughtUpNow()` and cleared when the action ends, so it never reaches a later, unrelated banner.
     @ObservationIgnored private var catchUpText: String?
     /// True while something covers the screen: the Shop sheet, the Build menu or the Start over question (the views say so
-    /// through `setCovered`), the notes card, or the system's prompt after it. Every catch-up then (one with no tap, like a
-    /// build ending, and the one before an action) keeps its news in `heldNews` instead of showing it under the cover,
-    /// where it would time out unseen. Worked out in `updateCover`.
+    /// through `setCovered`), the notes card, the system's prompt after it, or the level card (phase 5 decision D4). Every
+    /// catch-up then (one with no tap, like a build ending, and the one before an action) keeps its news in `heldNews`
+    /// instead of showing it under the cover, where it would time out unseen. Worked out in `updateCover`.
     @ObservationIgnored private var isCovered = false
     /// What the views last said through `setCovered`, kept apart from the card and the system prompt so neither closing
     /// uncovers a sheet that is still open.
@@ -65,6 +90,12 @@ final class GameModel {
     /// The notice showing when the cover opened, so closing can tell a banner an action showed under the cover from an
     /// older one.
     @ObservationIgnored private var noticeIDAtCover: Int?
+    /// Feel events that town news brought while the screen was covered, logged when the cover closes together with
+    /// `heldNews` (phase 5 decision D3), so a finish never plays its sound and haptic unseen under a sheet.
+    @ObservationIgnored private var heldFeels: [FeelEvent] = []
+    /// True while something covers the screen: an observed copy of `isCovered`, which the idle nudge reads (phase 5
+    /// decision D11). Written only when it changes, so views are not woken for nothing.
+    private(set) var isScreenCovered = false
 
     @ObservationIgnored private var rng: SeededRNG
     private let saveURL: URL
@@ -119,26 +150,37 @@ final class GameModel {
     /// A tap: with a cell already picked, moves the picked piece here. Otherwise a generator or a bread basket drops a
     /// piece and an item is picked.
     func tapCell(_ c: Coord) {
+        noteTouch()
         if let from = selected {
             selected = nil
             if from != c {
-                report(state.move(from: from, to: c))
+                report(state.move(from: from, to: c), from: from, byDrag: false)
             }
             return
         }
         switch state.board[c] {
         case .some(.generator), .some(.basket):
-            if refusedWhileClockHolds() { return }
+            if refusedWhileClockHolds() {
+                // A refused tap shakes, the clock hold included. Emitted here and not in `refusedWhileClockHolds`, which
+                // the town actions share.
+                emit([.refused(at: c, reason: .clockHolds)])
+                return
+            }
             var generatorRNG = rng
             let result = state.tap(c, now: clock(), rng: &generatorRNG)
             rng = generatorRNG
             switch result {
             case .boardFull:
+                emit([.refused(at: c, reason: .boardFull)])
                 show(.boardFull, "The board is full. Merge or move pieces to make room.")
             case .outOfEnergy(let nextIn):
+                emit([.refused(at: c, reason: .outOfEnergy)])
                 show(.notAllowed, EnergyText.outOfEnergy(nextIn: nextIn))
                 askAboutNotesIfDue()
-            case .spawned, .notAGenerator:
+            case .spawned(let at, let item):
+                emit([.spawned(from: c, to: at, item: item)])
+                save()
+            case .notAGenerator:
                 save()
             }
         case .some(.item):
@@ -150,24 +192,42 @@ final class GameModel {
 
     /// Picks up any piece, generators included, so the next tap moves it. Used by long press and VoiceOver.
     func pick(_ c: Coord) {
+        noteTouch()
         guard state.board[c] != nil else { return }
         selected = c
     }
 
     /// The end of a drag from `a` to `b`.
     func drop(from a: Coord, to b: Coord) {
+        noteTouch()
         selected = nil
-        report(state.move(from: a, to: b))
+        report(state.move(from: a, to: b), from: a, byDrag: true)
     }
 
     func newGame() {
+        noteTouch()
         state = GameState.newGame()
         selected = nil
         notice = nil
         heldNews = nil
         townMode = .idle
         collectFlash = nil
+        // The old game's moments must not play on the new board. `feelCount` keeps counting, so no id comes back.
+        feels = []
+        heldFeels = []
+        levelMoment = nil
+        heldLevel = nil
+        unseenSentCount = 0
+        // The level card no longer covers the screen. Nothing waits any more, so this only works out the cover again.
+        updateCover()
         save()
+    }
+
+    /// Counts a touch on the board screen, so the idle nudge waits 10 seconds again (phase 5 spec section 3, phase 5A plan
+    /// D11). The board actions call it themselves; the board view calls it for a touch that reaches no action, like a drag
+    /// that ends in a gap.
+    func noteTouch() {
+        touchCount += 1
     }
 
     /// Called by the views when a sheet or dialog opens over the screen (`true`) and when it closes (`false`). Closing tells
@@ -178,15 +238,41 @@ final class GameModel {
         updateCover()
     }
 
-    /// Works out `isCovered` from the views, the notes card and the system prompt, and tells the news that waited when
-    /// nothing covers the screen any more.
+    /// The level card closed: its Continue button, a tap or the escape gesture (phase 5 spec section 4.1). A refill pulses
+    /// the energy count now that it can be seen (decision D5), and what waited behind the card follows: a level card that
+    /// waited, or the feel events and the banner.
+    func closeLevelMoment() {
+        guard let moment = levelMoment else { return }
+        levelMoment = nil
+        if moment.energyRefilled {
+            energyPulse += 1
+        }
+        updateCover()
+    }
+
+    /// Works out `isCovered` (and its observed copy `isScreenCovered`) from the views, the notes card, the system prompt
+    /// and the level card. A level that waited behind another cover becomes the card first (decision D4), and the news
+    /// keeps waiting behind it. When nothing covers the screen any more, the feel events that waited are logged and the
+    /// news that waited is told, so the sound, the haptic and the banner come together (phase 5 decision D3).
     private func updateCover() {
-        let covered = viewCovered || isAskingAboutNotes || awaitingSystemAnswer
+        let otherCover = viewCovered || isAskingAboutNotes || awaitingSystemAnswer
+        if !otherCover, levelMoment == nil, let waiting = heldLevel {
+            heldLevel = nil
+            levelMoment = waiting
+        }
+        let covered = otherCover || levelMoment != nil
         if covered, !isCovered {
             noticeIDAtCover = notice?.id
         }
         isCovered = covered
-        guard !covered, let text = heldNews else { return }
+        if isScreenCovered != covered {
+            isScreenCovered = covered
+        }
+        guard !covered else { return }
+        let feelsThatWaited = heldFeels
+        heldFeels = []
+        emit(feelsThatWaited)
+        guard let text = heldNews else { return }
         heldNews = nil
         if let shown = notice, shown.id != noticeIDAtCover {
             show(shown.kind, "\(text) \(shown.text)")
@@ -217,6 +303,7 @@ final class GameModel {
 
     /// Sends the picked top tier item into storage.
     func sendSelectedToTown() {
+        noteTouch()
         guard let c = selected else { return }
         selected = nil
         // Storage room depends on a finished Warehouse, so a build that ended while the app was closed counts.
@@ -224,7 +311,10 @@ final class GameModel {
         caughtUpNow()
         switch state.sendToTown(from: c) {
         case .sent(let item):
-            show(.townNews, joined("\(item.name) went to the town.", landWaitingGenerators()))
+            let landed = landWaitingGenerators()
+            emit([.sentToTown(from: c, item: item)] + Self.landedFeels(landed.landings))
+            unseenSentCount += 1
+            show(.townNews, joined("\(item.name) went to the town.", landed.text))
             save()
         case .storageFull:
             show(.notAllowed, "Storage is full. Use a piece from storage first.")
@@ -239,11 +329,24 @@ final class GameModel {
         sendSelectedToTown()
     }
 
-    /// Lands the generators that were waiting for a free cell. Returns what to tell the player, nil when none landed.
-    private func landWaitingGenerators() -> String? {
+    /// The Town tab is on screen: the number on it goes away.
+    func townSeen() {
+        if unseenSentCount != 0 {
+            unseenSentCount = 0
+        }
+    }
+
+    /// Lands the generators that were waiting for a free cell. Returns where each landed, for the feel log, and what to
+    /// tell the player, nil when none landed.
+    private func landWaitingGenerators() -> (landings: [GeneratorLanding], text: String?) {
         let landings = state.landPendingGenerators()
-        guard !landings.isEmpty else { return nil }
-        return landings.map { "The \(Catalog.generator($0.chain).name) has arrived." }.joined(separator: " ")
+        guard !landings.isEmpty else { return ([], nil) }
+        return (landings, landings.map { "The \(Catalog.generator($0.chain).name) has arrived." }.joined(separator: " "))
+    }
+
+    /// The feel events for generators that just landed, in landing order.
+    private static func landedFeels(_ landings: [GeneratorLanding]) -> [FeelEvent] {
+        landings.map { .generatorLanded(chain: $0.chain, at: $0.at) }
     }
 
     /// What to tell the player about milestones just reached, nil when nothing happened (phase 3 spec section 5.3): each
@@ -252,13 +355,19 @@ final class GameModel {
     /// refilled. The Warehouse blueprint is free to build. The Flower basket has arrived." A generator that waits for a
     /// cell is announced when it lands.
     private func milestoneText(_ news: MilestoneNews) -> String? {
-        let levels = news.levels.map { "Town level \($0)!" }
+        let sentences = news.levels.map { "Town level \($0)!" } + milestoneLines(news)
+        return sentences.isEmpty ? nil : sentences.joined(separator: " ")
+    }
+
+    /// The milestone sentences that follow the levels, in banner order: "Energy refilled.", the blueprints that are free
+    /// now, the generators that arrived, then the sentence that energy is on. The level card shows them one per line
+    /// (phase 5 decision D4).
+    private func milestoneLines(_ news: MilestoneNews) -> [String] {
         let refilled = news.energyRefilled ? [EnergyText.refilled] : []
         let free = news.unlocked.map { "The \(Catalog.building($0).name) blueprint is free to build." }
         let arrived = news.landed.map { "The \(Catalog.generator($0.chain).name) has arrived." }
         let started = news.energyStarted ? [EnergyText.started] : []
-        let sentences = levels + refilled + free + arrived + started
-        return sentences.isEmpty ? nil : sentences.joined(separator: " ")
+        return refilled + free + arrived + started
     }
 
     /// What to tell the player about what a catch-up found (phase 3 spec section 4.3), nil when nothing happened. First the
@@ -267,6 +376,44 @@ final class GameModel {
     /// when a Town Hall is), then the milestone sentences.
     private func newsText(_ news: TownNews) -> String? {
         joinedOptional(finishedText(news.finished), milestoneText(news.milestones))
+    }
+
+    /// The feel events for what town news found (phase 5 spec section 4.1): each finished building in the order it
+    /// finished, then the milestones' events.
+    private func feelEvents(_ news: TownNews) -> [FeelEvent] {
+        news.finished.map { FeelEvent.buildingFinished(id: $0) } + feelEvents(news.milestones)
+    }
+
+    /// The feel events for milestones just reached, in banner order: each new generator that found a cell, then energy
+    /// turning on. A level is not a feel event (phase 5 decisions D4 and D5).
+    private func feelEvents(_ news: MilestoneNews) -> [FeelEvent] {
+        Self.landedFeels(news.landed)
+            + (news.energyStarted ? [FeelEvent.energyStarted] : [])
+    }
+
+    /// Makes the New town level card for the levels in `news` (phase 5 decision D4): one card for the highest level, with
+    /// every line. With nothing covering the screen it shows at once and becomes the cover, so the banner and the feel
+    /// events found with it wait until it closes. Under another cover (a sheet, the notes card, a card already showing) it
+    /// waits in `heldLevel`, and a second level found meanwhile joins it: one card for the highest level, every line once.
+    /// Nothing happens when no level was reached. Every news path calls it before it logs or tells anything.
+    private func recordLevels(_ news: MilestoneNews) {
+        guard let reached = news.levels.max() else { return }
+        levelCount += 1
+        var level = reached
+        var lines = milestoneLines(news)
+        var refilled = news.energyRefilled
+        if let waiting = heldLevel {
+            level = max(waiting.level, level)
+            lines = waiting.lines + lines.filter { !waiting.lines.contains($0) }
+            refilled = refilled || waiting.energyRefilled
+        }
+        let moment = LevelMoment(id: levelCount, level: level, lines: lines, energyRefilled: refilled)
+        if isCovered {
+            heldLevel = moment
+        } else {
+            levelMoment = moment
+            updateCover()
+        }
     }
 
     private func finishedText(_ ids: [Int]) -> String? {
@@ -486,8 +633,8 @@ final class GameModel {
     // MARK: Builders
 
     /// Brings the town up to now (phase 3 spec section 4.3): builds that ended are finished, waiting ones start, and
-    /// milestones are handed out. What happened becomes one banner; the game is saved when anything changed. While a sheet
-    /// or dialog covers the screen the banner waits until it closes (see `setCovered`).
+    /// milestones are handed out. What happened becomes one banner; the game is saved when anything changed. While a
+    /// sheet, a dialog or the level card covers the screen the banner waits until it closes (see `setCovered`).
     func catchUp() {
         guard let text = catchUp(at: clock()) else { return }
         if isCovered {
@@ -497,14 +644,17 @@ final class GameModel {
         }
     }
 
-    /// Brings the town up to `now` and saves when anything changed. Returns what to tell the player, nil when nothing
-    /// happened; the caller shows it or holds it.
+    /// Brings the town up to `now` and saves when anything changed. What it found goes into the feel log, or waits while
+    /// the screen is covered (`emit(caughtUp:)`). Returns what to tell the player, nil when nothing happened; the caller
+    /// shows it or holds it.
     private func catchUp(at now: Date) -> String? {
         let before = state
         let news = state.catchUp(now: now)
         if state != before {
             save()
         }
+        recordLevels(news.milestones)
+        emit(caughtUp: feelEvents(news))
         return newsText(news)
     }
 
@@ -565,6 +715,7 @@ final class GameModel {
 
     /// A tap on the energy count: says how long until energy is full.
     func tapEnergy() {
+        noteTouch()
         guard let reading = energyNow() else { return }
         show(.energy, EnergyText.banner(reading))
     }
@@ -598,6 +749,32 @@ final class GameModel {
             guard let self else { return }
             self.awaitingSystemAnswer = false
             self.updateCover()
+        }
+    }
+
+    /// Whether the system has asked about notes yet, for the Settings sheet's notes row (phase 5 spec section 4.4, contract
+    /// D19). With no note center there is nothing to ask, so the row only opens the Settings app.
+    func notesStatus() async -> NotesStatus {
+        guard let notes else { return .asked }
+        return await withCheckedContinuation { continuation in
+            notes.readStatus { continuation.resume(returning: $0) }
+        }
+    }
+
+    /// "Turn on notes" in the Settings sheet (contract D19): shows the system's prompt, as a yes on the notes card does,
+    /// and keeps the card from asking later. The prompt covers the screen, so news that comes meanwhile waits for it (and
+    /// for the sheet under it). `answered` runs once the prompt is answered, so the row can read the status again. With no
+    /// note center it does nothing.
+    func turnOnNotes(then answered: @escaping @MainActor @Sendable () -> Void) {
+        guard let notes else { return }
+        settings.set(true, forKey: Self.notesAskedKey)
+        awaitingSystemAnswer = true
+        updateCover()
+        notes.askSystem { [weak self] in
+            guard let self else { return }
+            self.awaitingSystemAnswer = false
+            self.updateCover()
+            answered()
         }
     }
 
@@ -690,6 +867,7 @@ final class GameModel {
         case .collected(let amount):
             flashCount += 1
             collectFlash = CollectFlash(id: flashCount, buildingID: id, amount: amount)
+            emit([.coinsCollected(amount: amount, source: .building(id: id))])
             save()
             return true
         case .baskets(let placed, let left):
@@ -736,7 +914,9 @@ final class GameModel {
             save()
         case .decorPlaced(_, let news):
             save()
-            if let text = milestoneText(news) { show(.townNews, text) }
+            recordLevels(news)
+            emit(caughtUp: feelEvents(news))
+            if let text = milestoneText(news) { tell(.townNews, text) }
         case .doesNotFit:
             let name = kind.map { Catalog.building($0).name } ?? "piece"
             show(.notAllowed, "The \(name) does not fit there.")
@@ -754,7 +934,9 @@ final class GameModel {
         case .allPartsIn(let id, let found):
             if found.finished.contains(id) {
                 // The town's first cottage takes no time, so it is finished already.
-                if let text = newsText(found) { show(.townNews, text) }
+                recordLevels(found.milestones)
+                emit(caughtUp: feelEvents(found))
+                if let text = newsText(found) { tell(.townNews, text) }
             } else if let spec = state.town.building(id: id)?.spec,
                       case .beingBuilt(let endsAt)? = state.town.building(id: id)?.buildState {
                 show(.townNews, "The \(spec.nameInSentence) is being built. Ready in \(BuildTime.short(endsAt.timeIntervalSince(now))).")
@@ -799,6 +981,14 @@ final class GameModel {
     private func collectGift(now: Date) -> Bool {
         switch state.collectGift(now: now, calendar: calendar) {
         case .collected:
+            // The gift's coins rise over the Town Hall and go into the log like a cottage's (phase 5 spec section 4.1). A
+            // gift is ready only with a finished Town Hall, so the id is always found.
+            let hallID = state.town.buildings.first { $0.kind == .townhall && $0.isFinished }?.id
+            if let hallID {
+                flashCount += 1
+                collectFlash = CollectFlash(id: flashCount, buildingID: hallID, amount: Economy.giftCoins)
+            }
+            emit([.coinsCollected(amount: Economy.giftCoins, source: .gift(buildingID: hallID))])
             show(.townNews, "Gift: \(Economy.giftCoins) coins and a bread basket.")
             save()
             return true
@@ -828,16 +1018,59 @@ final class GameModel {
         notice = Notice(id: noticeCount, kind: kind, text: full)
     }
 
-    private func report(_ result: MoveResult) {
+    /// Tells news that an action found itself (the first cottage's instant finish, a Park bed's Charm): a banner now, or,
+    /// while something covers the screen (the level card included), held with the other news until `updateCover` tells
+    /// it as town news (phase 5 decision D4). Like `show`, it puts the text the action's catch-up showed first and uses
+    /// it up, so the banner after the card reads as it would have with no card.
+    private func tell(_ kind: Notice.Kind, _ text: String) {
+        guard isCovered else {
+            show(kind, text)
+            return
+        }
+        let full = catchUpText.map { "\($0) \(text)" } ?? text
+        catchUpText = nil
+        heldNews = joinedOptional(heldNews, full)
+    }
+
+    /// Adds `events` to the feel log at once, in order, each with the next id, and drops the oldest past `feelLogSize`.
+    /// The log is written once per call, so one action makes one change for the views to see. An action's own results
+    /// come here directly.
+    private func emit(_ events: [FeelEvent]) {
+        guard !events.isEmpty else { return }
+        var log = feels
+        for event in events {
+            feelCount += 1
+            log.append(Feel(id: feelCount, event: event))
+        }
+        feels = Array(log.suffix(Self.feelLogSize))
+    }
+
+    /// Logs the feel events that town news brought (a catch-up, the first cottage's instant finish, a Park bed's Charm):
+    /// at once, or, while something covers the screen, held in `heldFeels` until `updateCover` logs them with the held
+    /// banner (phase 5 decision D3). An action's own results (coins collected, a merge) go straight to `emit(_:)`.
+    private func emit(caughtUp events: [FeelEvent]) {
+        if isCovered {
+            heldFeels += events
+        } else {
+            emit(events)
+        }
+    }
+
+    /// Tells what a move did. A merge goes into the feel log with the cell the piece came from and whether a drag brought
+    /// it (phase 5 spec section 4.1), followed by any generator it let land; a top tier piece or a first discovery also
+    /// gets a banner. The game is saved when anything moved.
+    private func report(_ result: MoveResult, from: Coord, byDrag: Bool) {
         switch result {
-        case .merged(_, let item, let isNew):
+        case .merged(let into, let item, let isNew):
             // A merge frees a cell, so a waiting generator may land. One notice carries both texts.
-            let arrived = landWaitingGenerators()
+            let landed = landWaitingGenerators()
+            emit([.merged(from: from, into: into, item: item, isNewDiscovery: isNew, byDrag: byDrag)]
+                + Self.landedFeels(landed.landings))
             if item.isTopTier {
-                show(.readyForTown, joined("\(item.name) is ready for the town.", arrived))
+                show(.readyForTown, joined("\(item.name) is ready for the town.", landed.text))
             } else if isNew {
-                show(.newPiece, joined("New piece: \(item.name)!", arrived))
-            } else if let arrived {
+                show(.newPiece, joined("New piece: \(item.name)!", landed.text))
+            } else if let arrived = landed.text {
                 show(.townNews, arrived)
             }
         case .nothing, .moved, .swapped:

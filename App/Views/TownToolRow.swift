@@ -5,6 +5,8 @@ import SwiftUI
 /// Done otherwise).
 struct TownToolRow: View {
     let model: GameModel
+    /// The menu sounds (phase 5 spec section 4.3).
+    let sounds: ViewSounds
     @State private var choosingBuilding = false
 
     var body: some View {
@@ -31,8 +33,12 @@ struct TownToolRow: View {
         } message: {
             Text(Self.menuMessage(in: model.state))
         }
-        // Catch-up news that comes while the Build menu is open waits for it to close.
-        .onChange(of: choosingBuilding) { _, open in model.setCovered(open) }
+        // Catch-up news that comes while the Build menu is open waits for it to close. Opening and closing each play their
+        // sound; Build and the menu's buttons play none of their own, so one tap is one sound (contract D12).
+        .onChange(of: choosingBuilding) { _, open in
+            model.setCovered(open)
+            sounds.play(open ? .sheetOpen : .sheetClose)
+        }
     }
 
     /// One Build menu button: its title, the blueprint, and whether tapping it buys the blueprint first.
@@ -131,7 +137,7 @@ struct TownToolRow: View {
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressFeel())
         .disabled(!enabled)
     }
 }

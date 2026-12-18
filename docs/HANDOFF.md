@@ -1,5 +1,8 @@
 # Mergevale handoff
 
+> To orchestrate the build (run the autopilot, relay reports), start with `docs/handoff-orchestrator-2026-12-14.md`.
+> Since 2026-12-13 the work runs one step per Claude Code session: start with `CLAUDE.md` and `docs/sessions/README.md`, not this file. This handoff is background for spec, plan and phase-end steps.
+
 Written 2026-12-13, at the end of the Claude Code session that built phases 2A to 4B. A new session (any model) should read this whole file before doing anything; it is meant to stand alone. A copy is in `~/Desktop/Handoff/mergevale-handoff-2026-12-13.md`.
 
 ## 0. First steps for the new session (in this order)
@@ -29,14 +32,15 @@ Flynn's new direction (2026-12-13, section 7): more polish, a storyline with cha
 - Claude Doc "Mergevale game plan" on claude.ai holds the original plan with sources (phases 1 to 8).
 - ai-bridge (image generation through Flynn's own ChatGPT and Gemini plans): `~/repositories/ai-bridge`, see section 9.
 
-## 3. Current state (2026-12-13)
+## 3. Current state (2026-12-14)
 
+- Phase 5A (feel and sound): built on `phase-5a`, cut from `phase-5` (neither is on GitHub yet). Motion for every moment in spec section 4.1 with its Reduce Motion version, haptics, Kenney sound effects, the Settings sheet behind the gear (Start over moved into it), the Town tab badge, the level card and the idle nudge. No music loop yet (the ElevenLabs batch needs Flynn's yes), so the Music switch is hidden. Step 5A-RL pushes it and merges it into `main` once CI passes (no yes needed); the TestFlight upload (step 5A-TF) needs his yes.
 - Merged into `main`: phases 1, 2A, 2B (PR #1), 3A, 3B (PR #2), 4A energy (PR #3, merge `3354c53`).
 - Phase 4B (game clock and notes) and this handoff: merged into `main` through PR #4 https://github.com/Fkavo6/mergevale/pull/4 on 2026-12-13 with Flynn's yes. Branches `phase-4b` (local and GitHub) and `phase-4a` (GitHub) are merged and still exist; deleting them needs his yes.
-- Tests: core 273 and app 279, all passing on the Mac. GitHub Actions runs the core tests (`core-tests`).
+- Tests: core 282 and app 469 on `phase-5a`, all passing on the Mac (core 273 and app 279 on `main`). GitHub Actions runs the core tests (`core-tests`); it has not run on `phase-5a` yet (5A-RL pushes it).
 - TestFlight: 0.3.0 (1) and 0.4.0 (1) are uploaded (0.4.0 from the archive of commit `5823df6`). Whether 0.4.0 finished processing was not checked. No tester group exists. Flynn approved adding himself as an internal tester, but App Store Connect was signed out in Chrome, so he does it himself or signs in and asks. Testers stay internal only for now.
 - The old local branches (`phase-2a-town`, `phase-2b`, `phase-3`, `phase-3a`, `phase-3b`, `phase-4`, `phase-4a`, `art-pass-1`) were deleted on 2026-12-13 with Flynn's yes, after `git branch --merged origin/main` and `git cherry` showed every one had 0 commits missing from `main`.
-- Version in `project.yml`: `MARKETING_VERSION` 0.4.0, `CURRENT_PROJECT_VERSION` 1. The next upload must raise the build number.
+- Version in `project.yml` on `phase-5a`: `MARKETING_VERSION` 0.5.0, `CURRENT_PROJECT_VERSION` 1 (a new version, so build 1 is allowed). Not archived or uploaded.
 
 ## 4. What the game does today (through phase 4B)
 

@@ -4,8 +4,8 @@
      Support. The game clock makes one kind of network request: an HTTPS HEAD request to www.dunewaterstudio.com, the
      studio's own site, read only for the time in its Date line, with no cookies and no player data. Between readings it
      measures time with the time since the phone started (system boot time, reason 35F9.1: time between events in the app
-     and timers), and it keeps its last readings and the notes card's answer in the app's own settings (UserDefaults,
-     reason CA92.1: read and written only by the app). -->
+     and timers), and it keeps its last readings, the notes card's answer and the Settings sheet's sound effects, music and
+     haptics switches in the app's own settings (UserDefaults, reason CA92.1: read and written only by the app). -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>

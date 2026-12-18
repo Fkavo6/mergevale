@@ -421,6 +421,7 @@ final class GameModelBakeryTests: XCTestCase {
         model.tapTownTile(Coord(0, 2))
         clock.now = clock.now.addingTimeInterval(86_400)
         model.catchUp()
+        model.closeLevelMoment()
         XCTAssertEqual(model.notice?.kind, .townNews)
         XCTAssertEqual(
             model.notice?.text,

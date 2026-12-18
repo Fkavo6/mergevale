@@ -206,6 +206,7 @@ final class GameModelBuildTests: XCTestCase {
         let model = try makeModel(g)
         clock.now = clock.now.addingTimeInterval(86_400)
         model.catchUp()
+        model.closeLevelMoment()
         XCTAssertEqual(model.notice?.text, "2 buildings finished! Town level 2! Energy refilled. The Flower basket has arrived.")
     }
 
@@ -218,6 +219,7 @@ final class GameModelBuildTests: XCTestCase {
         let model = try makeModel(g)
         clock.now = clock.now.addingTimeInterval(86_400)
         model.catchUp()
+        model.closeLevelMoment()
         XCTAssertEqual(model.notice?.text, "3 buildings finished! Town level 2! Energy refilled. The Flower basket has arrived.")
     }
 
@@ -361,6 +363,7 @@ final class GameModelBuildTests: XCTestCase {
         clock.now = clock.now.addingTimeInterval(86_400)
         model.tapStorage(0)
         model.tapTownTile(Coord(0, 0))
+        model.closeLevelMoment()
         XCTAssertEqual(
             model.notice?.text,
             "2 buildings finished! Town level 2! Energy refilled. The Warehouse blueprint is free to build. The Flower basket has arrived. The cottage is being built. Ready in 15 min."
@@ -448,6 +451,7 @@ final class GameModelBuildTests: XCTestCase {
         model.buyBlueprint(.warehouse)
         XCTAssertEqual(model.state.coins, 500, "it was free by then")
         XCTAssertTrue(model.state.owns(.warehouse))
+        model.closeLevelMoment()
         XCTAssertEqual(
             model.notice?.text,
             "2 buildings finished! Town level 2! Energy refilled. The Warehouse blueprint is free to build. The Flower basket has arrived."
@@ -539,6 +543,7 @@ final class GameModelBuildTests: XCTestCase {
         }
         g.town.nextBuildingID = 4
         let model = try makeModel(g)
+        model.closeLevelMoment()
         XCTAssertEqual(
             model.notice?.text,
             "Town level 2! The Warehouse blueprint is free to build. The Flour sack has arrived. The Flower basket has arrived. Energy is on: each tap uses 1, and 1 comes back every 2 min."
@@ -567,6 +572,7 @@ final class GameModelBuildTests: XCTestCase {
         try JSONSerialization.data(withJSONObject: object).write(to: saveURL)
         let clock = self.clock
         let first = GameModel(saveURL: saveURL, clock: { clock.now })
+        first.closeLevelMoment()
         XCTAssertEqual(first.notice?.text, "Town level 2! The Flower basket has arrived. Energy is on: each tap uses 1, and 1 comes back every 2 min.", "the Warehouse is owned already")
         XCTAssertEqual(try saved().version, 6)
         XCTAssertEqual(try saved().levelReached, 2)

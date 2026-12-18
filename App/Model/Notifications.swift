@@ -9,6 +9,15 @@ struct PlannedNote: Equatable, Sendable {
     let after: TimeInterval
 }
 
+/// Whether the system has shown its own prompt about notes yet, for the Settings sheet's notes row (phase 5 spec section
+/// 4.4, contract D19).
+enum NotesStatus: Equatable, Sendable {
+    /// Never asked: the row says "Turn on notes" and shows the system's prompt.
+    case neverAsked
+    /// Asked before, whatever the answer: the row opens Mergevale's page in the Settings app, where the answer can change.
+    case asked
+}
+
 /// Local notes (phase 4 spec section 5.2) behind a protocol, so tests use a fake.
 protocol NoteCenter: AnyObject {
     /// Shows the system's own prompt, then calls `answered` on the main actor once it is answered (or was answered before).
@@ -18,6 +27,8 @@ protocol NoteCenter: AnyObject {
     func scheduleIfAllowed(_ notes: [PlannedNote])
     /// Removes every scheduled note and every note already shown.
     func removeAll()
+    /// Reads whether the system has asked about notes yet, then calls `then` on the main actor with the answer.
+    func readStatus(then: @escaping @MainActor @Sendable (NotesStatus) -> Void)
 }
 
 /// The system's notification center. Notes have text and the default sound, and no badge.
@@ -66,5 +77,17 @@ final class SystemNoteCenter: NoteCenter {
             center.removeAllPendingNotificationRequests()
             center.removeAllDeliveredNotifications()
         }
+    }
+
+    func readStatus(then: @escaping @MainActor @Sendable (NotesStatus) -> Void) {
+        center.getNotificationSettings { settings in
+            let status = Self.status(for: settings.authorizationStatus)
+            Task { @MainActor in then(status) }
+        }
+    }
+
+    /// The row's status for the system's answer: never asked only while it is not determined.
+    static func status(for authorization: UNAuthorizationStatus) -> NotesStatus {
+        authorization == .notDetermined ? .neverAsked : .asked
     }
 }

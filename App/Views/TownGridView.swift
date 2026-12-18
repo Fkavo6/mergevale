@@ -5,6 +5,11 @@ import SwiftUI
 struct TownGridView: View {
     let model: GameModel
     @Binding var tileSide: CGFloat
+    /// How many times each building (by id) has settled in after finishing while the town was on screen (phase 5 spec
+    /// section 4.1). The town screen keeps the count; a change plays the settle once.
+    let settles: [Int: Int]
+    /// The buildings (by id) whose dust puff is showing.
+    let puffing: Set<Int>
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @GestureState private var buildingDrag: (id: Int, offset: CGSize)? = nil
 
@@ -79,18 +84,20 @@ struct TownGridView: View {
         let gift = b.kind == .townhall && b.isFinished && model.giftIsReady
         return ZStack(alignment: .bottom) {
             switch b.buildState {
-            case .finished:
-                finishedPicture(b, width: w)
             case .blueprint:
                 BlueprintView(building: b, side: side, footprintWidth: w)
                     .frame(width: w, height: h)
-            case .waitingForBuilder, .beingBuilt:
-                // What is coming, faded, inside the blueprint's dashed outline. The picture sits exactly where the finished
-                // one will.
+            case .waitingForBuilder, .beingBuilt, .finished:
+                // What is coming, faded, inside the blueprint's dashed outline; once finished, no outline and the
+                // picture at full strength. One picture for all three, so a finish fades from one look to the other
+                // instead of swapping views (the Reduce Motion version of the moment, phase 5 spec section 4.1).
                 BlueprintOutline()
                     .frame(width: w, height: h)
+                    .opacity(b.isFinished ? 0 : 1)
+                    .animation(.easeInOut(duration: 0.3), value: b.isFinished)
                 finishedPicture(b, width: w)
-                    .opacity(0.5)
+                    .opacity(b.isFinished ? 1 : 0.5)
+                    .animation(.easeInOut(duration: 0.3), value: b.isFinished)
             }
             if picked {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -99,6 +106,22 @@ struct TownGridView: View {
             }
         }
         .frame(width: w, height: h, alignment: .bottom)
+        // A building that just finished while the town was on screen grows a little and springs back onto its tile
+        // (phase 5 spec section 4.1). The trigger only grows, so each finish plays once and nothing plays on a redraw.
+        .keyframeAnimator(initialValue: 1.0, trigger: settles[b.id] ?? 0) { content, scale in
+            content.scaleEffect(scale, anchor: .bottom)
+        } keyframes: { _ in
+            SpringKeyframe(1.08, duration: 0.15)
+            SpringKeyframe(1.0, duration: 0.4)
+        }
+        .overlay(alignment: .bottom) {
+            if puffing.contains(b.id) {
+                // Dust at the building's feet as it settles. The town screen never starts one with Reduce Motion on.
+                DustPuff(width: w)
+                    .id(settles[b.id] ?? 0)
+                    .offset(y: side * 0.15)
+            }
+        }
         .overlay(alignment: compact ? .bottomTrailing : .bottom) {
             if model.needsRoad(b.id) {
                 // The capsule sits on the front edge, clear of the bubble above. On a 1 tile building the small circle

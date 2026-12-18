@@ -181,6 +181,41 @@ final class ViewTextTests: XCTestCase {
         XCTAssertEqual(ShopSheet.roadBuyLabel, "Buy road tile, 5 coins")
     }
 
+    // MARK: Level card
+
+    func testTheLevelCardTitleNamesTheLevel() {
+        XCTAssertEqual(LevelUpCard.title(level: 2), "Town level 2")
+        XCTAssertEqual(LevelUpCard.title(level: 3), "Town level 3")
+    }
+
+    func testTheLevelCardClosesWithAContinueButton() {
+        XCTAssertEqual(LevelUpCard.continueLabel, "Continue")
+    }
+
+    // MARK: Settings
+
+    func testTheSettingsSheetUsesTheseWords() {
+        XCTAssertEqual(SettingsSheet.title, "Settings")
+        XCTAssertEqual(SettingsSheet.soundEffects, "Sound effects")
+        XCTAssertEqual(SettingsSheet.music, "Music")
+        XCTAssertEqual(SettingsSheet.haptics, "Haptics")
+        XCTAssertEqual(SettingsSheet.close, "Close")
+    }
+
+    func testStartOverInSettingsAsksTheSameQuestionAsTheOldNewGameButton() {
+        XCTAssertEqual(SettingsSheet.startOver, "Start over")
+        XCTAssertEqual(SettingsSheet.startOverQuestion, "Start over?")
+        XCTAssertEqual(SettingsSheet.startOverMessage, "This clears the board, the town, storage and coins.")
+        XCTAssertEqual(SettingsSheet.cancel, "Cancel")
+    }
+
+    func testTheNotesRowTurnsNotesOnUntilTheSystemHasAskedThenOpensTheSettingsApp() {
+        XCTAssertEqual(SettingsSheet.notesRowTitle(.neverAsked), "Turn on notes")
+        XCTAssertEqual(SettingsSheet.notesRowHint(.neverAsked), "Asks whether Mergevale may send notes")
+        XCTAssertEqual(SettingsSheet.notesRowTitle(.asked), "Notification settings")
+        XCTAssertEqual(SettingsSheet.notesRowHint(.asked), "Opens Mergevale in the Settings app")
+    }
+
     // MARK: Drop point
 
     /// A 400 by 500 grid view at (16, 100) with 44 point tiles: the tiles are 352 by 440, so they start at (40, 130).
@@ -207,5 +242,65 @@ final class ViewTextTests: XCTestCase {
         XCTAssertNil(TownView.tile(at: CGPoint(x: 100, y: 99), gridFrame: frame, tileSide: 44))
         XCTAssertNil(TownView.tile(at: CGPoint(x: 100, y: 200), gridFrame: .zero, tileSide: 44), "the frame is not measured yet")
         XCTAssertNil(TownView.tile(at: CGPoint(x: 100, y: 200), gridFrame: frame, tileSide: 0))
+    }
+
+    // MARK: Coin flight (phase 5 spec section 4.1)
+
+    func testTheBubblePointIsTheMiddleOfTheBubbleOverACottage() {
+        // A 2 by 2 cottage at (2, 3) on the grid above (tiles from (40, 130)): its footprint's middle is
+        // x 40 + 3 * 44 = 172. Its top edge is y 130 + 3 * 44 = 262; the bubble's 44 point frame is raised 0.55 of a
+        // tile (24.2) above that, so the bubble's middle is 262 - 24.2 + 22 = 259.8.
+        let cottage = Building(id: 1, kind: .cottage, origin: Coord(2, 3))
+        let p = TownView.bubblePoint(for: cottage, gridFrame: frame, tileSide: 44)
+        XCTAssertEqual(p.x, 172, accuracy: 0.001)
+        XCTAssertEqual(p.y, 259.8, accuracy: 0.001)
+    }
+
+    func testTheBubblePointIsCenteredOverAOneTileOvenAndAThreeTileTownHall() {
+        let oven = TownView.bubblePoint(
+            for: Building(id: 1, kind: .oven, origin: Coord(5, 0)), gridFrame: frame, tileSide: 44
+        )
+        XCTAssertEqual(oven.x, 40 + 5.5 * 44, accuracy: 0.001)
+        XCTAssertEqual(oven.y, 130 - 24.2 + 22, accuracy: 0.001)
+        let hall = TownView.bubblePoint(
+            for: Building(id: 2, kind: .townhall, origin: Coord(0, 6)), gridFrame: frame, tileSide: 44
+        )
+        XCTAssertEqual(hall.x, 40 + 1.5 * 44, accuracy: 0.001)
+        XCTAssertEqual(hall.y, 130 + 6 * 44 - 24.2 + 22, accuracy: 0.001)
+    }
+
+    func testCoinsFlyFromTheCollectedCottageAndAGiftFromTheTownHall() {
+        var town = GameState.newGame().town
+        town.buildings.append(Building(id: 1, kind: .cottage, origin: Coord(0, 0)))
+        town.buildings.append(Building(id: 2, kind: .townhall, origin: Coord(4, 0)))
+        XCTAssertEqual(TownView.building(for: .building(id: 1), in: town)?.kind, .cottage)
+        XCTAssertEqual(TownView.building(for: .gift(buildingID: 2), in: town)?.kind, .townhall)
+        XCTAssertNil(
+            TownView.building(for: .gift(buildingID: nil), in: town), "a gift with no Town Hall flies from nowhere"
+        )
+        XCTAssertNil(TownView.building(for: .building(id: 9), in: town), "a building that is gone")
+    }
+
+    func testTheTownCoinCountRollsUpOnlyForARiseWithMotionOn() {
+        XCTAssertTrue(CoinCount.rollsUp(from: 100, to: 120, rollDelay: 0.5, reduceMotion: false))
+        XCTAssertFalse(
+            CoinCount.rollsUp(from: 120, to: 100, rollDelay: 0.5, reduceMotion: false), "a spend changes at once"
+        )
+        XCTAssertFalse(CoinCount.rollsUp(from: 100, to: 100, rollDelay: 0.5, reduceMotion: false))
+        XCTAssertFalse(
+            CoinCount.rollsUp(from: 100, to: 120, rollDelay: nil, reduceMotion: false), "the Board header and the Shop"
+        )
+        XCTAssertFalse(
+            CoinCount.rollsUp(from: 100, to: 120, rollDelay: 0.5, reduceMotion: true),
+            "Reduce Motion: the count changes at once"
+        )
+    }
+
+    // MARK: Tabs (phase 5 decision D8)
+
+    func testTheTabsAreTheBoardThenTheTownWithTheirNamesAndIcons() {
+        XCTAssertEqual(RootTab.allCases, [.board, .town])
+        XCTAssertEqual(RootTab.allCases.map(\.title), ["Board", "Town"])
+        XCTAssertEqual(RootTab.allCases.map(\.systemImage), ["square.grid.3x3.fill", "house.fill"])
     }
 }

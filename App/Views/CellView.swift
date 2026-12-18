@@ -10,6 +10,9 @@ struct CellView: View {
     /// What a basket tap would give; only a basket's label reads it. It is the next part's chain at tier 2, and nil
     /// when no blueprint is waiting.
     let basketGives: Item?
+    /// Where the picture and its badge are during a board moment (phase 5 spec section 4.1). The tile, its border, its
+    /// tap area and its VoiceOver element never move. At rest unless the board is playing a moment.
+    var pose: PiecePose = .still
 
     /// How big the picture is, as a share of the cell side.
     static let artShare: CGFloat = 0.96
@@ -61,6 +64,9 @@ struct CellView: View {
             .scaledToFit()
             .frame(width: side * Self.artShare, height: side * Self.artShare)
             .frame(width: side, height: side)
+            .piecePose(pose)
+            // A picture flying in over other cells must never catch their taps; the tile under it takes the cell's own.
+            .allowsHitTesting(false)
     }
 
     private func badge(number: Int, side: CGFloat) -> some View {
@@ -74,6 +80,7 @@ struct CellView: View {
             .background(Circle().fill(.white).shadow(color: .black.opacity(0.25), radius: 1.5, y: 1))
             .offset(x: Self.badgeOverhang, y: Self.badgeOverhang)
             .frame(width: side, height: side, alignment: .bottomTrailing)
+            .piecePose(pose)
             .accessibilityHidden(true)
             .allowsHitTesting(false)
     }
