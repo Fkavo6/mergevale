@@ -19,7 +19,7 @@ Draft gouache redraws, in the look of the six villagers and the scenes, of the 3
 - App/Model/ArtNames.swift (the picture names and the building picture sizes)
 - Packages/MergevaleCore/Sources/MergevaleCore/Catalog.swift, lines 40 to 100 (chain, tier and generator names; read nothing else in the package)
 - tools/art/cutout.py (`cut()` and `cut_prop()` do not fit sheets of several pieces: `cut()` eats pale and grey subjects, `cut_prop()` fills holes and keeps one object; a new grid cutter is needed)
-- docs/sessions/logs/ART-01.md (the five reference games for the web text comparison; do not name them from memory)
+- docs/story/chapter-1-cast-poster.md lines 112 to 114 (the five reference games: Animal Crossing, Dinkum, Merge Mansion, Travel Town, Family Farm Merge; only the last three are merge games with item chains; `docs/sessions/logs/ART-01.md` names just three)
 - App/Views/Palette.swift lines 1 to 60 and `tools/art/scene_preview.py` (real cell and board colors for the preview)
 
 ## Do
@@ -45,3 +45,4 @@ Draft gouache redraws, in the look of the six villagers and the scenes, of the 3
 - The shipping set is redrawn on the LLC account later (step ART-LLC). The board scenes (lumberyard, quarry, meadow) and the new app icon are not in this step: they go to ART-02b once Flynn picks, so a redo does not repeat them.
 - Flynn has not yet looked at the character and scene pages (STATE). This step runs on those looks as drawn; a change request becomes a redo step.
 - Unattended `claude -p` sessions cannot send files, so the page is left in `build/art/board/` and listed in STATE.
+- Run 2026-12-18 (unattended): all eight sheets made once with ChatGPT, no redo needed; see `docs/sessions/logs/ART-02.md`.

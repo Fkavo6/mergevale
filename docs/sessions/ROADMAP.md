@@ -76,7 +76,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 
 ## Phase 5C: the discover board and the new look
 
-- [ ] ART-02 art, sonnet: Gouache redraw drafts of pieces, generators and buildings (needs ART-01b)
+- [x] ART-02 art, sonnet: Gouache redraw drafts of pieces, generators and buildings (needs ART-01b) (2026-12-18; Flynn has not yet looked at the page, see STATE)
 - [ ] ART-02b art, sonnet: Finish the board and town art Flynn picked (needs ART-02, Flynn)
 - [ ] 5C-P1 plan, opus: Write the 5C plan (spec section 6) (needs 5B-RL)
 - [ ] 5C-P2 plan, opus: Review the 5C plan, split it, make its steps (needs 5C-P1)
