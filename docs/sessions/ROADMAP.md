@@ -71,7 +71,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [x] 5B-15 build, sonnet: Small leftovers from the 5A review (needs 5B-14) (2026-12-18)
 - [x] 5B-16 phase-end, opus: Finish: version, full test run, walkthrough, docs and report (needs 5B-15) (2026-12-18)
 - [ ] MUS-01 general, sonnet: Music loop with ElevenLabs: balance check, cost, Flynn's yes for the batch (needs SPEC-5B, Flynn)
-- [ ] 5B-RL general, sonnet: Release 5B: push, PR, merge into main once CI passes (needs 5B-16)
+- [x] 5B-RL general, sonnet: Release 5B: push, PR, merge into main once CI passes (needs 5B-16) (2026-12-18, PR #6)
 - [ ] 5B-TF general, sonnet: TestFlight upload of the 5B build (needs 5B-RL, Flynn)
 
 ## Phase 5C: the discover board and the new look

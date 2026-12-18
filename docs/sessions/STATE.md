@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: 5B-RL
+Next step: 5B-TF
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
-Branch: phase-5b
-Last step done: 5B-16
-Last work commit: c7bc344
-Tests last run: core 330, 0 failures; app 552, 0 failures, none skipped (both 5B-16, 2026-12-18, at dfbc300, with the draft catalog on this Mac; without it the app builds and one test skips). Phase 5B is finished on `phase-5b`, version 0.6.0 (1), not pushed; 5B-RL merges it and 5B-TF uploads it. Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (processing not checked).
+Branch: main
+Last step done: 5B-RL
+Last work commit: 670b19a
+Tests last run: core 330, 0 failures (5B-RL, 2026-12-18, on `phase-5b` before the merge; CI `core-tests` green on the PR); app 552, 0 failures, none skipped (5B-16, at dfbc300, with the draft catalog on this Mac; without it the app builds and one test skips; no app code changed since). Phase 5B is on main (PR #6, merge 670b19a), version 0.6.0 (1); 5B-TF uploads it. Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (processing not checked).
 
 ## Paused
 
