@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: 5A-RL
+Next step: ST-02
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
-Branch: phase-5a
-Last step done: 5A-17
-Last work commit: 7a4d02f
-Tests last run: core 282, 0 failures; app 469, 0 failures (5A-17, 2026-12-14, full runs on the spare simulator; unchanged since 5A-16).
+Branch: main
+Last step done: 5A-RL
+Last work commit: d034fd5
+Tests last run: core 282, 0 failures (5A-RL, 2026-12-18); app 469, 0 failures (5A-17, 2026-12-14, full run on the spare simulator; no code changed since). Phase 5A is merged into main (PR #5); next in order after ST-02: NM-01c, then 5A-TF (its answer is recorded).
 
 ## Paused
 
