@@ -54,7 +54,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [x] ART-01c art, sonnet: Two scene backgrounds (crossroads meadow, Town Hall steps), the poster's paper and the folded second poster, to match the picked characters (needs ART-01b, SPEC-5B) (2026-12-18; Flynn has not yet looked at the page, see STATE)
 - [x] 5B-P1 plan, opus: Write the 5B plan (needs SPEC-5B, 5A-17) (2026-12-18)
 - [x] 5B-P2 plan, opus: Review the 5B plan, split it, make its steps (needs 5B-P1) (2026-12-18)
-- [ ] 5B-01 build, sonnet: The villagers and the poster's eight lines (needs 5B-P2)
+- [x] 5B-01 build, sonnet: The villagers and the poster's eight lines (needs 5B-P2) (2026-12-18)
 - [ ] 5B-02 build, sonnet: What the Goal card asks for (needs 5B-01)
 - [ ] 5B-03 build, sonnet: Scenes, tutorial steps and orders in the save (version 7) (needs 5B-02)
 - [ ] 5B-04 build, sonnet: Making and delivering orders (needs 5B-03)
