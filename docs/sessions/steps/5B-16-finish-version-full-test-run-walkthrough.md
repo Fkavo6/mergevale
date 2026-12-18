@@ -32,3 +32,4 @@ Task file: docs/superpowers/plans/2026-12-18-phase-5b-orders-and-story/task-16-f
 - Put the code in with `tools/session/plan_code.py`; Codex only when a block does not fit or a test fails.
 - This is the 5B phase end: `docs/sessions/procedures/phase-end.md`. Push, PR and merge are step 5B-RL; the TestFlight upload is step 5B-TF. Do not stop to wait for Flynn's review: the report goes to him and the next step follows.
 - If the walkthrough and the review do not fit one session, end after the test runs and the docs, and add `5B-16b` (review and report) to ROADMAP.
+- Test cases the 5B-P2 review found missing; add them in Step 11 with the review's other fixes (the counts then go up by as many): `gardenerArrives` and `firstParkBed` due together play in that order; so do `townHallStarted` and `onlyTheBell`; Bryn's story order waits until the Flower basket has landed.
