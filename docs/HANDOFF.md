@@ -32,15 +32,16 @@ Flynn's new direction (2026-12-13, section 7): more polish, a storyline with cha
 - Claude Doc "Mergevale game plan" on claude.ai holds the original plan with sources (phases 1 to 8).
 - ai-bridge (image generation through Flynn's own ChatGPT and Gemini plans): `~/repositories/ai-bridge`, see section 9.
 
-## 3. Current state (2026-12-14)
+## 3. Current state (2026-12-18)
 
-- Phase 5A (feel and sound): built on `phase-5a`, cut from `phase-5` (neither is on GitHub yet). Motion for every moment in spec section 4.1 with its Reduce Motion version, haptics, Kenney sound effects, the Settings sheet behind the gear (Start over moved into it), the Town tab badge, the level card and the idle nudge. No music loop yet (the ElevenLabs batch needs Flynn's yes), so the Music switch is hidden. Step 5A-RL pushes it and merges it into `main` once CI passes (no yes needed); the TestFlight upload (step 5A-TF) needs his yes.
+- Phase 5B (orders, story scenes, chapter 1, tutorial): built on `phase-5b`, cut from `main`. Villagers with order cards and Tansy's poster as the Goal card replace the hint panel; 15 story scenes from the arrival to the closing scene; a tutorial led by Tansy; save version 7. The story art is AI drafts that stay out of git, so a clone shows simple stand-ins until Flynn approves the art. Step 5B-RL pushes it and merges it into `main` once CI passes; step 5B-TF uploads 0.6.0 (1). Tests: core 330, app 552.
+- Phase 5A (feel and sound): merged into `main` through PR #5 on 2026-12-18 (merge `d034fd5`). Motion for every moment in spec section 4.1 with its Reduce Motion version, haptics, Kenney sound effects, the Settings sheet behind the gear (Start over moved into it), the Town tab badge, the level card and the idle nudge. No music loop yet (the ElevenLabs batch needs Flynn's yes), so the Music switch is hidden.
 - Merged into `main`: phases 1, 2A, 2B (PR #1), 3A, 3B (PR #2), 4A energy (PR #3, merge `3354c53`).
 - Phase 4B (game clock and notes) and this handoff: merged into `main` through PR #4 https://github.com/Fkavo6/mergevale/pull/4 on 2026-12-13 with Flynn's yes. Branches `phase-4b` (local and GitHub) and `phase-4a` (GitHub) are merged and still exist; deleting them needs his yes.
-- Tests: core 282 and app 469 on `phase-5a`, all passing on the Mac (core 273 and app 279 on `main`). GitHub Actions runs the core tests (`core-tests`); it has not run on `phase-5a` yet (5A-RL pushes it).
-- TestFlight: 0.3.0 (1) and 0.4.0 (1) are uploaded (0.4.0 from the archive of commit `5823df6`). Whether 0.4.0 finished processing was not checked. No tester group exists. Flynn approved adding himself as an internal tester, but App Store Connect was signed out in Chrome, so he does it himself or signs in and asks. Testers stay internal only for now.
+- Tests: core 330 and app 552 on `phase-5b`, all passing on the Mac (core 282 and app 469 on `main`). GitHub Actions runs the core tests (`core-tests`); it has not run on `phase-5b` yet (5B-RL pushes it).
+- TestFlight: 0.3.0 (1), 0.4.0 (1) and 0.5.0 (1) are uploaded (0.5.0 on 2026-12-18 from commit `38abffb`). Whether 0.4.0 and 0.5.0 finished processing was not checked. No tester group exists. Flynn approved adding himself as an internal tester, but App Store Connect was signed out in Chrome, so he does it himself or signs in and asks. Testers stay internal only for now.
 - The old local branches (`phase-2a-town`, `phase-2b`, `phase-3`, `phase-3a`, `phase-3b`, `phase-4`, `phase-4a`, `art-pass-1`) were deleted on 2026-12-13 with Flynn's yes, after `git branch --merged origin/main` and `git cherry` showed every one had 0 commits missing from `main`.
-- Version in `project.yml` on `phase-5a`: `MARKETING_VERSION` 0.5.0, `CURRENT_PROJECT_VERSION` 1 (a new version, so build 1 is allowed). Not archived or uploaded.
+- Version in `project.yml` on `phase-5b`: `MARKETING_VERSION` 0.6.0, `CURRENT_PROJECT_VERSION` 1 (a new version, so build 1 is allowed). Not archived or uploaded.
 
 ## 4. What the game does today (through phase 4B)
 
@@ -57,7 +58,7 @@ Flynn's new direction (2026-12-13, section 7): more polish, a storyline with cha
 - Game clock: all timers run on game time read from the site's Date header over HTTPS; between readings it counts with the phone's time since restart. After a phone restart it holds until a web reading, or until 3 quick failures show the phone is offline (then it uses the phone's clock: the known gap). While holding, taps that use time wait with "Checking the time. Try again in a moment." Game time never goes backwards.
 - Notes: a card asks once; with Yes and the system's Allow, leaving the app schedules "Energy is full." and building finished notes; opening the app clears them.
 - Look: Soft style (no outlines, soft shading, frosted board), tier number on each piece, fonts Grandstander (titles) and Mali (text). The board background follows the next part the blueprint needs: lumberyard (walls), quarry (foundation or roof), meadow (Park bed).
-- What it lacks (Flynn: "a little more polished"): no characters or story, no haptics, no sound, only 6 small animations, a big hint panel instead of goals, an empty board at the start, code drawn art.
+- Since 5A and 5B: haptics, sounds, motion, Settings, orders, the poster, chapter 1 and the tutorial (README has the player's view). What it still lacks: an overgrown board at the start and the new painted look (5C), a music loop.
 
 ## 5. Code map and commands
 

@@ -10,6 +10,14 @@
 - The held "Ready in 15 min." banner of a started build can come a little late when a scene and the notes card come first. Accepted.
 - The spawn under an idle hand: while the tutorial's hand drags one Twig to the other, the idle wiggle can also play. Accepted.
 
+- From the 5B phase end (5B-16, walkthrough and whole branch review; all minor):
+  - `OrderRow`: a fast double activation of Hand over with VoiceOver says the delivery twice, though only one happens. Announce only when `handOver` delivered.
+  - A piece an order wants has nearly the same gold border as a top piece (`CellView`). Give it its own color or badge with the 5C restyle.
+  - A filler card's line that a scene interrupts plays again after the scene (`GameModel.play`). Put back only story orders, if it bothers anyone.
+  - `isDragging` is one switch for the board, the storage and the town grid, so with two fingers dragging two things a scene can start when the first one lets go. Nothing sticks.
+  - The tack on the poster stretches into an oval at large text sizes (`PosterSheet`).
+  - The Town tab's "One blueprint at a time" line fills its box at three lines (older than 5B).
+
 ## Appendix: what was checked while this plan was written
 
 - Every task was built as one commit in a scratch copy of the repo and the app's and the core's full suites ran at each commit that changes them. Final: core 328 and app 552 tests, 0 failures, on the spare iPhone 17e simulator (iOS 27). The blocks in this file were taken from those commits by a script, then put back into a fresh copy with `tools/session/plan_code.py`; the result was identical file by file, and so were the two sound files that Task 6's command makes. (After the last full round, 6 points of padding changed in Task 10; the final code ran in full again, the commits in between did not.)
