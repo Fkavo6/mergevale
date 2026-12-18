@@ -4,6 +4,8 @@ Status: APPROVED. Flynn approved the premise on 2026-12-13 ("1a"). On 2026-12-14
 
 Source: GPT's draft (`build/story/chapter-1-gpt-draft-2026-12-13.md`, not in git), edited and checked against the game code in `Packages/MergevaleCore`. Terms: "orders" and "order cards" are proposed for the 5B spec; the game has no order system today.
 
+Updated 2026-12-18 (step SPEC-5B): the phase 5 spec (`docs/superpowers/specs/2026-12-13-phase-5-polish-and-story-design.md`, sections 2.2 and 5) now sets the rules for everything marked "proposed" here: the Goal card, the orders, when each scene plays and the tutorial. Where the two differ, the spec wins. Differences: the closing scene waits for all eight poster lines and level 3 (not only the bell and level 3); the short note before the bell plays only when the bell is the one line missing; beat 2 is part of the tutorial; the first delivery is Mavis's Plank; Tansy's line in beat 3 names whichever top piece was made; order cards do not quote a poster line; Len keeps the Shop but does not unlock it. The cast, their looks and the approved lines stay as written here.
+
 ## 1. What changed from GPT's draft
 
 - Gardener renamed: the draft's "Nell Fenwick" is the heroine of the Dudley Do-Right cartoons. New name: Bryn Marlow.

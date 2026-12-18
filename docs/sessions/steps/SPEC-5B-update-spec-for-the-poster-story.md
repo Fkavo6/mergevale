@@ -26,4 +26,14 @@ From the plan procedure, use the "Spec steps" part.
 
 ## Notes
 
-None.
+Flynn's answer (2026-12-18): the recommended option for every open choice, as listed in spec section 2.2 (standing rule of 2026-12-14; he has not seen these choices one by one):
+
+1. The closing scene waits for all eight poster lines and town level 3.
+2. Scenes are read from the saved game, so none is lost when the app closes.
+3. Scenes are 1 to 3 lines, the closing scene up to 8.
+4. The first delivery is Mavis's Plank.
+5. Otto and Len place the Roofing filler orders.
+6. Order cards show portrait, piece and coins; the spoken line shows in the banner and on tap.
+7. Tapping the Goal card opens the whole poster.
+8. The Shop stays open from first launch; Len keeps it from his arrival.
+9. Printwick is recorded as the picked name; nothing is renamed before NM-02.
