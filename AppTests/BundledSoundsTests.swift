@@ -62,7 +62,7 @@ final class BundledSoundsTests: XCTestCase {
     func testTheFileNamesMatchTheSoundList() {
         XCTAssertEqual(SoundName.allCases.map(\.rawValue), [
             "generator-tap", "merge-2", "merge-3", "merge-4", "merge-5", "merge-6", "refused", "send-to-town", "coins",
-            "building-finished", "new-level", "button", "sheet-open", "sheet-close",
+            "order-delivered", "building-finished", "new-level", "button", "sheet-open", "sheet-close", "bell",
         ])
     }
 

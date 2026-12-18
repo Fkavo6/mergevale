@@ -72,6 +72,11 @@ final class FeelMappingTests: XCTestCase {
         XCTAssertEqual(FeelSound.cues(for: [.coinsCollected(amount: 25, source: .gift(buildingID: nil))]), [.coins])
     }
 
+    func testAHandedOverPiecePlaysTheOrderSoundAndNoCoinSound() {
+        let event = FeelEvent.orderDelivered(from: Coord(2, 2), item: Item(chain: .lumber, tier: 2), slot: 0, coins: 2)
+        XCTAssertEqual(FeelSound.cues(for: [event]), [.orderDelivered])
+    }
+
     func testABuildingFinishingPlaysTheJingle() {
         XCTAssertEqual(FeelSound.cues(for: [.buildingFinished(id: 4)]), [.buildingFinished])
     }
@@ -143,6 +148,11 @@ final class FeelHapticTests: XCTestCase {
 
     func testAFinishedBuildingIsASuccess() {
         XCTAssertEqual(FeelHaptic.kind(of: .buildingFinished(id: 3)), .success)
+    }
+
+    func testADeliveredOrderIsASuccess() {
+        let event = FeelEvent.orderDelivered(from: a, item: Item(chain: .lumber, tier: 2), slot: 1, coins: 2)
+        XCTAssertEqual(FeelHaptic.kind(of: event), .success)
     }
 
     func testSpawnsSendsLandingsCoinsAndEnergyStartingHaveNoHaptic() {
@@ -232,6 +242,11 @@ final class FeelMotionTests: XCTestCase {
         XCTAssertEqual(row(.collectCoins).reduced, .instantCount)
     }
 
+    func testAHandedOverPieceFliesToTheCardOrFadesOutWithReduceMotion() {
+        XCTAssertEqual(row(.handOver).full, .flyToCard)
+        XCTAssertEqual(row(.handOver).reduced, .fadeOut)
+    }
+
     func testEnergyRefilledPulsesOrStaysStillWithReduceMotion() {
         XCTAssertEqual(row(.energyRefilled).full, .pulse)
         XCTAssertEqual(row(.energyRefilled).reduced, FeelMotion.Motion.none)
@@ -253,7 +268,7 @@ final class FeelMotionTests: XCTestCase {
     }
 
     func testEveryMomentMovesInFullAndChangesWithReduceMotion() {
-        XCTAssertEqual(FeelMotion.Moment.allCases.count, 9, "one row per moment of the spec 4.1 table")
+        XCTAssertEqual(FeelMotion.Moment.allCases.count, 10, "one per row of the spec 4.1 table, and the hand over")
         for moment in FeelMotion.Moment.allCases {
             XCTAssertNotEqual(row(moment).full, FeelMotion.Motion.none, "\(moment)")
             XCTAssertNotEqual(row(moment).full, row(moment).reduced, "\(moment)")

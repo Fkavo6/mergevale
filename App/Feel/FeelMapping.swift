@@ -34,6 +34,8 @@ enum FeelSound {
             return .sendToTown
         case .coinsCollected:
             return .coins
+        case .orderDelivered:
+            return .orderDelivered
         case .buildingFinished:
             return .buildingFinished
         case .generatorLanded, .energyStarted:
@@ -50,7 +52,7 @@ enum FeelSound {
 /// Which motion each moment plays, in full and with Reduce Motion on (phase 5 spec section 4.1). Pure, so the table is
 /// tested row by row without a view. The Board, Town and level card views ask it instead of deciding on their own.
 enum FeelMotion {
-    /// The moments of the spec 4.1 table.
+    /// The moments of the spec 4.1 table, and handing a piece to a villager (phase 5 spec section 5.1).
     enum Moment: CaseIterable {
         /// A generator or bread basket tap dropped a piece.
         case generatorTap
@@ -60,8 +62,10 @@ enum FeelMotion {
         case merge
         /// A top tier piece went to the town.
         case sendToTown
-        /// Coins came in from a cottage bubble or the Town Hall gift (orders in 5B).
+        /// Coins came in from a cottage bubble, the Town Hall gift or an order.
         case collectCoins
+        /// A piece went to a villager for their order.
+        case handOver
         /// A new town level refilled the energy.
         case energyRefilled
         /// A town building finished.
@@ -90,6 +94,10 @@ enum FeelMotion {
         case flyToTab
         /// The piece fades out and the Town tab gets its number badge.
         case fadeOutWithBadge
+        /// The piece flies to the order's card and is gone when it gets there.
+        case flyToCard
+        /// The piece fades out where it was.
+        case fadeOut
         /// Coins fly to the coin count, which rolls up.
         case coinFlightAndRoll
         /// The coin count changes at once.
@@ -121,6 +129,8 @@ enum FeelMotion {
             return reduceMotion ? .fadeOutWithBadge : .flyToTab
         case .collectCoins:
             return reduceMotion ? .instantCount : .coinFlightAndRoll
+        case .handOver:
+            return reduceMotion ? .fadeOut : .flyToCard
         case .energyRefilled:
             return reduceMotion ? .none : .pulse
         case .buildingFinished:

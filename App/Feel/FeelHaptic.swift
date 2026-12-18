@@ -12,8 +12,8 @@ enum FeelHaptic {
         case mediumTap
         /// A refused generator or basket tap (the spec's soft warning).
         case warning
-        /// A finished building. The new town level card plays it too (`FeelDirector.levelMomentShown()`), and a
-        /// delivered order will in 5B.
+        /// A finished building or a delivered order. The new town level card plays it too
+        /// (`FeelDirector.levelMomentShown()`).
         case success
 
         /// The system feedback for this kind. The two taps differ in intensity as well as weight: on the iOS 27.2
@@ -44,7 +44,7 @@ enum FeelHaptic {
             return item.tier >= mediumTapTier ? .mediumTap : .lightTap
         case .refused:
             return .warning
-        case .buildingFinished:
+        case .buildingFinished, .orderDelivered:
             return .success
         case .spawned, .sentToTown, .generatorLanded, .coinsCollected, .energyStarted:
             return nil

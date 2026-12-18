@@ -229,8 +229,9 @@ enum BoardMotion {
         min(max(hypot(offset.width, offset.height) * 0.3, 24), 90)
     }
 
-    /// Adds one feel's motion to `plan`. Town feels and generator landings move nothing on the board: spec 4.1 gives a
-    /// landing no motion, and the town's moments play on the Town tab.
+    /// Adds one feel's motion to `plan`. Town feels, generator landings and deliveries move nothing here: spec 4.1 gives a
+    /// landing no motion, the town's moments play on the Town tab, and a handed over piece flies off the board to its card,
+    /// which the board screen draws over both (`DeliveryFlights`).
     private static func add(_ feel: Feel, to plan: inout BoardMotionPlan, side: CGFloat, reduceMotion: Bool) {
         let id = feel.id
         switch feel.event {
@@ -276,7 +277,7 @@ enum BoardMotion {
             default:
                 break
             }
-        case .generatorLanded, .coinsCollected, .buildingFinished, .energyStarted:
+        case .generatorLanded, .coinsCollected, .orderDelivered, .buildingFinished, .energyStarted:
             break
         }
     }

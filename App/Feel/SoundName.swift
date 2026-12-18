@@ -19,6 +19,8 @@ enum SoundName: String, CaseIterable, Sendable {
     case sendToTown = "send-to-town"
     /// Coins collected from a cottage or the Town Hall's gift.
     case coins
+    /// A piece is handed to a villager for an order.
+    case orderDelivered = "order-delivered"
     /// A building is finished.
     case buildingFinished = "building-finished"
     /// The new town level card opens.
@@ -29,6 +31,8 @@ enum SoundName: String, CaseIterable, Sendable {
     case sheetOpen = "sheet-open"
     /// A sheet closes.
     case sheetClose = "sheet-close"
+    /// The Town Hall bell, in the scene where it first rings (phase 5 spec section 5.3).
+    case bell
 
     /// The file type of every sound: Core Audio files (IMA4, mono, 44.1 kHz), which iOS plays without decoding Ogg.
     static let fileExtension = "caf"

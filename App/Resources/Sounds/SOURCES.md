@@ -14,7 +14,7 @@ The game does not use the Kenney logo and does not suggest that Kenney endorses 
 ## The files
 
 Downloaded from kenney.nl on 2026-12-13. Every original is an Ogg Vorbis file at 44.1 kHz, which iOS does not play, so
-each one was changed the same way: mixed down to mono (all but the three marked "already mono" were stereo), kept at
+each one was changed the same way: mixed down to mono (all but the four marked "already mono" were stereo), kept at
 44.1 kHz, and saved as an IMA4 Core Audio file (.caf). The merge files were also raised in pitch with ffmpeg's asetrate
 filter, which plays the sound faster and so also makes it shorter by the same factor.
 
@@ -27,11 +27,13 @@ filter, which plays the sound faster and so also makes it shorter by the same fa
 - refused.caf: Interface Sounds, Audio/error_004.ogg
 - send-to-town.caf: Interface Sounds, Audio/maximize_006.ogg (already mono)
 - coins.caf: Impact Sounds, Audio/impactMetal_light_001.ogg
+- order-delivered.caf: Interface Sounds, Audio/confirmation_002.ogg (already mono)
 - building-finished.caf: Music Jingles, Audio/Pizzicato jingles/jingles_PIZZI04.ogg
 - new-level.caf: Music Jingles, Audio/Pizzicato jingles/jingles_PIZZI07.ogg
 - button.caf: UI Audio, Audio/click3.ogg
 - sheet-open.caf: Interface Sounds, Audio/open_002.ogg (already mono)
 - sheet-close.caf: Interface Sounds, Audio/close_002.ogg (already mono)
+- bell.caf: Impact Sounds, Audio/impactBell_heavy_001.ogg (the longest ring of the pack's five heavy bells, 1.7 seconds)
 
 The sounds were picked by file name and length, not by ear. A listening pass on the phone may swap some; any swap
 updates this list.
