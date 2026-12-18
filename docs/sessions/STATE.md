@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: 5B-09
+Next step: 5B-10
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5b
-Last step done: 5B-08
-Last work commit: b87fe26
-Tests last run: core 328, 0 failures (5B-08, 2026-12-18); app 508, 0 failures (5B-08, 2026-12-18, full run on the spare simulator; scenes now cover the screen in the model after the town level card, but nothing draws a scene or turns the story on until 5B-10, so the game plays as before). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (5A-TF, 2026-12-18; processing not checked). SPEC-5B (2026-12-18, docs only) updated the phase 5 spec for the poster story. API-01 (2026-12-18): batch helper tests 14, 0 failures, plus one live two request batch (no Swift changed). ART-01, ART-01b and ART-01c (2026-12-18): art only, no Swift changed, tests not run. 5B-P1 and 5B-P2 (2026-12-18): plan only, no Swift changed in the repo; the plan's code passed core 328 and app 552, 0 failures, in a throwaway copy (run again by 5B-P2 after its fixes).
+Last step done: 5B-09
+Last work commit: 3bd596d
+Tests last run: core 328, 0 failures (5B-09, 2026-12-18); app 513, 0 failures (5B-09, 2026-12-18, full run on the spare simulator, with the draft catalog on this Mac; without it the app builds and one test skips; the villager heads, the banner's portrait and Len in the Shop exist in code, but nothing shows a villager until 5B-10 to 5B-12, so the game plays as before). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (5A-TF, 2026-12-18; processing not checked). SPEC-5B (2026-12-18, docs only) updated the phase 5 spec for the poster story. API-01 (2026-12-18): batch helper tests 14, 0 failures, plus one live two request batch (no Swift changed). ART-01, ART-01b and ART-01c (2026-12-18): art only, no Swift changed, tests not run. 5B-P1 and 5B-P2 (2026-12-18): plan only, no Swift changed in the repo; the plan's code passed core 328 and app 552, 0 failures, in a throwaway copy (run again by 5B-P2 after its fixes).
 
 ## Paused
 
@@ -29,6 +29,7 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 - Batch helper (API-01): `build/venv/bin/python tools/batch/batch.py estimate|submit|fetch`, rules in `tools/batch/README.md`. Cached system text over 1,024 tokens is untested. Every batch still needs the estimate shown to Flynn first; `submit` itself refuses a ceiling over $3 (`--max-usd`).
 
 - Art tools (`tools/art/cutout.py`, `character_preview.py`, `scene_preview.py`) run with `build/venv/bin/python`, which now also holds Pillow, numpy and scipy (git-ignored; reinstall with `pip install pillow numpy scipy` if the venv is rebuilt). Sheets on a flat grey background cut out cleanly; round 2 prompts show how (`Art/prompts/characters/round2/README.md`). Flat paper props on a plain teal background use `cutout.cut_prop` (the character `cut()` leaves a fringe on cream); scene prompts and notes are in `Art/prompts/scenes/README.md`.
+- Draft art in the build (5B-09): `build/venv/bin/python tools/art/draft_catalog.py`, then `xcodegen generate -q`, puts the 28 drafts in `build/art/DraftArt.xcassets` (git-ignored, optional in `project.yml`). Without it the app shows letters and the daytime scene, and one test skips. A TestFlight archive must be made without the catalog until Flynn approves the art (5B plan D13; Task 16 writes it into `docs/RELEASING.md`).
 - Unattended `claude -p` sessions have no file-send tool, so art preview pages are left in `build/art/` and listed here instead of being sent.
 - Codex can run core `swift test` only with `--disable-sandbox` (5A-00, 2026-12-14; `procedures/build.md` section 2 has the command). It never runs `xcodebuild`; this session runs app tests.
 - Still unseen after the 5A-17 walkthrough (which saw the motion, Settings, Reduce Motion and large text on the simulator; `docs/RELEASING.md` run log): every sound by ear (the 14 sounds were picked by file name, 5A-06, and the order delivered and bell sounds the same way, 5B-06; a swap updates `App/Resources/Sounds/SOURCES.md`), the silent switch, haptics, the press shrink, a Shop buy, VoiceOver (hidden hints and Send to town not read, level card title first), the notes card on a first refusal, iOS 17. Check on a phone now that 0.5.0 (1) is uploaded (5A-TF).

@@ -62,7 +62,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [x] 5B-06 build, sonnet: Two sounds and the delivery in the feel log (needs 5B-05) (2026-12-18)
 - [x] 5B-07 build, sonnet: The model: orders after every action, handing over, villagers' lines (needs 5B-06) (2026-12-18)
 - [x] 5B-08 build, sonnet: The model: scenes as a cover, and three leftovers from 5A (needs 5B-07) (2026-12-18)
-- [ ] 5B-09 build, sonnet: Draft art in the build, portraits, and Len in the Shop (needs 5B-08)
+- [x] 5B-09 build, sonnet: Draft art in the build, portraits, and Len in the Shop (needs 5B-08) (2026-12-18)
 - [ ] 5B-10 build, sonnet: The scene view, and the story switched on (needs 5B-09)
 - [ ] 5B-11 build, sonnet: The whole poster as a sheet (needs 5B-10)
 - [ ] 5B-12 build, sonnet: The Goal card and the order cards above the board (needs 5B-11)
