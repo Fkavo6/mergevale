@@ -1,0 +1,2 @@
+{"custom_id": "hello-1", "model": "claude-haiku-5-5", "system": "You answer in one short sentence.", "prompt": "Say hi to a player who just opened a merge game.", "max_tokens": 1024, "effort": "low"}
+{"custom_id": "hello-2", "model": "claude-haiku-5-5", "system": "You answer in one short sentence.", "prompt": "Name one cozy thing about a lantern.", "max_tokens": 1024, "effort": "low"}
