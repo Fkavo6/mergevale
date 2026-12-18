@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: ART-01b
+Next step: ART-01c
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: main
-Last step done: ART-01
-Last work commit: 2eea8f3
-Tests last run: core 282, 0 failures (5A-TF, 2026-12-18); app 469, 0 failures (5A-17, 2026-12-14, full run on the spare simulator; no code changed since). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (5A-TF, 2026-12-18; processing not checked). SPEC-5B (2026-12-18, docs only) updated the phase 5 spec for the poster story. API-01 (2026-12-18): batch helper tests 14, 0 failures, plus one live two request batch (no Swift changed). ART-01 (2026-12-18): art only, no Swift changed, tests not run.
+Last step done: ART-01b
+Last work commit: 1b4f548
+Tests last run: core 282, 0 failures (5A-TF, 2026-12-18); app 469, 0 failures (5A-17, 2026-12-14, full run on the spare simulator; no code changed since). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (5A-TF, 2026-12-18; processing not checked). SPEC-5B (2026-12-18, docs only) updated the phase 5 spec for the poster story. API-01 (2026-12-18): batch helper tests 14, 0 failures, plus one live two request batch (no Swift changed). ART-01 and ART-01b (2026-12-18): art only, no Swift changed, tests not run.
 
 ## Paused
 
@@ -20,7 +20,7 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 - Flynn, on his phone: when build 1 of 0.5.0 shows in TestFlight (App Store Connect, TestFlight, iOS Builds), add yourself as an internal tester and run the phone checks (`docs/RELEASING.md` section 6, "On the 0.5.0 build"; the unseen list is under Open issues). Not a step; nothing else waits on it.
 - NM-01c: run it in an interactive session with the Chrome extension on, because unattended `claude -p` sessions have no Chrome tools: in Terminal `cd ~/Documents/GitHub/mergevale && claude --chrome`, then `/next-step NM-01c`. Its answer (1a 2a) is already recorded; only the browser is missing. NM-02 (rename) waits on it.
 - MUS-01 (music loop): needs his yes because it spends ElevenLabs credits. It has no cost yet: `tools/session/next.sh MUS-01` checks the balance and the price first, then asks. Nothing else waits on it.
-- ART-01 drafts, not a blocker: open `build/art/characters/preview.html` on the Mac mini (6.6 MB, one file) and look at the twelve drafts (A Gemini, B ChatGPT, six villagers). I recorded B (ChatGPT) for all six under your standing rule, in `docs/sessions/steps/ART-01b-finish-character-art.md`; if you want A for anyone, tell the session before ART-01b runs, or edit that Notes line.
+- ART-01b finished drafts, not a blocker: open `build/art/characters/preview-r2.html` on the Mac mini (4.4 MB, one file) and look at the six villagers (grey background, cut out, phone mockups). Say "approve" or name changes per villager. ART-01c (scenes) runs on these meanwhile; a change request adds a redo step. Round 1 picks were recorded under your standing rule (ChatGPT for all six); say "A for <name>" before ART-01c if you want Gemini's look for anyone.
 - Flynn's standing rule (2026-12-14): take every recommended answer and stop as little as possible. Still stops only for money beyond his plans, a public release, or a question with no recommended option (CLAUDE.md).
 
 ## Open issues
@@ -28,12 +28,13 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 - The Claude API sign in (`ant`) renews itself: a free call and a batch on 2026-12-18 worked after the 2026-12-14 expiry. If a later call fails with an auth error, Flynn runs `ant auth login` in Terminal.
 - Batch helper (API-01): `build/venv/bin/python tools/batch/batch.py estimate|submit|fetch`, rules in `tools/batch/README.md`. Cached system text over 1,024 tokens is untested. Every batch still needs the estimate shown to Flynn first; `submit` itself refuses a ceiling over $3 (`--max-usd`).
 
+- Art tools (`tools/art/cutout.py`, `character_preview.py`) run with `build/venv/bin/python`, which now also holds Pillow, numpy and scipy (git-ignored; reinstall with `pip install pillow numpy scipy` if the venv is rebuilt). Sheets on a flat grey background cut out cleanly; round 2 prompts show how (`Art/prompts/characters/round2/README.md`).
 - Unattended `claude -p` sessions have no file-send tool, so art preview pages are left in `build/art/` and listed here instead of being sent.
 - Codex can run core `swift test` only with `--disable-sandbox` (5A-00, 2026-12-14; `procedures/build.md` section 2 has the command). It never runs `xcodebuild`; this session runs app tests.
 - Still unseen after the 5A-17 walkthrough (which saw the motion, Settings, Reduce Motion and large text on the simulator; `docs/RELEASING.md` run log): every sound by ear (the 14 sounds were picked by file name, 5A-06; a swap updates `App/Resources/Sounds/SOURCES.md`), the silent switch, haptics, the press shrink, a Shop buy, VoiceOver (hidden hints and Send to town not read, level card title first), the notes card on a first refusal, iOS 17. Check on a phone now that 0.5.0 (1) is uploaded (5A-TF).
 - For 5B-P1: the 5A whole branch review's minor items (idle nudge re-arms without a touch, D11; two sounds for one tap when held jingles release, D12; a banner swallowed under the level card, D4; and five more) are listed with file and line in `docs/sessions/logs/5A-17.md`. Fix or carry them in the 5B plan.
 - Claude Code was still signed in with the claude.ai plan on 2026-12-18. The autopilot stops rather than run on the Console sign-in; Flynn runs `/login` in Claude Code to renew it.
-- The cast is approved (ST-02): `docs/story/chapter-1-cast-poster.md`. ART-01 (2026-12-18) compared the drafts with the five reference games by web text only: the one outfit on record (Pearl Wu, pink suit over a yellow blouse) matches none of the six; no pictures of those casts were viewed, so the look check stays weak. The ART-01 drafts are in `build/art/characters/` (not committed); prompts in `Art/prompts/characters/`.
+- The cast is approved (ST-02): `docs/story/chapter-1-cast-poster.md`. ART-01 (2026-12-18) compared the drafts with the five reference games by web text only: the one outfit on record (Pearl Wu, pink suit over a yellow blouse) matches none of the six; no pictures of those casts were viewed, so the look check stays weak. The ART-01 drafts and the ART-01b round 2 sheets (`<name>-r2.png`, cutouts, `preview-r2.html`) are in `build/art/characters/` (not committed); prompts in `Art/prompts/characters/` and `round2/`.
 - For 5B-P1: the nine choices SPEC-5B made are in spec section 2.2 (Flynn may change any before the plan is built). Text still to write is listed at the end of spec section 5.3. The row of three cards at today's panel height is not checked in a mockup yet.
 - `docs/HANDOFF.md` still describes the dropped "travelling builders" story as direction history; the spec and the cast file are the current ones.
 
