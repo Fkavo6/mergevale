@@ -36,8 +36,8 @@ public struct GeneratorLanding: Equatable, Sendable {
 public struct GameState: Hashable, Codable, Sendable {
     /// The save format: 1 was phase 1 (written without this key), 2 was phase 2A (the town), 3 was phase 2B (bakery,
     /// blueprints, shop), 4 was phase 3A (build timers), 5 was phase 3B (town levels and the daily gift). 6 is phase 4A
-    /// (energy).
-    public static let currentVersion = 6
+    /// (energy), 7 is phase 5B (the orders and the story).
+    public static let currentVersion = 7
 
     public private(set) var version: Int
     public var board: Board
@@ -62,6 +62,10 @@ public struct GameState: Hashable, Codable, Sendable {
     /// Energy (phase 4 spec section 4.1). Nil until the town's first cottage is finished; generator taps are free until
     /// then.
     public var energy: Energy?
+    /// The scenes seen and the tutorial's progress (phase 5 spec section 7).
+    public var story: StoryState
+    /// The open orders and the story orders already handed over (phase 5 spec section 5.1).
+    public var orders: OrderBook
 
     public init(
         board: Board = Board(),
@@ -74,7 +78,9 @@ public struct GameState: Hashable, Codable, Sendable {
         shop: ShopLedger = ShopLedger(),
         levelReached: Int = 1,
         lastGiftDay: Int? = nil,
-        energy: Energy? = nil
+        energy: Energy? = nil,
+        story: StoryState = StoryState(),
+        orders: OrderBook = OrderBook()
     ) {
         version = GameState.currentVersion
         self.board = board
@@ -88,11 +94,13 @@ public struct GameState: Hashable, Codable, Sendable {
         self.levelReached = levelReached
         self.lastGiftDay = lastGiftDay
         self.energy = energy
+        self.story = story
+        self.orders = orders
     }
 
     private enum CodingKeys: String, CodingKey {
         case version, board, discovered, town, storage, coins, pendingGenerators, ownedBlueprints, shop, levelReached
-        case lastGiftDay, energy
+        case lastGiftDay, energy, story, orders
     }
 
     /// The most coins a save may hold. More reads as this many, and a negative count as 0: an amount is a number to
@@ -104,7 +112,8 @@ public struct GameState: Hashable, Codable, Sendable {
     /// version 5 has no `levelReached` and reads it as 1, so a town that already has the points hears its level news once,
     /// from the first catch-up. A saved level outside 1 to the top level is held in range. A save before version 6 has no
     /// energy and reads with energy off; the first catch-up turns it on when a cottage is finished. Energy with no
-    /// finished cottage cannot be read. Milestones (the Flour sack, the Flower basket, levels, blueprints) are not handed
+    /// finished cottage cannot be read. A save before version 7 has no story and no orders: it gets a story that
+    /// fits its town (`moveStoryIn`), and its orders are made by the app's first look at the game. Milestones (the Flour sack, the Flower basket, levels, blueprints) are not handed
     /// out here: the app runs `catchUp(now:)` after reading a save and shows what it finds.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -121,6 +130,8 @@ public struct GameState: Hashable, Codable, Sendable {
         levelReached = min(max(savedLevel, 1), TownLevel.topLevel)
         lastGiftDay = try container.decodeIfPresent(Int.self, forKey: .lastGiftDay)
         energy = try container.decodeIfPresent(Energy.self, forKey: .energy)
+        story = try container.decodeIfPresent(StoryState.self, forKey: .story) ?? StoryState()
+        orders = try container.decodeIfPresent(OrderBook.self, forKey: .orders) ?? OrderBook()
         version = GameState.currentVersion
         if energy != nil, finishedCottages == 0 {
             throw DecodingError.dataCorruptedError(
@@ -132,6 +143,9 @@ public struct GameState: Hashable, Codable, Sendable {
         if savedVersion < 2 {
             pendingGenerators.append(.roofing)
             landPendingGenerators()
+        }
+        if savedVersion < 7 {
+            moveStoryIn()
         }
     }
 
@@ -149,6 +163,8 @@ public struct GameState: Hashable, Codable, Sendable {
         try container.encode(levelReached, forKey: .levelReached)
         try container.encodeIfPresent(lastGiftDay, forKey: .lastGiftDay)
         try container.encodeIfPresent(energy, forKey: .energy)
+        try container.encode(story, forKey: .story)
+        try container.encode(orders, forKey: .orders)
     }
 
     /// Where the starting generators sit: the bottom row, either side of the middle.
@@ -183,6 +199,7 @@ public struct GameState: Hashable, Codable, Sendable {
         if case .item(let first) = moving, case .item(let second) = target, first == second, let up = first.mergedUp {
             board[a] = nil
             board[b] = .item(up)
+            story.hasMerged = true
             let isNew = discovered.insert(up).inserted
             return .merged(into: b, item: up, isNewDiscovery: isNew)
         }
@@ -214,6 +231,7 @@ public struct GameState: Hashable, Codable, Sendable {
             let item = Item(chain: generator.chain, tier: rng.pickWeighted(weights) + 1)
             board[spot] = .item(item)
             discovered.insert(item)
+            if generator.chain == .lumber { story.hasTappedToolShed = true }
             return .spawned(at: spot, item: item)
         case .basket(let basket)?:
             let spot: Coord
