@@ -16,7 +16,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 ## Story and name (not building; allowed while the build is paused)
 
 - [x] ST-01 research, sonnet: Check the cast and chapter 1 draft, write it up, ask Flynn (needs none) (2026-12-14)
-- [ ] ST-02 research, sonnet: Record Flynn's cast answers and settle chapter 1 (needs ST-01, Flynn)
+- [x] ST-02 research, sonnet: Record Flynn's cast answers and settle chapter 1 (needs ST-01, Flynn) (2026-12-18)
 - [x] NM-01 general, haiku: Pick the game name (needs Flynn) (2026-12-14, Printwick)
 - [x] NM-01b research, sonnet: Trademark and domain check for a new name, only if renaming (needs NM-01) (2026-12-14, no blocker seen; live registers not reached, see NM-01c)
 - [ ] NM-01c research, sonnet: Live USPTO and TMview search for Printwick in a browser page (NM-01b could not reach the registers) (needs NM-01b, Flynn)
