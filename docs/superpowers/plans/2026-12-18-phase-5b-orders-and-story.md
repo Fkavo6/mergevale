@@ -53,7 +53,7 @@ D12. Reduce Motion: scenes hold still and crossfade, a handed over piece fades o
 D13. The art is drafts until Flynn approves it. Drafts stay in `build/art/` (git-ignored). A Mac that has them builds the app with them through an optional asset catalog; a clone or CI builds without them and shows simple stand-ins (a colored circle with the first letter, the daytime scene). No task waits for the approval. An archive for TestFlight leaves the drafts out until he approves (Task 16 writes this into `docs/RELEASING.md`). Each villager has one standing picture and three faces; the faces show in the line box, the standing picture does not change (differs: spec 5.2 does not say which).
 D14. Sounds: two new files from packs the game already uses, "order delivered" and the bell. The music loop (MUS-01) is not part of this plan; the app picks up `music-loop.m4a` when it exists.
 D15. The 5A review's leftovers (`docs/sessions/logs/5A-17.md`): items 1, 3 and 4 are fixed in Task 8, items 2 and 8 in Task 15. Items 5, 6 and 7 are carried (end of this file).
-D16. The Claude Batch API: no task uses it. The text still to write was small (38 lines) and is in Task 5 already. Had it gone through a batch, it would have cost well under one cent to a few cents (batch prices per million tokens in and out, checked 2026-12-18: Haiku 5.5 0.05 and 0.25, Sonnet 5.5 1.00 and 5.00, Opus 5.5 2.00 and 10.00 dollars). A batch is worth it from hundreds of lines on, for example for chapter 2 and later.
+D16. The Claude Batch API: no task uses it. The text still to write was small (39 lines) and is in Task 5 already. Had it gone through a batch, it would have cost well under one cent to a few cents (batch prices per million tokens in and out, checked 2026-12-18: Haiku 5.5 0.05 and 0.25, Sonnet 5.5 1.00 and 5.00, Opus 5.5 2.00 and 10.00 dollars). A batch is worth it from hundreds of lines on, for example for chapter 2 and later.
 D17. The town's name is read from one place, `TownName.current`, so the rename to Printwick (NM-02) changes one line. No story line names the game.
 D18. Approved lines are used word for word. The new lines are listed in Task 5 and get their web and store check there, before they are committed.
 
@@ -1758,7 +1758,7 @@ Expected: only the files of this task, then nothing. Add your harness's attribut
 
 Everything the villagers say, in one JSON file, and the type that reads it. Approved lines are word for word from `docs/story/chapter-1-cast-poster.md`. The rest is the "text still to write" of spec 5.3 (the closing scene, the welcome back, the tutorial, three filler lines for each villager). The spec asks for the same web and store check for these as for the approved lines, before they go in, so the check is Step 1 and the file is committed after it.
 
-- [ ] **Step 1: Check the new lines on the web and in the stores.** Start two Haiku agents (`model: "haiku"`), one for lines 1 to 19 and one for lines 20 to 38 of this list, with this brief:
+- [ ] **Step 1: Check the new lines on the web and in the stores.** Start two Haiku agents (`model: "haiku"`), one for lines 1 to 20 and one for lines 21 to 39 of this list, with this brief:
 
 > Check lines written for a small iPhone game against what already exists. For each line: search the web for the exact line in quotes, and once for its most telling part with the words game, film or book. Skip the speakers' names; they were checked before. Use at most two searches a line, standard mode. Report only hits where the same sentence, or nearly the same one, is a known line from a game, film, book, song or ad, with the page's address and whether you opened the page or only saw the search snippet. Say how many lines you searched and which you skipped. An everyday phrase that many people say is not a hit. Never call a line original. Put nothing about the user, the project or the game's name in a search.
 
@@ -1771,37 +1771,38 @@ Everything the villagers say, in one JSON file, and the type that reads it. Appr
 7. Mavis, posterTrue: "One more reply. It came folded around another of yours."
 8. Otto, posterTrue: "Someone has been at it with a pencil."
 9. Tansy, posterTrue: "Ah. I may have printed a second valley."
-10. Mavis, order: "The inn down the road is one short."
-11. Mavis, order: "I'll tie it on behind the mailbag."
-12. Mavis, order: "Two replies asked after it."
-13. Tansy, order: "The print cart squeaks on the left side."
-14. Tansy, order: "I'm making a rack for the wet proofs."
-15. Tansy, order: "I measured it twice this time."
-16. Otto, order: "I've kept a line open for it."
-17. Otto, order: "I'd like to check it against the last."
-18. Otto, order: "No hurry. I've written down Tuesday."
-19. Ada, order: "The next batch won't wait for me."
-20. Ada, order: "Somebody finished the last one."
-21. Ada, order: "I'll know by the smell if it's right."
-22. Len, order: "A carter asked for it by name."
-23. Len, order: "There's a gap on the second shelf."
-24. Len, order: "I'll weigh it and pay you fair."
-25. Bryn, order: "There's a bare patch by the path."
-26. Bryn, order: "People slow down where something's growing."
-27. Bryn, order: "The bees have been past twice."
-28. Tansy, tutorial: "Tap the Tool shed. That's where our wood comes from."
-29. Tansy, tutorial: "Drag a Twig onto its twin. Two alike make one better."
-30. Tansy, tutorial: "Mavis is after a Plank. Hand it over and she'll pay you."
-31. Tansy, tutorial: "Mavis is after a Plank. Tap the Tool shed and merge two Twigs."
-32. Tansy, tutorial: "Keep putting twins together. The sixth size is a town piece."
-33. Tansy, tutorial: "That one's for the town. Tap it, then Send to town."
-34. Tansy, tutorial: "Open the Town tab and tap Build. The cottage goes first."
-35. Tansy, tutorial: "Tap Build. The cottage goes first."
-36. Tansy, tutorial: "That one goes in the cottage. Open the Town tab."
-37. Tansy, tutorial: "Tap a piece below, then the cottage plan."
-38. Tansy, tutorial: "A cottage takes four pieces. Make the next one."
+10. Caption, the circled line on the second poster: "A footbridge at the crossing"
+11. Mavis, order: "The inn down the road is one short."
+12. Mavis, order: "I'll tie it on behind the mailbag."
+13. Mavis, order: "Two replies asked after it."
+14. Tansy, order: "The print cart squeaks on the left side."
+15. Tansy, order: "I'm making a rack for the wet proofs."
+16. Tansy, order: "I measured it twice this time."
+17. Otto, order: "I've kept a line open for it."
+18. Otto, order: "I'd like to check it against the last."
+19. Otto, order: "No hurry. I've written down Tuesday."
+20. Ada, order: "The next batch won't wait for me."
+21. Ada, order: "Somebody finished the last one."
+22. Ada, order: "I'll know by the smell if it's right."
+23. Len, order: "A carter asked for it by name."
+24. Len, order: "There's a gap on the second shelf."
+25. Len, order: "I'll weigh it and pay you fair."
+26. Bryn, order: "There's a bare patch by the path."
+27. Bryn, order: "People slow down where something's growing."
+28. Bryn, order: "The bees have been past twice."
+29. Tansy, tutorial: "Tap the Tool shed. That's where our wood comes from."
+30. Tansy, tutorial: "Drag a Twig onto its twin. Two alike make one better."
+31. Tansy, tutorial: "Mavis is after a Plank. Hand it over and she'll pay you."
+32. Tansy, tutorial: "Mavis is after a Plank. Tap the Tool shed and merge two Twigs."
+33. Tansy, tutorial: "Keep putting twins together. The sixth size is a town piece."
+34. Tansy, tutorial: "That one's for the town. Tap it, then Send to town."
+35. Tansy, tutorial: "Open the Town tab and tap Build. The cottage goes first."
+36. Tansy, tutorial: "Tap Build. The cottage goes first."
+37. Tansy, tutorial: "That one goes in the cottage. Open the Town tab."
+38. Tansy, tutorial: "Tap a piece below, then the cottage plan."
+39. Tansy, tutorial: "A cottage takes four pieces. Make the next one."
 
-Also run two store checks yourself or through one of the agents, for the two lines a player could quote: "I may have printed a second valley" and "The town kept your place" in the App Store search API (`https://itunes.apple.com/search?entity=software&country=us&term=...`) and Steam's store search.
+Also run three store checks yourself or through one of the agents, for the lines a player could quote: "A footbridge at the crossing", "I may have printed a second valley" and "The town kept your place" in the App Store search API (`https://itunes.apple.com/search?entity=software&country=us&term=...`) and Steam's store search.
 
 Write the result to `docs/story/chapter-1-new-lines-check.md`: the date, what was searched and how, each hit, what was done about it, and the sentence "No match found means only that: in the places listed." Keep it under 40 lines.
 
@@ -5012,7 +5013,18 @@ struct SceneLayer: View {
 
 Expected tests in each class, 0 failures: ScenePlayTests 8.
 
-- [ ] **Step 4b: See it once.** Install the built app on the spare simulator as a fresh install and launch it (Task 16 Step 7 has the commands; use `build/dd-5b` as the derived data folder). The arrival scene shows: Tansy and Mavis on the crossroads, "I printed the town. You build it." Take a screenshot with `xcrun simctl io E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED screenshot build/5b-shots/task-10.png` and look at it.
+- [ ] **Step 4b: See it once, in this task's own build.**
+
+```bash
+cd /Users/flynnkavanaugh/Documents/GitHub/mergevale && U=E4EC7AA6-07A4-45F0-9871-D4B283B8C1ED && B=com.dunewaterstudio.mergevale
+xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -destination "platform=iOS Simulator,id=$U" -derivedDataPath build/dd-5b build 2>&1 | tail -2
+xcrun simctl bootstatus $U -b > /dev/null; xcrun simctl uninstall $U $B
+xcrun simctl install $U build/dd-5b/Build/Products/Debug-iphonesimulator/Mergevale.app && xcrun simctl launch $U $B
+sleep 4; mkdir -p build/5b-shots && xcrun simctl io $U screenshot build/5b-shots/task-10.png
+xcrun simctl terminate $U $B; xcrun simctl uninstall $U $B
+```
+
+Expected: `** BUILD SUCCEEDED **`, a process id, and a picture (look at it) of the arrival scene: Tansy and Mavis on the crossroads, "I printed the town. You build it." A fresh install always starts with it.
 
 - [ ] **Step 5: Everything passes.** All core tests and all app tests (they can run at the same time).
 
@@ -8205,7 +8217,7 @@ Expected: the commit, then nothing.
 
 ## Appendix: what was checked while this plan was written
 
-- Every task was built as one commit in a scratch copy of the repo and the app's and the core's full suites ran at each commit that changes them. Final: core 328 and app 552 tests, 0 failures, on the spare iPhone 17e simulator (iOS 27). The blocks in this file were taken from those commits by a script, then put back into a fresh copy with `tools/session/plan_code.py`; the result was identical file by file, apart from the two sound files, which are made by command.
+- Every task was built as one commit in a scratch copy of the repo and the app's and the core's full suites ran at each commit that changes them. Final: core 328 and app 552 tests, 0 failures, on the spare iPhone 17e simulator (iOS 27). The blocks in this file were taken from those commits by a script, then put back into a fresh copy with `tools/session/plan_code.py`; the result was identical file by file, and so were the two sound files that Task 6's command makes. (After the last full round, 6 points of padding changed in Task 10; the final code ran in full again, the commits in between did not.)
 - The real app ran from a fresh install through the first delivery, and from the two seeded saves through the first loaf, the second cottage's start, the bell and the closing scene (Task 16's scripts). Pictures were looked at for each moment, also with Reduce Motion and at two larger text sizes.
 - That run found one bug that no test had: a piece handed over from the left card seemed to fly to the neighbor, because that card moved over at once. The emptied place now stays (D8, `orderPlaces`).
 - Card row, HTML mockup, longest real texts, two 76 point cards, 8 point gaps. Large text on 375, 390 and 402 wide phones: the old panel is 77 points tall, the row needs at most 74. xxxLarge: 98 against at most 97. accessibility1: 113 against at most 99.
