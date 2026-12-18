@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: 5B-07
+Next step: 5B-08
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5b
-Last step done: 5B-06
-Last work commit: f903bbc
-Tests last run: core 328, 0 failures (5B-06, 2026-12-18); app 478, 0 failures (5B-06, 2026-12-18, full run on the spare simulator; the app has the chapter 1 text file and its loader, the two new sounds and the delivery in the feel log, but nothing reads or plays them yet, and it does not read the new story and orders fields or call the new order rules). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (5A-TF, 2026-12-18; processing not checked). SPEC-5B (2026-12-18, docs only) updated the phase 5 spec for the poster story. API-01 (2026-12-18): batch helper tests 14, 0 failures, plus one live two request batch (no Swift changed). ART-01, ART-01b and ART-01c (2026-12-18): art only, no Swift changed, tests not run. 5B-P1 and 5B-P2 (2026-12-18): plan only, no Swift changed in the repo; the plan's code passed core 328 and app 552, 0 failures, in a throwaway copy (run again by 5B-P2 after its fixes).
+Last step done: 5B-07
+Last work commit: b9f67c6
+Tests last run: core 328, 0 failures (5B-07, 2026-12-18); app 494, 0 failures (5B-07, 2026-12-18, full run on the spare simulator; the model now makes and hands over orders and queues villagers' lines, but nothing turns the story on until 5B-10, so the game plays as before). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (5A-TF, 2026-12-18; processing not checked). SPEC-5B (2026-12-18, docs only) updated the phase 5 spec for the poster story. API-01 (2026-12-18): batch helper tests 14, 0 failures, plus one live two request batch (no Swift changed). ART-01, ART-01b and ART-01c (2026-12-18): art only, no Swift changed, tests not run. 5B-P1 and 5B-P2 (2026-12-18): plan only, no Swift changed in the repo; the plan's code passed core 328 and app 552, 0 failures, in a throwaway copy (run again by 5B-P2 after its fixes).
 
 ## Paused
 
