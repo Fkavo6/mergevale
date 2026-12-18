@@ -49,9 +49,15 @@ final class IdleNudgeTests: XCTestCase {
         XCTAssertFalse(dragging.allowWiggle)
     }
 
-    func testANewTouchMakesNewConditionsSoTheWaitStartsAgain() {
+    /// After a wiggle, coming back from the town, a sheet or a scene starts no new wait; a touch does.
+    func testOnlyATouchStartsTheNextWait() {
+        XCTAssertTrue(idle.startWait(nudgedAt: nil))
+        XCTAssertFalse(idle.startWait(nudgedAt: idle.touches))
         var touched = idle
         touched.touches += 1
-        XCTAssertNotEqual(touched, idle)
+        XCTAssertNotEqual(touched, idle, "a change starts the view's wait again")
+        XCTAssertTrue(touched.startWait(nudgedAt: idle.touches))
+        touched.covered = true
+        XCTAssertFalse(touched.startWait(nudgedAt: idle.touches))
     }
 }
