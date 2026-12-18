@@ -72,6 +72,16 @@ final class OrderTests: XCTestCase {
         XCTAssertEqual(cards(refreshed(g)).first, "Ada Wheat 1 story")
     }
 
+    func testBrynWaitsForTheFlowerBasketToLand() {
+        var g = game(cottages: 3, delivered: [.mavis, .tansy, .otto, .ada, .len])
+        for c in Board.allCoords where g.board[c] == .generator(Generator(chain: .garden)) { g.board[c] = nil }
+        g.pendingGenerators = [.garden]
+        XCTAssertTrue(g.isInTown(.bryn))
+        XCTAssertFalse(cards(refreshed(g)).contains("Bryn Bud 1 story"))
+        g.landPendingGenerators()
+        XCTAssertEqual(cards(refreshed(g)).first, "Bryn Bud 1 story")
+    }
+
     func testAStoryOrderTakesTheFirstCardAndKeepsItsNumber() {
         let everyoneElse = Set(Villager.allCases).subtracting([.len])
         var g = refreshed(game(cottages: 1, delivered: everyoneElse))

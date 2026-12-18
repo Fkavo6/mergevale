@@ -107,6 +107,19 @@ final class StoryTests: XCTestCase {
         XCTAssertEqual(playAll(&g), [.bell, .posterTrue])
     }
 
+    func testTwoScenesDueTogetherPlayInTheStorysOrder() {
+        let c = BuildingKind.cottage
+        // The third cottage and the first bed finished while the app was closed.
+        var garden = game([c, c, c, .parkbed])
+        garden.story.seen = Set(StoryScene.allCases).subtracting([.gardenerArrives, .firstParkBed])
+        XCTAssertEqual(playAll(&garden), [.gardenerArrives, .firstParkBed])
+
+        // The Town Hall's last part went in when the first six lines and level 3 were already there.
+        var hall = game([c, c, c, .oven, .parkbed, .parkbed, .warehouse], building: [.townhall])
+        hall.story.seen = Set(StoryScene.allCases).subtracting([.townHallStarted, .onlyTheBell, .bell, .posterTrue])
+        XCTAssertEqual(playAll(&hall), [.townHallStarted, .onlyTheBell])
+    }
+
     // MARK: Tutorial
 
     func testTheTutorialFollowsThePlayer() {
