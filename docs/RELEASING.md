@@ -2,7 +2,7 @@
 
 Drafted 2026-12-12, adapted from TileStride's `docs/RELEASING.md` (repo `Fkavo6/wendway`), which uploads to the same Apple team.
 
-Status: 0.3.0 (1) UPLOADED 2026-12-13 from the archive of commit `4c7e764` (phase 3B, merged into `main` as PR #2). Processing finished: TestFlight shows build 1 of version 0.3.0 as "Ready to Submit", expiring in 90 days (checked 2026-12-13). No tester groups yet. 0.4.0 (1) UPLOADED 2026-12-13 from the archive of commit `5823df6` (phase 4B, PR #4), for internal testers only (Flynn, 2026-12-13). Adding testers needs his yes (given 2026-12-13 for himself; not done yet because App Store Connect was signed out in Chrome). The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log). 0.5.0 (1) (phase 5A, feel and sound) is built on `phase-5a`, not archived; its TestFlight upload (step 5A-TF) needs Flynn's yes.
+Status: 0.3.0 (1) UPLOADED 2026-12-13 from the archive of commit `4c7e764` (phase 3B, merged into `main` as PR #2). Processing finished: TestFlight shows build 1 of version 0.3.0 as "Ready to Submit", expiring in 90 days (checked 2026-12-13). No tester groups yet. 0.4.0 (1) UPLOADED 2026-12-13 from the archive of commit `5823df6` (phase 4B, PR #4), for internal testers only (Flynn, 2026-12-13). Adding testers needs his yes (given 2026-12-13 for himself; not done yet because App Store Connect was signed out in Chrome). The earlier 0.1.0 (1) archive from `phase-2a-town` and 0.2.0 (1) archive from `phase-2b` were never uploaded (see the run log). 0.5.0 (1) (phase 5A, feel and sound) UPLOADED 2026-12-18 from the archive of commit `38abffb` on `main` (phase 5A merged as PR #5), for internal testers only, with Flynn's yes (his standing rule, 2026-12-14). Processing in App Store Connect not checked yet, and no testers were added (Flynn adds himself in TestFlight once the build shows).
 
 Rule for Claude: do not run any upload or submit step without Flynn's explicit yes in chat for that step. Registering the App ID, creating the App Store Connect record, adding testers and submitting for Beta App Review each need their own yes.
 
@@ -117,6 +117,12 @@ On the 0.5.0 build (phase 5A), also try:
 - Turn on Reduce Motion (Settings, Accessibility, Motion): pieces fade instead of flying, nothing shakes or wiggles, the level card has no confetti.
 
 ## Run log
+
+2026-12-18 (archive and upload of 0.5.0 (1), branch `main`, commit `38abffb`, with Flynn's yes):
+- Preflight: core 282 tests, 0 failures (run again this session); app tests not rerun because no file under `App`, `AppTests`, `Packages` or `project.yml` changed since the last full run (469, 0 failures, 5A-17); Release compile check passed (bundle ID `com.dunewaterstudio.mergevale`, 0.5.0 (1), `CFBundleIconName` AppIcon, `MinimumOSVersion` 17.0, `ITSAppUsesNonExemptEncryption` false, `PrivacyInfo.xcprivacy` and `Assets.car` in the app); app icon `hasAlpha: no`; compliance scan shows the same findings as the 5A run (no critical; the 2 known highs, the 3 known mediums).
+- Archive with `-allowProvisioningUpdates`: `** ARCHIVE SUCCEEDED **`, `build/Mergevale.xcarchive`, 0.5.0 (1), team 7HGA3RHYGL, signed "Apple Development: Flynn Kavanaugh". The 0.4.0 (1) archive was moved to `build/Mergevale-0.4.0.xcarchive`. Log in `build/archive-0.5.0-1.log`.
+- `xcodebuild -exportArchive ... -allowProvisioningUpdates` with `build/ExportOptions.plist` (section 4): `Upload succeeded`, `** EXPORT SUCCEEDED **`. Log in `build/upload-0.5.0-1.log`. Processing and the TestFlight listing not checked (the session was unattended and had no signed in App Store Connect page); no testers added.
+- Next for Flynn: when build 1 of 0.5.0 shows in TestFlight, add himself as an internal tester and run the phone checks listed under "On the 0.5.0 build" in section 6.
 
 2026-12-14 (branch `phase-5a`, 0.5.0 (1), not archived):
 - Core 282 tests and app 469 tests, 0 failures, on the spare iPhone 17e simulator (E4EC7AA6).
