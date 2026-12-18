@@ -78,7 +78,8 @@ final class GameModel {
     /// `caughtUpNow()` and cleared when the action ends (`endAction()`), so it never reaches a later, unrelated banner.
     @ObservationIgnored private var catchUpText: String?
     /// True while something covers the screen: the Shop sheet, the Build menu or the Start over question (the views say so
-    /// through `setCovered`), the notes card, the system's prompt after it, or the level card (phase 5 decision D4). Every
+    /// through `setCovered`), the notes card, the system's prompt after it, the level card (phase 5 decision D4) or a story
+    /// scene. Every
     /// catch-up then (one with no tap, like a build ending, and the one before an action) keeps its news in `heldNews`
     /// instead of showing it under the cover, where it would time out unseen. Worked out in `updateCover`.
     @ObservationIgnored private var isCovered = false
@@ -110,6 +111,17 @@ final class GameModel {
     /// Story orders that just arrived and whose line has not been in the banner yet, oldest first. Each line waits until no
     /// other banner shows (phase 5 spec section 5.1).
     @ObservationIgnored private var waitingLines: [Order] = []
+    /// The story scene on screen, nil when none plays (phase 5 spec section 5.2). It covers the screen like the level card.
+    private(set) var playingScene: ScenePlay?
+    /// True while a piece, a building or a stored piece is being dragged, so no scene starts in the middle of it.
+    @ObservationIgnored private var isDragging = false
+    /// True when the notes card is due but the level card or a scene comes first (phase 5 spec section 5.2).
+    @ObservationIgnored private var notesAskWaits = false
+    /// True when a level card that refilled energy closed but something still covers the energy count.
+    @ObservationIgnored private var pulseWaits = false
+    /// True when the cover that just closed let something with its own sound go: a held moment or a level card. The view
+    /// that closed it then plays no closing sound, so one tap still makes one sound.
+    @ObservationIgnored private(set) var closeWasLoud = false
 
     @ObservationIgnored private var rng: SeededRNG
     private let saveURL: URL
@@ -236,7 +248,10 @@ final class GameModel {
         unseenSentCount = 0
         emptyPlaces = []
         waitingLines = []
-        // The level card no longer covers the screen. Nothing waits any more, so this only works out the cover again.
+        playingScene = nil
+        notesAskWaits = false
+        pulseWaits = false
+        // Neither the level card nor a scene covers the screen any more.
         updateCover()
         save()
         endAction()
@@ -257,29 +272,36 @@ final class GameModel {
         updateCover()
     }
 
-    /// The level card closed: its Continue button, a tap or the escape gesture (phase 5 spec section 4.1). A refill pulses
-    /// the energy count now that it can be seen (decision D5), and what waited behind the card follows: a level card that
-    /// waited, or the feel events and the banner.
+    /// The level card closed: its Continue button, a tap or the escape gesture (phase 5 spec section 4.1). What waited behind
+    /// the card follows (`updateCover`). A refill pulses the energy count once it can be seen (decision D5).
     func closeLevelMoment() {
         guard let moment = levelMoment else { return }
         levelMoment = nil
-        if moment.energyRefilled {
-            energyPulse += 1
-        }
+        pulseWaits = pulseWaits || moment.energyRefilled
         updateCover()
     }
 
-    /// Works out `isCovered` (and its observed copy `isScreenCovered`) from the views, the notes card, the system prompt
-    /// and the level card. A level that waited behind another cover becomes the card first (decision D4), and the news
-    /// keeps waiting behind it. When nothing covers the screen any more, the feel events that waited are logged and the
-    /// news that waited is told, so the sound, the haptic and the banner come together (phase 5 decision D3).
+    /// Works out `isCovered` (and its observed copy `isScreenCovered`) from the views, the notes card, the system prompt,
+    /// the level card and the story scene. When the screen is free, the next thing that waited takes it, in the order of
+    /// phase 5 spec section 5.2: a level card, then the scenes that are due, then the notes card. When nothing covers the
+    /// screen any more, the feel events that waited are logged and the news that waited is told, so the sound, the haptic
+    /// and the banner come together (phase 5 decision D3).
     private func updateCover() {
-        let otherCover = viewCovered || isAskingAboutNotes || awaitingSystemAnswer
-        if !otherCover, levelMoment == nil, let waiting = heldLevel {
-            heldLevel = nil
-            levelMoment = waiting
+        closeWasLoud = false
+        if !viewCovered, !isAskingAboutNotes, !awaitingSystemAnswer, levelMoment == nil, playingScene == nil {
+            if let waiting = heldLevel {
+                heldLevel = nil
+                levelMoment = waiting
+                closeWasLoud = true
+            } else if storyIsOn, let due = state.dueScene {
+                // A drag holds it back: `setDragging(false)` looks again.
+                if !isDragging { play(due) }
+            } else if notesAskWaits {
+                notesAskWaits = false
+                isAskingAboutNotes = true
+            }
         }
-        let covered = otherCover || levelMoment != nil
+        let covered = viewCovered || isAskingAboutNotes || awaitingSystemAnswer || levelMoment != nil || playingScene != nil
         if covered, !isCovered {
             noticeIDAtCover = notice?.id
         }
@@ -288,8 +310,13 @@ final class GameModel {
             isScreenCovered = covered
         }
         guard !covered else { return }
+        if pulseWaits {
+            pulseWaits = false
+            energyPulse += 1
+        }
         let feelsThatWaited = heldFeels
         heldFeels = []
+        closeWasLoud = !FeelSound.cues(for: feelsThatWaited).isEmpty
         emit(feelsThatWaited)
         if let text = heldNews {
             heldNews = nil
@@ -311,6 +338,59 @@ final class GameModel {
         }
     }
 
+    // MARK: Story scenes
+
+    /// Puts `scene` on screen. Good news in the banner would time out unseen behind it, so it waits with the other held news,
+    /// and a villager's line goes back to the front of its queue.
+    private func play(_ scene: StoryScene) {
+        guard let play = ScenePlay(scene, in: state) else {
+            // No lines for it: it counts as seen, so the scenes after it still play.
+            state.markSeen(scene)
+            return
+        }
+        playingScene = play
+        guard let shown = notice, shown.kind.isGoodNews else { return }
+        notice = nil
+        if case .villager(let villager) = shown.kind {
+            waitingLines = state.orders.open.filter { $0.villager == villager } + waitingLines
+        } else {
+            heldNews = joinedOptional(heldNews, shown.text)
+        }
+    }
+
+    /// A tap on the scene: the next line, or the end of the scene after its last one.
+    func advanceScene() {
+        guard var play = playingScene else { return }
+        if play.advance() {
+            playingScene = play
+        } else {
+            endScene()
+        }
+    }
+
+    /// Skip, or the escape gesture: the scene ends here and counts as seen.
+    func skipScene() {
+        endScene()
+    }
+
+    /// The scene is over: it is marked as seen and saved, so it never plays again, and what waited behind it follows.
+    private func endScene() {
+        guard let play = playingScene else { return }
+        playingScene = nil
+        state.markSeen(play.scene)
+        save()
+        updateCover()
+    }
+
+    /// Called by the board, the town grid and the storage row when a drag starts (`true`) and ends or is cancelled (`false`).
+    func setDragging(_ dragging: Bool) {
+        guard dragging != isDragging else { return }
+        isDragging = dragging
+        if !dragging {
+            updateCover()
+        }
+    }
+
     // MARK: Orders
 
     /// Turns the story on: the orders, the scenes and the tutorial (phase 5 spec sections 5.1 to 5.4). RootView calls it once
@@ -322,14 +402,15 @@ final class GameModel {
     }
 
     /// Runs at the end of every action and catch-up. The text that a later banner of the same action would have followed is
-    /// used up, and once the story is on, the orders are brought up to date with what the action changed.
+    /// used up, and once the story is on, the orders are brought up to date with what the action changed and a scene that is
+    /// due now starts.
     private func endAction() {
         catchUpText = nil
         guard storyIsOn else { return }
         if !ordersWait {
             refreshOrders()
         }
-        showWaitingLine()
+        updateCover()
     }
 
     /// Makes the orders that are due (`GameState.refreshOrders`) and saves them. A story order that just opened puts its
@@ -843,11 +924,16 @@ final class GameModel {
     // MARK: Notes
 
     /// Opens the notes card the first time energy runs out or a timed build starts (phase 4 spec section 3). It asks once
-    /// ever: the answer is kept in the settings store. With no note center, or while another cover is open, it does not
-    /// ask; it asks the next time one of the two happens.
+    /// ever: the answer is kept in the settings store. Behind the level card or a story scene it waits its turn (phase 5 spec
+    /// section 5.2). With no note center, or while a sheet is open, it does not ask; it asks the next time one of the two
+    /// happens.
     private func askAboutNotesIfDue() {
-        guard notes != nil, !isAskingAboutNotes, !isCovered,
+        guard notes != nil, !isAskingAboutNotes, !viewCovered, !awaitingSystemAnswer,
               settings.object(forKey: Self.notesAskedKey) as? Bool != true else { return }
+        if levelMoment != nil || playingScene != nil || (storyIsOn && state.dueScene != nil) {
+            notesAskWaits = true
+            return
+        }
         isAskingAboutNotes = true
         updateCover()
     }
@@ -1130,10 +1216,15 @@ final class GameModel {
 
     /// Shows a banner. While an action runs, the text the action's catch-up showed comes first, joined with a space, and is
     /// then used up: a finish or a milestone is told once, so a later banner of the action must not drop it, and a second
-    /// banner must not repeat it. The kind is the banner's own, so a refusal stays `.notAllowed`.
+    /// banner must not repeat it. The kind is the banner's own, so a refusal stays `.notAllowed`. Good news behind the level
+    /// card or a scene would time out unseen, so it waits with the other held news.
     private func show(_ kind: Notice.Kind, _ text: String) {
         let full = catchUpText.map { "\($0) \(text)" } ?? text
         catchUpText = nil
+        if kind.isGoodNews, levelMoment != nil || playingScene != nil {
+            heldNews = joinedOptional(heldNews, full)
+            return
+        }
         noticeCount += 1
         notice = Notice(id: noticeCount, kind: kind, text: full)
     }

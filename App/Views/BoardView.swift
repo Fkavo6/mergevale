@@ -66,6 +66,10 @@ struct BoardView: View {
             wiggles[pair.first, default: 0] += 1
             wiggles[pair.second, default: 0] += 1
         })
+        // No story scene starts in the middle of a drag (phase 5 spec section 5.2).
+        .onChange(of: drag != nil) { _, dragging in
+            model.setDragging(dragging)
+        }
         .onAppear {
             visible = true
             cursor = model.feels.last?.id ?? cursor

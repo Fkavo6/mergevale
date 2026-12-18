@@ -38,6 +38,10 @@ struct TownGridView: View {
             .onAppear { tileSide = side }
             .onChange(of: side) { _, new in tileSide = new }
         }
+        // No story scene starts in the middle of a drag (phase 5 spec section 5.2).
+        .onChange(of: buildingDrag != nil) { _, dragging in
+            model.setDragging(dragging)
+        }
     }
 
     // MARK: Ground and roads

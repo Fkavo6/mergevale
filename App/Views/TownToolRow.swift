@@ -37,7 +37,7 @@ struct TownToolRow: View {
         // sound; Build and the menu's buttons play none of their own, so one tap is one sound (contract D12).
         .onChange(of: choosingBuilding) { _, open in
             model.setCovered(open)
-            sounds.play(open ? .sheetOpen : .sheetClose)
+            sounds.playCover(open: open, closeWasLoud: model.closeWasLoud)
         }
     }
 

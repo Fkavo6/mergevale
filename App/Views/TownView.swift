@@ -60,7 +60,7 @@ struct TownView: View {
         // their sound; the Shop button itself plays none, so one tap is one sound (contract D12).
         .onChange(of: showingShop) { _, open in
             model.setCovered(open)
-            sounds.play(open ? .sheetOpen : .sheetClose)
+            sounds.playCover(open: open, closeWasLoud: model.closeWasLoud)
         }
         // Coins fly and buildings settle only for what happens while the town is on screen (phase 5 decision D9).
         .onAppear {

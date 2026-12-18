@@ -90,9 +90,10 @@ struct RootView: View {
             sounds.updateMusic(inFront: scenePhase != .background)
         }
         // Continue on the level card, a tap on it or the escape gesture closes it: one button sound (contract D12). A card
-        // that gives way straight to the next one plays the level sound instead, from `FeelDirector`.
+        // that gives way straight to the next one plays the level sound instead, from `FeelDirector`, and so does a moment
+        // that waited behind it.
         .onChange(of: model.levelMoment?.id) { old, new in
-            if old != nil, new == nil {
+            if old != nil, new == nil, !model.closeWasLoud {
                 sounds.play(.button)
             }
         }

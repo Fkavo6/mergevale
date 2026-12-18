@@ -57,7 +57,7 @@ struct ContentView: View {
         // sound; the gear itself plays none, so one tap is one sound (contract D12).
         .onChange(of: showingSettings) { _, open in
             model.setCovered(open)
-            sounds.play(open ? .sheetOpen : .sheetClose)
+            sounds.playCover(open: open, closeWasLoud: model.closeWasLoud)
         }
     }
 }
