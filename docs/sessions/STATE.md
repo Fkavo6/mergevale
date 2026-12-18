@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: 5B-02
+Next step: 5B-03
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: phase-5b
-Last step done: 5B-01
-Last work commit: 79ed3ea
-Tests last run: core 288, 0 failures (5B-01, 2026-12-18); app 469, 0 failures (5B-01, 2026-12-18, full run on the spare simulator; the new core files are not used by the app yet). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (5A-TF, 2026-12-18; processing not checked). SPEC-5B (2026-12-18, docs only) updated the phase 5 spec for the poster story. API-01 (2026-12-18): batch helper tests 14, 0 failures, plus one live two request batch (no Swift changed). ART-01, ART-01b and ART-01c (2026-12-18): art only, no Swift changed, tests not run. 5B-P1 and 5B-P2 (2026-12-18): plan only, no Swift changed in the repo; the plan's code passed core 328 and app 552, 0 failures, in a throwaway copy (run again by 5B-P2 after its fixes).
+Last step done: 5B-02
+Last work commit: 0db9369
+Tests last run: core 301, 0 failures (5B-02, 2026-12-18); app 469, 0 failures (5B-02, 2026-12-18, full run on the spare simulator; the new core files are not used by the app yet). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (5A-TF, 2026-12-18; processing not checked). SPEC-5B (2026-12-18, docs only) updated the phase 5 spec for the poster story. API-01 (2026-12-18): batch helper tests 14, 0 failures, plus one live two request batch (no Swift changed). ART-01, ART-01b and ART-01c (2026-12-18): art only, no Swift changed, tests not run. 5B-P1 and 5B-P2 (2026-12-18): plan only, no Swift changed in the repo; the plan's code passed core 328 and app 552, 0 failures, in a throwaway copy (run again by 5B-P2 after its fixes).
 
 ## Paused
 

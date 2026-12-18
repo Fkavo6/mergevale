@@ -55,7 +55,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [x] 5B-P1 plan, opus: Write the 5B plan (needs SPEC-5B, 5A-17) (2026-12-18)
 - [x] 5B-P2 plan, opus: Review the 5B plan, split it, make its steps (needs 5B-P1) (2026-12-18)
 - [x] 5B-01 build, sonnet: The villagers and the poster's eight lines (needs 5B-P2) (2026-12-18)
-- [ ] 5B-02 build, sonnet: What the Goal card asks for (needs 5B-01)
+- [x] 5B-02 build, sonnet: What the Goal card asks for (needs 5B-01) (2026-12-18)
 - [ ] 5B-03 build, sonnet: Scenes, tutorial steps and orders in the save (version 7) (needs 5B-02)
 - [ ] 5B-04 build, sonnet: Making and delivering orders (needs 5B-03)
 - [ ] 5B-05 build, sonnet: Chapter 1's words: check the new lines, then the text file and its loader (needs 5B-04)
