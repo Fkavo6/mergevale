@@ -53,7 +53,7 @@ struct RootView: View {
         // was made, before any view existed (builds that ended while the app was closed).
         .onChange(of: model.notice?.id, initial: true) {
             if let notice = model.notice {
-                AccessibilityNotification.Announcement(notice.text).post()
+                AccessibilityNotification.Announcement(notice.spokenText).post()
             }
         }
         // Sounds and haptics for new moments come from here only (phase 5 decision D2): both tabs stay alive, so a tab
@@ -102,6 +102,13 @@ struct RootView: View {
             sounds.updateMusic(inFront: scenePhase != .background)
             model.appBecameActive()
             await readWebTime()
+        }
+        // The next order slides in one second after a delivery; another delivery meanwhile starts the second again.
+        .task(id: model.deliveryCount) {
+            guard model.ordersWait else { return }
+            try? await Task.sleep(for: .seconds(GameModel.nextOrderSeconds))
+            guard !Task.isCancelled else { return }
+            model.nextOrder()
         }
         // Wakes at the next build end, counted in game time. A new end restarts the task. The loop covers a wake before the
         // end (game time stood still): it waits again. The wait is capped at a minute, because a web reading can move game

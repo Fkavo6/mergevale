@@ -75,7 +75,7 @@ final class GameModel {
     @ObservationIgnored private var noticeCount = 0
     /// What the catch-up at the start of the action now running showed, nil when it found nothing. Any banner the action
     /// then shows follows this text (see `show`), so news that is told only once is never replaced. It is set by
-    /// `caughtUpNow()` and cleared when the action ends, so it never reaches a later, unrelated banner.
+    /// `caughtUpNow()` and cleared when the action ends (`endAction()`), so it never reaches a later, unrelated banner.
     @ObservationIgnored private var catchUpText: String?
     /// True while something covers the screen: the Shop sheet, the Build menu or the Start over question (the views say so
     /// through `setCovered`), the notes card, the system's prompt after it, or the level card (phase 5 decision D4). Every
@@ -96,6 +96,20 @@ final class GameModel {
     /// True while something covers the screen: an observed copy of `isCovered`, which the idle nudge reads (phase 5
     /// decision D11). Written only when it changes, so views are not woken for nothing.
     private(set) var isScreenCovered = false
+
+    /// True once the screens are up (`beginStory()`). Orders and scenes start only then, so nothing plays while the model is
+    /// being made, and a test that is not about them never meets one.
+    private(set) var storyIsOn = false
+    /// The places, counted from the left, whose order cards were just handed over. They stay empty until the next order comes
+    /// a second later, so the card beside them does not slide under the flying piece.
+    private var emptyPlaces: Set<Int> = []
+    /// How many orders were handed over since launch. RootView waits one second after each change, then calls `nextOrder()`.
+    private(set) var deliveryCount = 0
+    /// How long the next order waits after a delivery, in seconds.
+    static let nextOrderSeconds: Double = 1
+    /// Story orders that just arrived and whose line has not been in the banner yet, oldest first. Each line waits until no
+    /// other banner shows (phase 5 spec section 5.1).
+    @ObservationIgnored private var waitingLines: [Order] = []
 
     @ObservationIgnored private var rng: SeededRNG
     private let saveURL: URL
@@ -151,6 +165,7 @@ final class GameModel {
     /// piece and an item is picked.
     func tapCell(_ c: Coord) {
         noteTouch()
+        defer { endAction() }
         if let from = selected {
             selected = nil
             if from != c {
@@ -200,6 +215,7 @@ final class GameModel {
     /// The end of a drag from `a` to `b`.
     func drop(from a: Coord, to b: Coord) {
         noteTouch()
+        defer { endAction() }
         selected = nil
         report(state.move(from: a, to: b), from: a, byDrag: true)
     }
@@ -218,9 +234,12 @@ final class GameModel {
         levelMoment = nil
         heldLevel = nil
         unseenSentCount = 0
+        emptyPlaces = []
+        waitingLines = []
         // The level card no longer covers the screen. Nothing waits any more, so this only works out the cover again.
         updateCover()
         save()
+        endAction()
     }
 
     /// Counts a touch on the board screen, so the idle nudge waits 10 seconds again (phase 5 spec section 3, phase 5A plan
@@ -272,20 +291,120 @@ final class GameModel {
         let feelsThatWaited = heldFeels
         heldFeels = []
         emit(feelsThatWaited)
-        guard let text = heldNews else { return }
-        heldNews = nil
-        if let shown = notice, shown.id != noticeIDAtCover {
-            show(shown.kind, "\(text) \(shown.text)")
-        } else {
-            show(.townNews, text)
+        if let text = heldNews {
+            heldNews = nil
+            if let shown = notice, shown.id != noticeIDAtCover {
+                show(shown.kind, "\(text) \(shown.text)")
+            } else {
+                show(.townNews, text)
+            }
         }
+        showWaitingLine()
     }
 
-    /// Clears the notice `id` when it is still the one shown. A newer notice is left alone.
+    /// Clears the notice `id` when it is still the one shown. A newer notice is left alone. A villager's line that waited for
+    /// the banner comes next.
     func dismissNotice(id: Int) {
         if notice?.id == id {
             notice = nil
+            showWaitingLine()
         }
+    }
+
+    // MARK: Orders
+
+    /// Turns the story on: the orders, the scenes and the tutorial (phase 5 spec sections 5.1 to 5.4). RootView calls it once
+    /// the screens are up.
+    func beginStory() {
+        guard !storyIsOn else { return }
+        storyIsOn = true
+        endAction()
+    }
+
+    /// Runs at the end of every action and catch-up. The text that a later banner of the same action would have followed is
+    /// used up, and once the story is on, the orders are brought up to date with what the action changed.
+    private func endAction() {
+        catchUpText = nil
+        guard storyIsOn else { return }
+        if !ordersWait {
+            refreshOrders()
+        }
+        showWaitingLine()
+    }
+
+    /// Makes the orders that are due (`GameState.refreshOrders`) and saves them. A story order that just opened puts its
+    /// villager's line in the queue for the banner; a filler order's line shows only when its card is tapped.
+    private func refreshOrders() {
+        var next = state
+        var orderRNG = rng
+        next.refreshOrders(rng: &orderRNG)
+        guard next != state else { return }
+        let before = state.orders.open
+        rng = orderRNG
+        state = next
+        waitingLines += next.orders.open.filter { $0.kind == .story && !before.contains($0) }
+        save()
+    }
+
+    /// Hands the first piece on the board that order `id` wants to its villager (phase 5 spec section 5.1): the coins go into
+    /// the total and the next order comes after a second. It works while the game clock holds too, since nothing in it
+    /// depends on the time. Nothing happens when the piece is not on the board.
+    func handOver(_ id: Int) {
+        noteTouch()
+        defer { endAction() }
+        guard let slot = orderPlaces.firstIndex(where: { $0?.id == id }),
+              case .delivered(let order, let from) = state.deliver(id) else { return }
+        selected = nil
+        // The villager has what the line asked for, so the line goes too.
+        waitingLines.removeAll { $0.id == id }
+        if notice?.kind == .villager(order.villager) {
+            notice = nil
+        }
+        // The piece frees a cell, so a waiting generator may land.
+        let landed = landWaitingGenerators()
+        emit([.orderDelivered(from: from, item: order.item, slot: slot, coins: order.coins)]
+            + Self.landedFeels(landed.landings))
+        if let text = landed.text {
+            show(.townNews, text)
+        }
+        emptyPlaces.insert(slot)
+        deliveryCount += 1
+        save()
+    }
+
+    /// True for the second after a delivery, while the next order waits.
+    var ordersWait: Bool { !emptyPlaces.isEmpty }
+
+    /// The places of the order cards from left to right: an open order each, or nil for one that was just handed over.
+    var orderPlaces: [Order?] {
+        var places: [Order?] = state.orders.open
+        for place in emptyPlaces.sorted() { places.insert(nil, at: min(place, places.count)) }
+        return places
+    }
+
+    /// The second after a delivery is over: the next order slides in.
+    func nextOrder() {
+        guard ordersWait else { return }
+        emptyPlaces = []
+        endAction()
+    }
+
+    /// A tap on an order's card: its villager says their line in the banner.
+    func tapOrder(_ id: Int) {
+        noteTouch()
+        guard let order = state.orders.open.first(where: { $0.id == id }) else { return }
+        waitingLines.removeAll { $0.id == id }
+        show(.villager(order.villager), StoryText.chapter1.line(for: order))
+    }
+
+    /// Shows the oldest villager's line that waits, once no other banner shows and nothing covers the screen. A line whose
+    /// order has gone meanwhile is dropped.
+    private func showWaitingLine() {
+        guard notice == nil, !isCovered else { return }
+        waitingLines.removeAll { !state.orders.open.contains($0) }
+        guard !waitingLines.isEmpty else { return }
+        let order = waitingLines.removeFirst()
+        show(.villager(order.villager), StoryText.chapter1.line(for: order))
     }
 
     // MARK: Board to town
@@ -307,7 +426,7 @@ final class GameModel {
         guard let c = selected else { return }
         selected = nil
         // Storage room depends on a finished Warehouse, so a build that ended while the app was closed counts.
-        defer { catchUpText = nil }
+        defer { endAction() }
         caughtUpNow()
         switch state.sendToTown(from: c) {
         case .sent(let item):
@@ -468,7 +587,7 @@ final class GameModel {
     /// Starts choosing a place for blueprint `kind`, if the Build menu would offer it: owned, and not in the town yet. The
     /// town catches up first, because what the menu offers depends on the milestones reached.
     func startPlacing(_ kind: BuildingKind) {
-        defer { catchUpText = nil }
+        defer { endAction() }
         caughtUpNow()
         beginPlacing(kind)
     }
@@ -485,7 +604,7 @@ final class GameModel {
     func buyBlueprint(_ kind: BuildingKind) {
         // At the held time a build that ended since (and would make the blueprint free) is not counted yet.
         if refusedWhileClockHolds() { return }
-        defer { catchUpText = nil }
+        defer { endAction() }
         let ownedBefore = state.owns(kind)
         caughtUpNow()
         switch state.buyBlueprint(kind) {
@@ -536,7 +655,7 @@ final class GameModel {
     /// is reported and the tap works on the town as it is.
     func tapTownTile(_ c: Coord) {
         if refusedWhileClockHolds() { return }
-        defer { catchUpText = nil }
+        defer { endAction() }
         let now = caughtUpNow()
         switch townMode {
         case .road:
@@ -594,7 +713,7 @@ final class GameModel {
     /// The end of a drag of building `id` to a new top left tile.
     func dragBuilding(_ id: Int, to origin: Coord) {
         if refusedWhileClockHolds() { return }
-        defer { catchUpText = nil }
+        defer { endAction() }
         townMode = .idle
         moveBuilding(id, to: origin, now: caughtUpNow())
     }
@@ -602,7 +721,7 @@ final class GameModel {
     /// The end of a drag of the stored piece at `index` onto tile `c`.
     func dropPart(_ index: Int, on c: Coord) {
         if refusedWhileClockHolds() { return }
-        defer { catchUpText = nil }
+        defer { endAction() }
         townMode = .idle
         let now = caughtUpNow()
         if state.storage.indices.contains(index), Catalog.producerBuilding(for: state.storage[index]) != nil {
@@ -636,6 +755,7 @@ final class GameModel {
     /// milestones are handed out. What happened becomes one banner; the game is saved when anything changed. While a
     /// sheet, a dialog or the level card covers the screen the banner waits until it closes (see `setCovered`).
     func catchUp() {
+        defer { endAction() }
         guard let text = catchUp(at: clock()) else { return }
         if isCovered {
             heldNews = joinedOptional(heldNews, text)
@@ -828,7 +948,7 @@ final class GameModel {
     /// Buys shop piece `item` at today's price. It lands on the board in the empty cell nearest the middle.
     func buyPiece(_ item: Item) {
         if refusedWhileClockHolds() { return }
-        defer { catchUpText = nil }
+        defer { endAction() }
         let now = caughtUpNow()
         switch state.buyPiece(item, now: now, calendar: calendar) {
         case .bought:
@@ -857,7 +977,7 @@ final class GameModel {
         // A full bubble starts earning again from the moment it is emptied: emptied at the held time, it would fill again
         // at once when the hold ends. The tap still counts as used.
         if refusedWhileClockHolds() { return true }
-        defer { catchUpText = nil }
+        defer { endAction() }
         return collect(id, now: caughtUpNow())
     }
 
@@ -971,7 +1091,7 @@ final class GameModel {
     /// Collects the Town Hall's gift: 25 coins, and a bread basket on the board nearest the middle.
     func collectGift() {
         if refusedWhileClockHolds() { return }
-        defer { catchUpText = nil }
+        defer { endAction() }
         collectGift(now: caughtUpNow())
     }
 

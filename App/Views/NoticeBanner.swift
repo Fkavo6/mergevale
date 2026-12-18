@@ -51,7 +51,7 @@ struct NoticeBanner: View {
             .background(background(good: good))
             // One element that reads the text, so the icon is not read out by its symbol name.
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(notice.text)
+            .accessibilityLabel(notice.spokenText)
             .accessibilityAddTraits(.isStaticText)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
@@ -90,6 +90,7 @@ struct NoticeBanner: View {
         case .townNews: return "house.fill"
         case .notAllowed: return "hand.raised.fill"
         case .energy: return "bolt.fill"
+        case .villager: return "quote.bubble.fill"
         }
     }
 }
