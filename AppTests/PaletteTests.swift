@@ -1,3 +1,4 @@
+import MergevaleCore
 import SwiftUI
 import UIKit
 import XCTest
@@ -46,6 +47,19 @@ final class PaletteTests: XCTestCase {
     func testTitleIsReadableOnTheSky() {
         XCTAssertGreaterThanOrEqual(contrast(Palette.ink, skyBlue), 4.5)
         XCTAssertGreaterThanOrEqual(contrast(Palette.ink, skyCream), 4.5)
+    }
+
+    /// The letter that stands in for a villager's missing picture, on their tint (phase 5 spec section 9.2).
+    func testInkIsReadableOnEveryVillagersTint() {
+        for villager in Villager.allCases {
+            XCTAssertGreaterThanOrEqual(contrast(Palette.ink, Palette.villagerTint(villager)), 4.5, "\(villager)")
+        }
+    }
+
+    /// The tick is a picture, not text, so it needs 3 to 1 against the paper and the panels.
+    func testTheTrueTickStandsOutOnThePaper() {
+        XCTAssertGreaterThanOrEqual(contrast(Palette.trueTick, Palette.paper), 3)
+        XCTAssertGreaterThanOrEqual(contrast(Palette.trueTick, Palette.topFillTop), 3)
     }
 
     func testHintIsReadableOnTheSky() {

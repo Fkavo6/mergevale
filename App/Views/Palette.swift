@@ -13,6 +13,9 @@ enum Palette {
     /// The Settings gear, the text buttons (Shop, Close, the Settings rows) and the tab bar's tint.
     static let newGame = Color(hex: 0x7A3D1C)
 
+    /// The tick on a true poster line and on a piece an order can have, on paper and on the panels.
+    static let trueTick = Color(hex: 0x3F7D3A)
+
     // MARK: Scene and tray
 
     /// Shows under the scene picture, and as the whole background if the picture is missing.

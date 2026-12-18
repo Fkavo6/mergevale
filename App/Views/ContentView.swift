@@ -16,7 +16,7 @@ struct ContentView: View {
             // and the title shrinks to half size when the row is tight. The gear took New game's 44 point slot, so the
             // row is as wide as before (contract D7); Start over is in the Settings sheet now.
             HStack(spacing: 8) {
-                Text("Mergevale")
+                Text(TownName.current)
                     .font(Typeface.scaled(Typeface.extraBold, size: 31, relativeTo: .title))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
