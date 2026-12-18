@@ -115,7 +115,7 @@ A gear button opens a small sheet with three switches: Sound effects, Music, Hap
 ### 5.1 Orders
 
 - The row above the board, where the hint panel is today, holds one Goal card and up to two order cards (section 3). With no order open (before the first merge) the Goal card takes the whole row.
-- The Goal card is Tansy's poster. It shows one printed line that is not true yet, and under it what makes it true next. Which line: the open blueprint's own line if it has one (section 5.3), otherwise the first line in printed order that is not true and whose building is not already being built. When a line becomes true it shows ticked for a moment before the card moves on (a crossfade with Reduce Motion).
+- The Goal card is Tansy's poster. It shows one printed line that is not true yet, and under it what makes it true next. Which line: the open blueprint's own line if it has one (section 5.3), otherwise the first line in printed order that is not true, whose building is not already being built, and that can be worked on now: line 3 needs the Flour sack on the board, line 5 the Flower basket, and lines 7 and 8 town level 2, when the Town Hall can first be bought. When a line becomes true it shows ticked for a moment before the card moves on (a crossfade with Reduce Motion).
 - Tapping the card, away from its button, opens the whole poster as a sheet: the town's name, the eight lines with the true ones ticked, and below them a portrait of each villager in town, ticked once their story order is delivered (their copy). The words are live text over a paper picture, never part of the picture, so they follow Dynamic Type and VoiceOver reads each line with "true" or "not yet".
 - Under the poster line, the card says what the town needs next: the next town piece the waiting blueprint needs, with the generator whose chain makes it (for example "Next: a Timber wall, from the Tool shed"), or the next town step. Flynn's recording shows the reference game never saying where a needed item comes from; Mergevale always does. When a top tier piece is picked it shows "<piece> is ready for the town." and the Send to town button, as the hint panel does today. Open blueprint parts come before villager wishes, so orders fill the time while builders work.
 - Each order card shows the villager's portrait, the piece wanted (with a tick when a matching piece is on the board) and the coins it pays. The villager's line ("One Plank, please. ...") shows with their portrait in the banner when a story order arrives, and for any order when its card is tapped; VoiceOver reads it with the card.
@@ -131,7 +131,7 @@ A gear button opens a small sheet with three switches: Sound effects, Music, Hap
 - Slight motion (Flynn: "make the stills slightly move"): the background pans slowly, portraits breathe (a very small scale change over a few seconds), the speaking character leans forward a touch and the other dims a little, and the layers shift slightly against each other when lines change. With Reduce Motion everything holds still and lines crossfade.
 - Every scene has a condition that is read from the saved game (the table in section 5.3), such as "two cottages are finished". A scene is due when its condition holds and it has not been seen. The app looks after every action and catch-up, so a scene the player missed by closing the app is still due next time, and one whose moment has passed (a build that started and has since finished) is simply not due any more. Deliveries start no scenes.
 - Scenes never start in the middle of a drag or while a sheet is open; they wait and play next. Several due at once play one after another, in the table's order.
-- A line that names the piece just made uses that piece's name. The first top piece can be a Timber wall, a Stone foundation or a Roof, so Tansy's "That Timber wall goes straight to the cottage plan." is written as "That <piece> goes straight to the cottage plan."
+- A line that names the piece just made uses that piece's name. The first top piece can be a Timber wall, a Stone foundation or a Roof, so Tansy's "That Timber wall goes straight to the cottage plan." is written as "That <piece> goes straight to the cottage plan." The name comes from the save's list of discovered pieces: the top piece in it, or the first in chain order (Lumber, Stone, Roofing) if the scene plays late and there are several.
 - VoiceOver reads each line with the speaker's name. Text follows Dynamic Type with the same size limits as the banners.
 - When one event brings several things at once, they play in this order: the full screen level moment, then the story scenes, then the card that asks about notes, then the banners (which already queue). The notes card matters here because the second cottage is the first timed build: it opens the notes card and Otto's scene at the same moment.
 - Each scene plays once. Seen scenes are kept in the save. A Story list to replay them is left for later.
@@ -168,7 +168,7 @@ The poster. Whether a line is true is worked out from the town, never saved. Fin
 
 - An open blueprint's own line: the Warehouse has line 6, the Town Hall line 7, and a cottage has line 1, 2 or 4 while that is the next cottage line not true. A later cottage has no line; its card shows only the next part.
 - When the piece a line or blueprint needs is already in the town's storage, the card says to place it or put it in.
-- When every line left is already being built (often the Town Hall, for 4 hours), the card shows the first of them with the time left.
+- When no line left can be worked on now (often only the Town Hall is left and it is being built, for 4 hours), the card shows the first line being built with the time left.
 - The second cottage does not have to touch a road for line 2; Len's scene says what a road does.
 - All eight lines true but the town below level 3 is common (the smallest such town has 11 points, level 3 needs 16). The card then shows the points left and what gives them: a cottage 2, a Park bed 5.
 - After the closing scene the card has no poster line. It keeps showing an open blueprint's next part, or that a blueprint can be put down, until chapter 2 brings the next poster.
@@ -181,7 +181,7 @@ The scenes, in playing order. Beat numbers are from the cast file, section 5.
 | `arrival` | 1 | from first launch | Tansy, Mavis |
 | `firstTopPiece` | 3 | a top piece has been made | Tansy, Otto |
 | `bakerArrives` | 4 | 1 cottage is finished | Ada, Tansy |
-| `secondCottageStarted` | 5 | 1 cottage is finished and a second has all its parts | Otto, Tansy |
+| `secondCottageStarted` | 5 | exactly 1 cottage is finished and another has all its parts (so it can never play in a town with 2) | Otto, Tansy |
 | `shopkeeperArrives` | 6 | 2 cottages are finished | Len, Tansy |
 | `firstLoaf` | 7 | a Loaf has been made | Ada |
 | `ovenPlaced` | 7 | line 3 is true | Ada |
