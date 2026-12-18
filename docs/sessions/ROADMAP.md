@@ -67,7 +67,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [x] 5B-11 build, sonnet: The whole poster as a sheet (needs 5B-10) (2026-12-18)
 - [x] 5B-12 build, sonnet: The Goal card and the order cards above the board (needs 5B-11) (2026-12-18)
 - [x] 5B-13 build, sonnet: The delivery motion (needs 5B-12) (2026-12-18)
-- [ ] 5B-14 build, sonnet: Tansy's tutorial and the pointing hand (needs 5B-13)
+- [x] 5B-14 build, sonnet: Tansy's tutorial and the pointing hand (needs 5B-13) (2026-12-18)
 - [ ] 5B-15 build, sonnet: Small leftovers from the 5A review (needs 5B-14)
 - [ ] 5B-16 phase-end, opus: Finish: version, full test run, walkthrough, docs and report (needs 5B-15)
 - [ ] MUS-01 general, sonnet: Music loop with ElevenLabs: balance check, cost, Flynn's yes for the batch (needs SPEC-5B, Flynn)
