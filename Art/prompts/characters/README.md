@@ -1,5 +1,7 @@
 # Character sheet prompts (ART-01, round 1)
 
+Round 2 (ART-01b, the finished drafts on a flat grey background) is in `round2/`; read its README first.
+
 Made 2026-12-18 through ai-bridge on Flynn's personal plans. These are drafts. The images are not in the repo (`build/art/characters/`, not committed); only the prompts are.
 
 Each villager's prompt is `_base.txt` (the shared style and layout) followed by the line "The character: ..." from that villager's file. Each file here is the full prompt as sent, so it can be pasted as is.
