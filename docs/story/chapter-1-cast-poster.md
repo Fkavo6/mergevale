@@ -1,6 +1,6 @@
 # Chapter 1: cast and beat sheet for "Make the Poster True"
 
-Status: 2026-12-14, step ST-01. Names, looks and lines were searched (section 8); nothing here is called original, and "no match found" means only in the places listed. Flynn approved the premise on 2026-12-13 ("1a"). The six characters below wait for his answer (section 9).
+Status: APPROVED. Flynn approved the premise on 2026-12-13 ("1a"). On 2026-12-14 he answered the three cast questions with "1a 2a 3a", the recommended options, under his standing rule: "continue with all recommended answers. stop as little as possible. do all tasks regarding the pinwick project automatically now and in the future." Step ST-02 (2026-12-18) recorded the answers in sections 2, 7 and 9. The cast is the six characters below, with Bryn Marlow as the gardener. Ready for the spec update (SPEC-5B) and the character art (ART-01). The names, looks and lines were searched in step ST-01 (section 8); nothing here is called original, and "no match found" means only in the places listed. ST-02 added or changed no names, so no new search was needed.
 
 Source: GPT's draft (`build/story/chapter-1-gpt-draft-2026-12-13.md`, not in git), edited and checked against the game code in `Packages/MergevaleCore`. Terms: "orders" and "order cards" are proposed for the 5B spec; the game has no order system today.
 
@@ -18,7 +18,7 @@ Source: GPT's draft (`build/story/chapter-1-gpt-draft-2026-12-13.md`, not in git
 
 Unseen, unnamed and silent. Characters speak to the camera and say "you"; Otto sometimes says "builder"; Mavis opens with "Oh, good. You're here." Your replies are pieces, orders and buildings.
 
-Tansy met you two towns back, when you finished a job while half the street stood around giving advice. Recommended framing: she sent for you directly (section 9, question 1). Spec section 5.4 says "a builder guides" the tutorial; here Tansy guides. That change goes into the spec in step SPEC-5B.
+Tansy met you two towns back, when you finished a job while half the street stood around giving advice. Decided (Flynn, 2026-12-14, "1a"): she hired you directly (section 9, question 1). Spec section 5.4 says "a builder guides" the tutorial; here Tansy guides. That change goes into the spec in step SPEC-5B.
 
 ## 3. Cast (six adults)
 
@@ -91,6 +91,7 @@ Then Mavis hands Tansy a reply folded around another poster, with one line circl
 - The reply from over the ridge has a hand-drawn arrow pointing to a promised footbridge, where people already cross.
 - Otto and you build two sites at once while Ada and Bryn each argue for the next spot along the road.
 - An innkeeper returns a well-worn poster covered in guests' notes; one request goes into Tansy's next print run.
+- A household child arrives in a later chapter (Flynn, 2026-12-14, "2a"). An adult in that household handles the order cards; the child never gets orders or chat. Nothing changes for the six adults drawn now.
 
 ## 8. What was searched (2026-12-14, Haiku agents; web, store APIs and search engines)
 
@@ -112,18 +113,14 @@ Then Mavis hands Tansy a reply folded around another poster, with one line circl
 
 **Not searched:** trademark registries (USPTO, UKIPO, EUIPO), the in-store search boxes of the App Store, Google Play and itch.io, first names alone (except where noted), non-English and delisted games, picture book catalogs, full text inside games. Not a legal clearance.
 
-## 9. Questions for Flynn (recommended first)
+## 9. Flynn's answers (2026-12-14, "1a 2a 3a", recorded by ST-02)
 
-1. How Tansy found the player.
-   a. She hired you directly after meeting you two towns back (recommended: the other version, where you answer a posted notice, has the same shape as Dinkum's printed notice and the Help Wanted ad in Jewels of the Wild West, which the premise check told us to stay away from).
-   b. You answered a handwritten note on a copy of the poster and she sent for you.
-2. A child villager later.
-   a. Add a household child in a later chapter, with an adult handling that household's order cards (recommended: nothing changes for the six adults the art step draws now, and the child never gets orders or chat).
-   b. Adults only; show families through background activity.
-3. The six characters (Tansy, Otto, Mavis, Ada, Len, Bryn).
-   a. Approved as written (recommended). Bryn Marlow replaces the draft's gardener name, which clashed.
-   b. Changes: tell me which character, name or look.
+All three are the recommended options, taken under his standing rule.
+
+1. How Tansy found the player: 1a. She hired you directly after meeting you two towns back. (The other version, where you answer a posted notice, has the same shape as Dinkum's printed notice and the Help Wanted ad in Jewels of the Wild West, which the premise check told us to stay away from.)
+2. A child villager later: 2a. A household child arrives in a later chapter, with an adult handling that household's order cards. Nothing changes for the six adults the art step draws now, and the child never gets orders or chat.
+3. The six characters (Tansy, Otto, Mavis, Ada, Len, Bryn): 3a. Approved as written. Bryn Marlow replaces the draft's gardener name, which clashed.
 
 Decided without asking: the ending shows only the circled footbridge line and keeps the rest of the second poster folded (GPT's recommended option, a small choice).
 
-For SPEC-5B, not a question for Flynn now: the game facts given for this step say "level 3 ends chapter 1", but level 3 usually arrives before the bell, because the Town Hall needs its own Park bed and 4 hours. Recommendation: the closing scene waits until level 3 is reached and the bell has rung, whichever comes later. Also: the order cards, the poster Goal card and the 5B tutorial change (Tansy guides) are proposals that the 5B spec has to add.
+For SPEC-5B (not a question for Flynn): the game facts given for this step say "level 3 ends chapter 1", but level 3 usually arrives before the bell, because the Town Hall needs its own Park bed and 4 hours. Recommendation: the closing scene waits until level 3 is reached and the bell has rung, whichever comes later. Also: the order cards, the poster Goal card and the 5B tutorial change (Tansy guides) are proposals that the 5B spec has to add.
