@@ -29,6 +29,10 @@ targets:
           - Info.plist
           # Where each sound came from: kept beside the sounds in the repo, left out of the app.
           - Resources/Sounds/SOURCES.md
+      # The story art drafts, only on a Mac that has them (tools/art/draft_catalog.py). Never committed; a clone without
+      # them builds and shows simple stand-ins.
+      - path: build/art/DraftArt.xcassets
+        optional: true
     info:
       path: App/Info.plist
       properties:

@@ -1,3 +1,4 @@
+import MergevaleCore
 import SwiftUI
 
 /// Every color the board and header use, in one place. Fixed colors, since the app is always Light (the board sits on a
@@ -43,6 +44,21 @@ enum Palette {
     static let topBorder = Color(hex: 0xF0B62A)
     /// The border of the picked cell.
     static let selection = Color(red: 0.90, green: 0.45, blue: 0.10)
+
+    // MARK: Villagers
+
+    /// The soft color behind a villager's head, its own for each, light enough for the ink letter that stands in for a
+    /// missing picture.
+    static func villagerTint(_ villager: Villager) -> Color {
+        switch villager {
+        case .mavis: return Color(hex: 0xCFE0F2)
+        case .tansy: return Color(hex: 0xF6DC9A)
+        case .otto: return Color(hex: 0xD9DDD6)
+        case .ada: return Color(hex: 0xF3CDB6)
+        case .len: return Color(hex: 0xCBE3CF)
+        case .bryn: return Color(hex: 0xE3D3EE)
+        }
+    }
 
     // MARK: Banner
 

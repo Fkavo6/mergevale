@@ -23,6 +23,15 @@ final class GameModel {
         let extra = Double(max(0, text.count - 40) / 40)
         return min(noticeSeconds + extra, longestNoticeSeconds)
     }
+    /// How much longer a villager's line stays: it is read, not glanced at.
+    static let lineExtraSeconds: Double = 2
+
+    /// How long `notice` stays: by its text, and `lineExtraSeconds` more for a villager's line.
+    static func noticeSeconds(for notice: Notice) -> Double {
+        let seconds = noticeSeconds(for: notice.text)
+        if case .villager = notice.kind { return seconds + lineExtraSeconds }
+        return seconds
+    }
     /// What the next tap on the town grid does.
     private(set) var townMode: TownMode = .idle
     /// True while the game's own card asks whether to send notes (phase 4 spec section 5.2).

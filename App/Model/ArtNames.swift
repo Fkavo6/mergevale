@@ -4,7 +4,7 @@ import MergevaleCore
 /// The names of the pictures in the asset catalog (`App/Resources/Assets.xcassets/Art`).
 /// A piece is `piece-<chain>-<tier>`, a generator is `generator-<chain>`, a building is `building-<kind>`, there is one
 /// `coin`, one `energy` bolt and one bread basket, and the board and the town share one scene, the lumberyard, the
-/// quarry or the meadow.
+/// quarry or the meadow. The story's pictures have fixed names too, but may be missing from a build (`StoryArt`).
 enum ArtNames {
     static func item(_ item: Item) -> String {
         "piece-\(item.chain.rawValue)-\(item.tier)"
@@ -56,4 +56,35 @@ enum ArtNames {
         case .meadow: return "scene-meadow"
         }
     }
+
+    // MARK: Story (phase 5 spec section 9.2)
+
+    /// A villager from the waist up, for the scenes.
+    static func portrait(_ villager: Villager) -> String {
+        "villager-\(villager.rawValue)"
+    }
+
+    /// A villager's head with one of its three faces.
+    static func head(_ villager: Villager, _ face: StoryText.Face) -> String {
+        "villager-\(villager.rawValue)-\(face.rawValue)"
+    }
+
+    /// The picture behind a story scene.
+    static func storyPlace(_ place: StoryText.Place) -> String {
+        switch place {
+        case .meadow: return "scene-crossroads"
+        case .townHall: return "scene-townhall-steps"
+        }
+    }
+
+    /// The blank paper the poster's words are set on.
+    static let posterPaper = "poster-paper"
+
+    /// The second poster, folded, with a pencil ring around an empty line.
+    static let foldedPoster = "poster-folded"
+
+    /// Every story picture, for the tool that collects the drafts and the test that looks for them.
+    static let story: [String] = Villager.allCases.flatMap { villager in
+        [portrait(villager)] + StoryText.Face.allCases.map { head(villager, $0) }
+    } + StoryText.Place.allCases.map(storyPlace) + [posterPaper, foldedPoster]
 }
