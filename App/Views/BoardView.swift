@@ -93,6 +93,7 @@ struct BoardView: View {
         }
         .frame(width: length(Board.width, side), height: length(Board.height, side), alignment: .topLeading)
         .coordinateSpace(name: "board")
+        .spot(.board)
         // Every feel past the cursor plays, so the feels of one action (a merge and a landing) or of two quick actions
         // in one update all count.
         .onChange(of: model.feels.last?.id) {

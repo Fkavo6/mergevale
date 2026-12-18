@@ -27,8 +27,10 @@ struct ContentView: View {
                 Spacer(minLength: 0)
                 EnergyCount(model: model)
                     .fixedSize(horizontal: true, vertical: false)
-                CoinCount(coins: model.state.coins)
+                // On this screen coins come in only from orders, so a rise waits for the piece and the coins to fly.
+                CoinCount(coins: model.state.coins, rollDelay: DeliveryMotion.pieceSeconds + CoinFlight.seconds)
                     .fixedSize(horizontal: true, vertical: false)
+                    .spot(.coins)
                 Button {
                     showingSettings = true
                 } label: {
@@ -47,9 +49,16 @@ struct ContentView: View {
                 }
             }
             OrderRow(model: model) { showingPoster = true }
+                .spot(.orderRow)
             BoardView(model: model)
         }
         .padding()
+        // A handed over piece flies from its cell to the order's card, and the coins from there to the count.
+        .overlayPreferenceValue(SpotKey.self) { anchors in
+            GeometryReader { geo in
+                DeliveryFlights(model: model, frames: anchors.mapValues { geo[$0] })
+            }
+        }
         .background { SceneBackground(scene: model.scene) }
         .sheet(isPresented: $showingSettings) {
             SettingsSheet(model: model, sounds: sounds)

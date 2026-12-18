@@ -32,6 +32,13 @@ struct OrderRow: View {
         places(model.orderPlaces, isSending: model.selectedTopTierItem != nil)
     }
 
+    /// The center of the card in place `slot` of `places`, counted from the left, in a row with `frame`. The cards sit at the
+    /// row's right end.
+    static func cardCenter(slot: Int, places: Int, in frame: CGRect) -> CGPoint {
+        let fromRight = CGFloat(places - 1 - slot) * (OrderCard.width + gap) + OrderCard.width / 2
+        return CGPoint(x: frame.maxX - fromRight, y: frame.midY)
+    }
+
     var body: some View {
         let places = Self.places(for: model)
         ruler
