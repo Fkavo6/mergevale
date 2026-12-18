@@ -12,7 +12,7 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     # Same team as TileStride (Dune Water Studio).
     DEVELOPMENT_TEAM: 7HGA3RHYGL
-    MARKETING_VERSION: 0.5.0
+    MARKETING_VERSION: 0.6.0
     CURRENT_PROJECT_VERSION: 1
 
 packages:
