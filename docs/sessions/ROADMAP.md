@@ -49,7 +49,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 
 - [x] API-01 general, sonnet: Batch API helper script (needs API-00; nothing before 5B uses it) (2026-12-18)
 - [x] SPEC-5B plan, opus: Update the phase 5 spec for the poster story (needs ST-02, NM-01) (2026-12-18)
-- [ ] ART-01 art, sonnet: Character sheet drafts for the six villagers (needs ST-02)
+- [x] ART-01 art, sonnet: Character sheet drafts for the six villagers (needs ST-02) (2026-12-18)
 - [ ] ART-01b art, sonnet: Finish the character art Flynn picked (needs ART-01, Flynn)
 - [ ] ART-01c art, sonnet: Two scene backgrounds (crossroads meadow, Town Hall steps), the poster's paper and the folded second poster, to match the picked characters (needs ART-01b, SPEC-5B)
 - [ ] 5B-P1 plan, opus: Write the 5B plan (needs SPEC-5B, 5A-17)
