@@ -2,13 +2,13 @@
 
 The one file every session reads first. `/end-step` rewrites it at the end of each step. Keep it under about 60 lines; history goes in `logs/`.
 
-Next step: NM-01c
+Next step: SPEC-5B
 Paused: no
 Work folder: /Users/flynnkavanaugh/Documents/GitHub/mergevale
 Branch: main
 Last step done: ST-02
 Last work commit: 2a433aa
-Tests last run: core 282, 0 failures (5A-TF, 2026-12-18); app 469, 0 failures (5A-17, 2026-12-14, full run on the spare simulator; no code changed since). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (5A-TF, 2026-12-18; processing not checked). ST-02 (2026-12-18, docs only) marked the chapter 1 cast approved. The ROADMAP order rule applies: NM-01c, NM-02, then SPEC-5B and ART-01.
+Tests last run: core 282, 0 failures (5A-TF, 2026-12-18); app 469, 0 failures (5A-17, 2026-12-14, full run on the spare simulator; no code changed since). Phase 5A is on main (PR #5) and 0.5.0 (1) is uploaded to TestFlight (5A-TF, 2026-12-18; processing not checked). ST-02 (2026-12-18, docs only) marked the chapter 1 cast approved. NM-01c (2026-12-18) was blocked: the unattended session had no Chrome tools, so nothing was searched. It waits on Flynn to run it interactively; NM-02 waits on it. SPEC-5B and ART-01 run meanwhile.
 
 ## Paused
 
@@ -18,7 +18,8 @@ Allowed while paused: API-00, API-01, ST-01, ST-02, NM-01, NM-01b, ART-01.
 ## Waiting on Flynn
 
 - Flynn, on his phone: when build 1 of 0.5.0 shows in TestFlight (App Store Connect, TestFlight, iOS Builds), add yourself as an internal tester and run the phone checks (`docs/RELEASING.md` section 6, "On the 0.5.0 build"; the unseen list is under Open issues). Not a step; nothing else waits on it.
-- No step waits on an answer. Flynn's standing rule (2026-12-14): take every recommended answer and stop as little as possible; NM-01c (1a 2a) is recorded in its step file. Still stops only for money beyond his plans, a public release, or a question with no recommended option (CLAUDE.md).
+- NM-01c: run it in an interactive session with the Chrome extension on, because unattended `claude -p` sessions have no Chrome tools: in Terminal `cd ~/Documents/GitHub/mergevale && claude --chrome`, then `/next-step NM-01c`. Its answer (1a 2a) is already recorded; only the browser is missing. NM-02 (rename) waits on it.
+- Flynn's standing rule (2026-12-14): take every recommended answer and stop as little as possible. Still stops only for money beyond his plans, a public release, or a question with no recommended option (CLAUDE.md).
 
 ## Open issues
 
