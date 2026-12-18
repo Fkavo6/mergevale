@@ -59,6 +59,32 @@ def cut(img):
     return Image.fromarray(rgba, "RGBA"), stats
 
 
+def cut_prop(img, thresh=70.0, shrink=3, feather=0.8):
+    """Cut a flat object (paper, poster) off a plain saturated background far from its own colors.
+
+    Unlike cut(), the edge is hard: background is everything within `thresh` of the corner color that
+    connects to the border, then the object is shrunk by `shrink` px and feathered, so no background
+    tint is left in the edge pixels. Returns (RGBA image, stats).
+    """
+    rgb = np.asarray(img.convert("RGB"), dtype=np.float32)
+    corners = np.concatenate([rgb[:8, :8].reshape(-1, 3), rgb[:8, -8:].reshape(-1, 3),
+                              rgb[-8:, :8].reshape(-1, 3), rgb[-8:, -8:].reshape(-1, 3)])
+    bg = np.median(corners, axis=0)
+    dist = np.sqrt(((rgb - bg) ** 2).sum(axis=2))
+    labels, _ = ndimage.label(dist < thresh)
+    edge = set(np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))) - {0}
+    fg = ~np.isin(labels, list(edge))
+    lab, k = ndimage.label(fg)
+    if k > 1:  # keep only the largest object
+        sizes = ndimage.sum(fg, lab, range(1, k + 1))
+        fg = lab == (1 + int(np.argmax(sizes)))
+    fg = ndimage.binary_fill_holes(fg)
+    fg = ndimage.binary_erosion(fg, iterations=shrink)
+    alpha = Image.fromarray((fg * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(feather))
+    rgba = np.dstack([rgb.astype(np.uint8), np.asarray(alpha)])
+    return Image.fromarray(rgba, "RGBA"), {"bg": tuple(int(v) for v in bg), "kept_px": int(fg.sum())}
+
+
 def trim(im, pad=4):
     box = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
     l, t, r, b = box
