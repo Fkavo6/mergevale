@@ -28,6 +28,15 @@ Identifiers: bundle ID `com.dunewaterstudio.mergevale`. Team `7HGA3RHYGL` (Dune 
 
 ## 3. Archive
 
+The story art is drafts until Flynn approves it, and drafts never leave the Mac (phase 5B plan, D13). Until then, take them out of the project before archiving, and put them back after the upload:
+
+```
+mv build/art/DraftArt.xcassets build/art/DraftArt-aside.xcassets; xcodegen generate -q   # before
+mv build/art/DraftArt-aside.xcassets build/art/DraftArt.xcassets; xcodegen generate -q   # after
+```
+
+The app then shows a colored circle with the first letter for each villager. Check the archive: `xcrun assetutil --info build/Mergevale.xcarchive/Products/Applications/Mergevale.app/Assets.car | grep -c villager-` prints 0. With any other number, do not upload: put the drafts aside and archive again.
+
 ```
 xcodebuild -project Mergevale.xcodeproj -scheme Mergevale -configuration Release -destination 'generic/platform=iOS' -archivePath build/Mergevale.xcarchive -allowProvisioningUpdates archive
 ```
@@ -116,7 +125,25 @@ On the 0.5.0 build (phase 5A), also try:
 - The gear opens Settings: Sound effects, Haptics, notes, Start over. Turn each switch off and check it stays off after closing the app. The phone's silent switch mutes the game, and music from another app keeps playing.
 - Turn on Reduce Motion (Settings, Accessibility, Motion): pieces fade instead of flying, nothing shakes or wiggles, the level card has no confetti.
 
+On the 0.6.0 build (phase 5B), also try:
+
+- Start over from Settings: the arrival scene plays, then Tansy shows the first steps with a pointing hand until the first cottage is finished. Other taps work all the time.
+- Order cards above the board: make the piece, tap Hand over. The piece flies to the card, coins fly to the count, and the next card slides in. Tap a card anywhere else: the villager says what it is for.
+- The Goal card says what to do next. Tap it: the whole poster opens, with a tick for each line that is true.
+- Scenes play when something happens in the town. Tap to go on, or Skip. Each plays once. The bell sounds when the Town Hall is finished.
+- A town from an older build opens with one short welcome back scene, no tutorial, and keeps everything.
+- Turn on Reduce Motion: scenes hold still, lines crossfade, a handed over piece fades out, the hand holds still.
+- VoiceOver: each line is read with the speaker's name; an order card reads who, their line, what it pays and whether the piece is there.
+
 ## Run log
+
+2026-12-18 (branch `phase-5b`, 0.6.0 (1), not archived):
+- Core 330 tests and app 552 tests, 0 failures, on the spare iPhone 17e simulator (E4EC7AA6).
+- Walkthrough on the spare iPhone 17e from a fresh install and from four seeded saves, at three text sizes, with Reduce Motion off and on (phase 5B plan, Task 16), from still pictures. Seen: the arrival, the tutorial on both tabs, a delivery with its coins, the first loaf, Otto's scene before the notes card, the bell, the closing scene, the poster, the Shop with Len, a version 6 save opening with the welcome back scene and no tutorial, the Start over question, collected coins flying to the count, and the idle wiggle once 10 s after a touch and not after a tab trip. At the largest size tried (accessibility extra large) every line of the arrival and the ending is whole.
+- One more pass without the draft art: letters in circles, the daytime scene and a plain poster, nothing missing. The archive check above was tried both ways on a Debug build: 48 with the drafts in, 0 without.
+- Compliance scan (rule pack v2.5.1): 0 critical, and the same 2 high and 3 medium findings as the 5A run.
+- The tack on the poster stretches into an oval at large text sizes. The Town tab's "One blueprint at a time" line (older than 5B) fills its box at three lines. Both are left for 5C.
+- Not checked: sounds by ear, haptics, VoiceOver itself (the labels were read from the UI test's element tree, which also lists views the code hides from VoiceOver), the scenes' slow pan and the crossfade with Reduce Motion (stills cannot show them), iOS 17, a real phone.
 
 2026-12-18 (archive and upload of 0.5.0 (1), branch `main`, commit `38abffb`, with Flynn's yes):
 - Preflight: core 282 tests, 0 failures (run again this session); app tests not rerun because no file under `App`, `AppTests`, `Packages` or `project.yml` changed since the last full run (469, 0 failures, 5A-17); Release compile check passed (bundle ID `com.dunewaterstudio.mergevale`, 0.5.0 (1), `CFBundleIconName` AppIcon, `MinimumOSVersion` 17.0, `ITSAppUsesNonExemptEncryption` false, `PrivacyInfo.xcprivacy` and `Assets.car` in the app); app icon `hasAlpha: no`; compliance scan shows the same findings as the 5A run (no critical; the 2 known highs, the 3 known mediums).

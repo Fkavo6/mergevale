@@ -324,13 +324,13 @@ final class GameModelLevelMomentTests: XCTestCase {
         XCTAssertEqual(second.lines, ["Energy refilled.", "The Town Hall blueprint is free to build."])
         XCTAssertNotEqual(second.id, first.id)
         XCTAssertNil(model.notice, "the banner still waits")
-        XCTAssertEqual(model.energyPulse, 1)
+        XCTAssertEqual(model.energyPulse, 0, "the second card still covers the energy count")
         model.closeLevelMoment()
         XCTAssertEqual(
             model.notice?.text,
             "Cottage finished! Town level 2! Energy refilled. The Warehouse blueprint is free to build. The Flower basket has arrived. Town level 3! Energy refilled. The Town Hall blueprint is free to build."
         )
-        XCTAssertEqual(model.energyPulse, 2)
+        XCTAssertEqual(model.energyPulse, 1, "one pulse, once the count can be seen")
         XCTAssertFalse(model.isScreenCovered)
     }
 

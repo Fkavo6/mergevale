@@ -23,4 +23,7 @@ From the plan procedure, use the "Plan steps" items 5 to 8.
 
 ## Notes
 
-None.
+- The plan: `docs/superpowers/plans/2026-12-18-phase-5b-orders-and-story.md`. Split it into exactly `docs/superpowers/plans/2026-12-18-phase-5b-orders-and-story/`: the task file paths in its commands are already written that way.
+- The code blocks were compiled and tested (5B-P1). The review checks them with `python3 tools/session/plan_code.py <task file> --check` task by task in a throwaway clone (put each task in, then check the next), not by eye, and spends its reading on the spec, the decisions and the words.
+- A changed block: change and test the code first, then the plan. The tested commits are in `build/5b-scratch` (branch `scratch`, one commit per task: T1 to T5 are tasks 1 to 5, T7 to T16 are tasks 6 to 15), the generator is `build/plan5b/mkplan.py` and `build/plan5b/verify.sh` compares the plan with those commits (all git-ignored, only on this Mac). After the split, edit the task files and later diffs by hand or regenerate and split again.
+- Every step file's Notes: "Put the code in with `tools/session/plan_code.py`; Codex only when a block does not fit or a test fails."

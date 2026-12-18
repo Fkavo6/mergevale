@@ -2,14 +2,17 @@ import MergevaleCore
 import SwiftUI
 
 /// One board cell: a soft white tile with the piece's picture. Items also wear a tier number badge on the bottom right
-/// corner, and a bread basket the number of pieces left in it. The top tier gets a gold tile and border, and the picked
-/// cell an orange border.
+/// corner, and a bread basket the number of pieces left in it. The top tier gets a gold tile and border, a piece an open
+/// order wants a soft gold glow, and the picked cell an orange border.
 struct CellView: View {
     let occupant: Occupant?
     let isSelected: Bool
     /// What a basket tap would give; only a basket's label reads it. It is the next part's chain at tier 2, and nil
     /// when no blueprint is waiting.
     let basketGives: Item?
+    /// The villager whose order would take this piece, nil when none would. It gives the cell a soft glow (phase 5 spec
+    /// section 5.1).
+    var wantedBy: Villager? = nil
     /// Where the picture and its badge are during a board moment (phase 5 spec section 4.1). The tile, its border, its
     /// tap area and its VoiceOver element never move. At rest unless the board is playing a moment.
     var pose: PiecePose = .still
@@ -28,6 +31,7 @@ struct CellView: View {
         shape.fill(fill)
             // A neutral shadow lifts the top tier tile. It sits on the tile shape only, never on the picture.
             .shadow(color: .black.opacity(isTopTier ? 0.18 : 0), radius: 3, y: 3)
+            .shadow(color: Palette.topBorder.opacity(wantedBy == nil ? 0 : 0.9), radius: 5)
             .overlay { GeometryReader { geo in layers(side: min(geo.size.width, geo.size.height)) } }
             .contentShape(shape)
             .accessibilityElement(children: .ignore)
@@ -113,7 +117,7 @@ struct CellView: View {
         if isSelected {
             return Palette.selection
         }
-        return isTopTier ? Palette.topBorder : .clear
+        return isTopTier || wantedBy != nil ? Palette.topBorder : .clear
     }
 
     private var borderWidth: CGFloat {
@@ -125,7 +129,8 @@ struct CellView: View {
         case .some(.item(let item)):
             let top = Catalog.chain(item.chain).topTier
             let ready = item.isTopTier ? ", ready for the town" : ""
-            return "\(item.name), tier \(item.tier) of \(top)\(ready)"
+            let wanted = wantedBy.map { ", \($0.firstName) wants one" } ?? ""
+            return "\(item.name), tier \(item.tier) of \(top)\(ready)\(wanted)"
         case .some(.generator(let generator)):
             return "\(generator.name). Tap for \(Catalog.chain(generator.chain).name) pieces."
         case .some(.basket(let basket)):

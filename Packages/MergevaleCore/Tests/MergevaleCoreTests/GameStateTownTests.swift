@@ -68,7 +68,7 @@ final class GameStateTownTests: XCTestCase {
         XCTAssertEqual(game.coins, 0)
         XCTAssertTrue(game.pendingGenerators.isEmpty)
         XCTAssertEqual(game.version, GameState.currentVersion)
-        XCTAssertEqual(GameState.currentVersion, 6)
+        XCTAssertEqual(GameState.currentVersion, 7)
     }
 
     // MARK: Helpers for the town

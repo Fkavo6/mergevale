@@ -38,6 +38,7 @@ struct TownView: View {
             header
             TownGridView(model: model, tileSide: $tileSide, settles: settles, puffing: puffing)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("town")) } action: { gridFrame = $0 }
+                .spot(.townGrid)
                 .overlay(alignment: .top) {
                     NoticeBanner(notice: model.notice) { id in model.dismissNotice(id: id) }
                         .frame(height: NoticeBanner.height)
@@ -50,6 +51,12 @@ struct TownView: View {
         .padding()
         // Inside the "town" space, so the flights' points (bubble and coin count, both measured there) line up.
         .overlay { coinFlights }
+        // Tansy's hand points at the place the tutorial talks about.
+        .overlayPreferenceValue(SpotKey.self) { anchors in
+            GeometryReader { geo in
+                TownTutorialHand(model: model, frames: anchors.mapValues { geo[$0] }, tileSide: tileSide)
+            }
+        }
         .coordinateSpace(name: "town")
         .background { SceneBackground(scene: model.scene) }
         .sheet(isPresented: $showingShop) {
@@ -60,7 +67,7 @@ struct TownView: View {
         // their sound; the Shop button itself plays none, so one tap is one sound (contract D12).
         .onChange(of: showingShop) { _, open in
             model.setCovered(open)
-            sounds.play(open ? .sheetOpen : .sheetClose)
+            sounds.playCover(open: open, closeWasLoud: model.closeWasLoud)
         }
         // Coins fly and buildings settle only for what happens while the town is on screen (phase 5 decision D9).
         .onAppear {
@@ -97,7 +104,7 @@ struct TownView: View {
                 .layoutPriority(1)
             levelLine
             Spacer(minLength: 0)
-            CoinCount(coins: model.state.coins, rollDelay: Self.coinFlightSeconds)
+            CoinCount(coins: model.state.coins, rollDelay: CoinFlight.seconds)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("town")) } action: { coinFrame = $0 }
                 .layoutPriority(1)
             Button {
@@ -198,6 +205,16 @@ struct TownView: View {
         )
     }
 
+    /// The middle of building `b`'s tiles, in the space `gridFrame` is in.
+    static func center(of b: Building, gridFrame: CGRect, tileSide: CGFloat) -> CGPoint {
+        let left = gridFrame.minX + (gridFrame.width - tileSide * CGFloat(Town.width)) / 2
+        let top = gridFrame.minY + (gridFrame.height - tileSide * CGFloat(Town.height)) / 2
+        return CGPoint(
+            x: left + (CGFloat(b.origin.x) + CGFloat(b.spec.width) / 2) * tileSide,
+            y: top + (CGFloat(b.origin.y) + CGFloat(b.spec.height) / 2) * tileSide
+        )
+    }
+
     /// The building coins came from: the cottage whose bubble was collected, or the Town Hall for the gift. Nil for a
     /// gift with no Town Hall or a building that is gone, and then no coins fly.
     static func building(for source: CoinSource, in town: Town) -> Building? {
@@ -206,11 +223,6 @@ struct TownView: View {
         case .gift(let id): id.flatMap { town.building(id: $0) }
         }
     }
-
-    /// How long a coin takes from the bubble to the count. The count's roll waits this long, so it turns as they land.
-    static let coinFlightSeconds: Double = 0.5
-    /// Coins in one flight. They leave one after another.
-    static let coinsPerFlight = 3
 
     /// Plays feels from now on: everything already in the log is skipped, never replayed (phase 5 decision D2).
     private func startLive() {
@@ -246,8 +258,7 @@ struct TownView: View {
         flights.append(CoinFlight(
             id: flightCount,
             from: Self.bubblePoint(for: b, gridFrame: gridFrame, tileSide: tileSide),
-            // The coin picture in the pill: 5 points of padding plus half its 24 point width from the left edge.
-            to: CGPoint(x: coinFrame.minX + 17, y: coinFrame.midY)
+            to: CoinFlight.landing(in: coinFrame)
         ))
     }
 
@@ -269,62 +280,13 @@ struct TownView: View {
         GeometryReader { proxy in
             let origin = proxy.frame(in: .named("town")).origin
             ForEach(flights) { flight in
-                ForEach(0..<Self.coinsPerFlight, id: \.self) { i in
-                    FlyingCoin(
-                        from: CGPoint(x: flight.from.x - origin.x, y: flight.from.y - origin.y),
-                        to: CGPoint(x: flight.to.x - origin.x, y: flight.to.y - origin.y),
-                        delay: Double(i) * 0.07,
-                        isLast: i == Self.coinsPerFlight - 1
-                    ) {
-                        flights.removeAll { $0.id == flight.id }
-                    }
+                CoinFlightView(flight: flight) {
+                    flights.removeAll { $0.id == flight.id }
                 }
             }
+            .offset(x: -origin.x, y: -origin.y)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-}
-
-/// Coins on their way from a collect bubble to the coin count, both points in the "town" space.
-private struct CoinFlight: Identifiable, Equatable {
-    let id: Int
-    let from: CGPoint
-    let to: CGPoint
-}
-
-/// One coin flying from a collect bubble to the coin count (phase 5 spec section 4.1). Across and up move on different
-/// curves (slow then fast across, fast then slow up), so the coin rises first and swings into the count. Decorative:
-/// hidden from VoiceOver, takes no taps.
-private struct FlyingCoin: View {
-    let from: CGPoint
-    let to: CGPoint
-    /// Seconds before this coin leaves, so the coins of one collect go one after another.
-    let delay: Double
-    /// True for the last coin of a collect: its landing ends the flight.
-    let isLast: Bool
-    /// Called when the last coin lands.
-    let onLanded: () -> Void
-    @State private var across: CGFloat = 0
-    @State private var up: CGFloat = 0
-
-    var body: some View {
-        Image(decorative: ArtNames.coin)
-            .resizable()
-            .scaledToFit()
-            .frame(width: 22, height: 22)
-            .position(from)
-            .offset(x: across)
-            .offset(y: up)
-            .onAppear {
-                withAnimation(.easeIn(duration: TownView.coinFlightSeconds).delay(delay)) {
-                    across = to.x - from.x
-                }
-                withAnimation(.easeOut(duration: TownView.coinFlightSeconds).delay(delay)) {
-                    up = to.y - from.y
-                } completion: {
-                    if isLast { onLanded() }
-                }
-            }
     }
 }

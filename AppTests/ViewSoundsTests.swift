@@ -27,6 +27,15 @@ final class ViewSoundsTests: XCTestCase {
         XCTAssertEqual(player.played, [.button, .sheetOpen, .sheetClose])
     }
 
+    func testASheetThatClosesOnAMomentWithItsOwnSoundStaysQuiet() {
+        sounds.playCover(open: true, closeWasLoud: true)
+        XCTAssertEqual(player.played, [.sheetOpen], "opening always sounds")
+        sounds.playCover(open: false, closeWasLoud: true)
+        XCTAssertEqual(player.played, [.sheetOpen])
+        sounds.playCover(open: false, closeWasLoud: false)
+        XCTAssertEqual(player.played, [.sheetOpen, .sheetClose])
+    }
+
     func testNothingPlaysWhileSoundEffectsIsOff() {
         settings.soundEffects = false
         sounds.play(.button)

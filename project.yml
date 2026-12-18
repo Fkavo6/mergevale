@@ -12,7 +12,7 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     # Same team as TileStride (Dune Water Studio).
     DEVELOPMENT_TEAM: 7HGA3RHYGL
-    MARKETING_VERSION: 0.5.0
+    MARKETING_VERSION: 0.6.0
     CURRENT_PROJECT_VERSION: 1
 
 packages:
@@ -29,6 +29,10 @@ targets:
           - Info.plist
           # Where each sound came from: kept beside the sounds in the repo, left out of the app.
           - Resources/Sounds/SOURCES.md
+      # The story art drafts, only on a Mac that has them (tools/art/draft_catalog.py). Never committed; a clone without
+      # them builds and shows simple stand-ins.
+      - path: build/art/DraftArt.xcassets
+        optional: true
     info:
       path: App/Info.plist
       properties:

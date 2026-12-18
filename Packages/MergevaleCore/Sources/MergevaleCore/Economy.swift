@@ -48,4 +48,10 @@ public enum Economy {
     public static let townHallBlueprintPrice = 300
     /// Coins in the Town Hall's daily gift. The gift also drops one bread basket.
     public static let giftCoins = 25
+
+    /// Coins for handing over a piece of `tier`: 1, 2, 4, 8 and 16 for tiers 1 to 5 (phase 5 spec section 3.1). Every order
+    /// so pays about the same for each generator tap, and well under the Shop's price for the same piece.
+    public static func orderReward(tier: Int) -> Int {
+        1 << (tier - 1)
+    }
 }

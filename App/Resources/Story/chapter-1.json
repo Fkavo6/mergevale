@@ -1,0 +1,216 @@
+{
+  "scenes": {
+    "welcomeBack": {
+      "place": "meadow",
+      "cast": ["tansy"],
+      "beats": [
+        { "who": "tansy", "face": "happy", "text": "There you are. The town kept your place." },
+        { "who": "tansy", "face": "calm", "text": "I put a poster up while you were out. Eight lines, and you've made some of them true already." },
+        { "who": "tansy", "face": "happy", "text": "Everyone has a copy now. They'll each want a word." }
+      ]
+    },
+    "arrival": {
+      "place": "meadow",
+      "cast": ["tansy", "mavis"],
+      "beats": [
+        { "who": "tansy", "face": "happy", "text": "I printed the town. You build it." },
+        { "who": "mavis", "face": "calm", "text": "Oh, good. You're here. The baker's asked which turning." },
+        { "who": "tansy", "face": "worried", "text": "This one. I'm quite sure now." }
+      ]
+    },
+    "firstTopPiece": {
+      "place": "meadow",
+      "cast": ["tansy", "otto"],
+      "beats": [
+        { "who": "tansy", "face": "happy", "text": "That {piece} goes straight to the cottage plan." },
+        { "who": "otto", "face": "calm", "text": "I came for the bell." }
+      ]
+    },
+    "bakerArrives": {
+      "place": "meadow",
+      "cast": ["ada", "tansy"],
+      "beats": [
+        { "who": "ada", "face": "happy", "text": "A door and a place for the flour. That'll do." },
+        { "who": "ada", "face": "calm", "text": "The finest bread in three valleys. I see you've left me room to improve." },
+        { "who": "tansy", "face": "worried", "text": "The poster says a bakery. The poster is never wrong. Mostly." }
+      ]
+    },
+    "secondCottageStarted": {
+      "place": "meadow",
+      "cast": ["otto", "tansy"],
+      "beats": [
+        { "who": "otto", "face": "calm", "text": "One site, one builder." },
+        { "who": "tansy", "face": "happy", "text": "We can get pieces ready for the next one." }
+      ]
+    },
+    "shopkeeperArrives": {
+      "place": "meadow",
+      "cast": ["len", "tansy"],
+      "beats": [
+        { "who": "len", "face": "calm", "text": "A cottage on the road earns coins. Off the road, folks walk right by." },
+        { "who": "len", "face": "happy", "text": "I've brought the small scale. We can grow into the other one." }
+      ]
+    },
+    "firstLoaf": {
+      "place": "meadow",
+      "cast": ["ada"],
+      "beats": [
+        { "who": "ada", "face": "happy", "text": "There's the first loaf." },
+        { "who": "ada", "face": "calm", "text": "Put the first loaf here. The heel's yours." }
+      ]
+    },
+    "ovenPlaced": {
+      "place": "meadow",
+      "cast": ["ada"],
+      "beats": [
+        { "who": "ada", "face": "happy", "text": "That's a good spot for the oven." }
+      ]
+    },
+    "gardenerArrives": {
+      "place": "meadow",
+      "cast": ["bryn", "tansy"],
+      "beats": [
+        { "who": "bryn", "face": "happy", "text": "I brought my own basket." },
+        { "who": "bryn", "face": "calm", "text": "I walked across the meadow twice. So has everybody else, by the look of it." }
+      ]
+    },
+    "firstParkBed": {
+      "place": "meadow",
+      "cast": ["bryn"],
+      "beats": [
+        { "who": "bryn", "face": "calm", "text": "Leave that little gap by the path. I'd like a place to stand when we hear the bell." }
+      ]
+    },
+    "warehouseStarted": {
+      "place": "meadow",
+      "cast": ["len", "otto"],
+      "beats": [
+        { "who": "len", "face": "worried", "text": "I've got things coming that need to stay dry." },
+        { "who": "otto", "face": "calm", "text": "You'll have a roof in an hour." }
+      ]
+    },
+    "townHallStarted": {
+      "place": "meadow",
+      "cast": ["otto", "tansy"],
+      "beats": [
+        { "who": "otto", "face": "calm", "text": "Four hours. I've got the bell on the last line." },
+        { "who": "tansy", "face": "worried", "text": "I thought you'd put it first." },
+        { "who": "otto", "face": "happy", "text": "I read from the top." }
+      ]
+    },
+    "onlyTheBell": {
+      "place": "meadow",
+      "cast": ["tansy"],
+      "beats": [
+        { "who": "tansy", "face": "happy", "text": "Nearly there. Only the bell now." }
+      ]
+    },
+    "bell": {
+      "place": "townHall",
+      "cast": ["otto", "mavis"],
+      "beats": [
+        { "who": "otto", "face": "calm", "text": "I've allowed a whole line for the bell." },
+        { "text": "The bell rings.", "bell": true },
+        { "who": "mavis", "face": "happy", "text": "I heard the bell coming up the road. I've brought your first gift." },
+        { "who": "otto", "face": "happy", "text": "You take that site. I can mind this one." }
+      ]
+    },
+    "posterTrue": {
+      "place": "townHall",
+      "cast": ["otto", "mavis", "tansy"],
+      "beats": [
+        { "who": "mavis", "face": "calm", "text": "I could hear the bell from the other road." },
+        { "who": "otto", "face": "happy", "text": "Then that's the last line. I've put my pencil away." },
+        { "who": "tansy", "face": "happy", "text": "All eight. Nobody has ever read one back to me before." },
+        { "who": "mavis", "face": "calm", "text": "One more reply. It came folded around another of yours." },
+        { "who": "otto", "face": "calm", "text": "Someone has been at it with a pencil.", "prop": "secondPoster" },
+        { "who": "tansy", "face": "worried", "text": "Ah. I may have printed a second valley.", "prop": "secondPoster" },
+        { "who": "tansy", "face": "happy", "text": "I left a little room at the bottom. I thought people might have things to add." }
+      ]
+    }
+  },
+  "secondPosterLine": "A footbridge at the crossing",
+  "orders": {
+    "mavis": {
+      "story": "One {piece}, please. The innkeeper's reply shelf has given way again.",
+      "fillers": [
+        "One {piece}, please. The inn down the road is one short.",
+        "One {piece}, please. I'll tie it on behind the mailbag.",
+        "One {piece}, please. Two replies asked after it."
+      ]
+    },
+    "tansy": {
+      "story": "One {piece}, please. My proof keeps rolling shut.",
+      "fillers": [
+        "One {piece}, please. The print cart squeaks on the left side.",
+        "One {piece}, please. I'm making a rack for the wet proofs.",
+        "One {piece}, please. I measured it twice this time."
+      ]
+    },
+    "otto": {
+      "story": "One {piece}, please. I need a weight for this page.",
+      "fillers": [
+        "One {piece}, please. I've kept a line open for it.",
+        "One {piece}, please. I'd like to check it against the last.",
+        "One {piece}, please. No hurry. I've written down Tuesday."
+      ]
+    },
+    "ada": {
+      "story": "One {piece}, please. I'd like to see what we're starting with.",
+      "fillers": [
+        "One {piece}, please. The next batch won't wait for me.",
+        "One {piece}, please. Somebody finished the last one.",
+        "One {piece}, please. I'll know by the smell if it's right."
+      ]
+    },
+    "len": {
+      "story": "One {piece}, please. I could use a low shelf by the door.",
+      "fillers": [
+        "One {piece}, please. A carter asked for it by name.",
+        "One {piece}, please. There's a gap on the second shelf.",
+        "One {piece}, please. I'll weigh it and pay you fair."
+      ]
+    },
+    "bryn": {
+      "story": "One {piece}, please. I've found a sunny edge.",
+      "fillers": [
+        "One {piece}, please. There's a bare patch by the path.",
+        "One {piece}, please. People slow down where something's growing.",
+        "One {piece}, please. The bees have been past twice."
+      ]
+    }
+  },
+  "tutorial": {
+    "tapToolShed": {
+      "goal": "Tap the Tool shed",
+      "line": "Tap the Tool shed. That's where our wood comes from."
+    },
+    "mergeTwigs": {
+      "goal": "Drag two Twigs together",
+      "line": "Drag a Twig onto its twin. Two alike make one better."
+    },
+    "handOverPlank": {
+      "goal": "Hand Mavis her Plank",
+      "line": "Mavis is after a Plank. Hand it over and she'll pay you.",
+      "lineWhileMissing": "Mavis is after a Plank. Tap the Tool shed and merge two Twigs."
+    },
+    "makeTownPiece": {
+      "goal": "Make a first town piece",
+      "line": "Keep putting twins together. The sixth size is a town piece."
+    },
+    "sendToTown": {
+      "goal": "Send it to the town",
+      "line": "That one's for the town. Tap it, then Send to town."
+    },
+    "placeBlueprint": {
+      "goal": "Put the cottage blueprint down",
+      "line": "Open the Town tab and tap Build. The cottage goes first.",
+      "lineInTown": "Tap Build. The cottage goes first."
+    },
+    "fillBlueprint": {
+      "line": "That one goes in the cottage. Open the Town tab.",
+      "lineInTown": "Tap a piece below, then the cottage plan.",
+      "lineWhileMissing": "A cottage takes four pieces. Make the next one."
+    }
+  }
+}

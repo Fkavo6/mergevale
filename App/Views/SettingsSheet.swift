@@ -25,7 +25,7 @@ struct SettingsSheet: View {
     static let close = "Close"
     static let startOver = "Start over"
     static let startOverQuestion = "Start over?"
-    static let startOverMessage = "This clears the board, the town, storage and coins."
+    static let startOverMessage = "This clears the board, the town, storage and coins, and the story starts again."
     static let cancel = "Cancel"
 
     /// The notes row's words: "Turn on notes" while the system has never asked, "Notification settings" after.

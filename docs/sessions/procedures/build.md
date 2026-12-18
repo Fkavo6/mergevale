@@ -13,6 +13,8 @@ A build step carries out one task file of a phase plan. Codex (GPT through the a
 
 ## 2. Send the task to Codex
 
+When the plan's `00-contract.md` says its code goes in with `tools/session/plan_code.py` (the 5B plan does), run that script instead of this section: the blocks are already compiled and tested, and retyping them only adds risk and usage. Send Codex a task only when a block no longer fits or a test fails.
+
 Call `mcp__ai-bridge__code` with `engine: "openai"`, `project` = the work folder, `wait_seconds: 0`, default model and effort, and this text as `task`, with the paths and notes filled in. Only one editing job per folder at a time.
 
 > You are implementing one task of a written plan in the Mergevale iPhone game repo (Swift, SwiftUI, XcodeGen).

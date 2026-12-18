@@ -52,6 +52,8 @@ struct BoardView: View {
                     model.dismissNotice(id: id)
                 }
                 .frame(height: NoticeBanner.height)
+                // Tansy's line while the tutorial runs, whenever no notice needs the place.
+                .background { TutorialSlot(line: model.notice == nil ? model.tutorialLine(onTownTab: false) : nil) }
                 // Drawn over the grid, so a banner taller than its room (centered on it) shows over the top row instead of
                 // under it. One and two line banners sit as before.
                 .zIndex(1)
@@ -66,6 +68,10 @@ struct BoardView: View {
             wiggles[pair.first, default: 0] += 1
             wiggles[pair.second, default: 0] += 1
         })
+        // No story scene starts in the middle of a drag (phase 5 spec section 5.2).
+        .onChange(of: drag != nil) { _, dragging in
+            model.setDragging(dragging)
+        }
         .onAppear {
             visible = true
             cursor = model.feels.last?.id ?? cursor
@@ -77,8 +83,9 @@ struct BoardView: View {
 
     private func grid(side: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
+            let wanted = model.wantedCells
             ForEach(Board.allCoords, id: \.self) { c in
-                cell(c, side: side)
+                cell(c, side: side, wantedBy: wanted[c])
             }
             // Above every cell, the dragged one included.
             ForEach(ghosts) { ghost in
@@ -88,6 +95,7 @@ struct BoardView: View {
         }
         .frame(width: length(Board.width, side), height: length(Board.height, side), alignment: .topLeading)
         .coordinateSpace(name: "board")
+        .spot(.board)
         // Every feel past the cursor plays, so the feels of one action (a merge and a landing) or of two quick actions
         // in one update all count.
         .onChange(of: model.feels.last?.id) {
@@ -100,7 +108,7 @@ struct BoardView: View {
         model.state.nextNeededPart.map { Item(chain: $0.chain, tier: 2) }
     }
 
-    private func cell(_ c: Coord, side: CGFloat) -> some View {
+    private func cell(_ c: Coord, side: CGFloat, wantedBy: Villager?) -> some View {
         let dragged = drag?.from == c
         let motion = motions[c]
         // Read here, not inside the animator, which redraws the cell on every frame of a motion.
@@ -112,6 +120,7 @@ struct BoardView: View {
                 occupant: occupant,
                 isSelected: isSelected,
                 basketGives: gives,
+                wantedBy: wantedBy,
                 pose: motion?.kind.pose(at: progress) ?? .still
             )
         } keyframes: { _ in

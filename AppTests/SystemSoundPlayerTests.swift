@@ -50,7 +50,7 @@ final class SystemSoundPlayerTests: XCTestCase {
         XCTAssertFalse(secondButton === firstButton)
     }
 
-    func testASoundThatIsNotBundledStaysSilent() {
+    func testASoundThatIsNotBundledHasNoPlayer() {
         let player = SystemSoundPlayer(bundle: bundleWithNoSounds)
         XCTAssertNil(player.nextPlayer(for: .button))
         player.play(.button)

@@ -17,6 +17,16 @@ struct ViewSounds {
         player.play(name)
     }
 
+    /// The sound of a sheet or menu opening or closing. A close that let a held moment or the level card play its own sound
+    /// (`GameModel.closeWasLoud`) makes none, so one tap still makes one sound.
+    func playCover(open: Bool, closeWasLoud: Bool) {
+        if open {
+            play(.sheetOpen)
+        } else if !closeWasLoud {
+            play(.sheetClose)
+        }
+    }
+
     /// Plays the music loop while the app is in front (`inFront`) and the Music switch is on, and stops it otherwise
     /// (phase 5 spec section 4.3). With no loop in the app (5A, contract D10) it does nothing at all, so the audio
     /// session is never set up for music that does not exist.

@@ -39,6 +39,9 @@ enum FeelEvent: Equatable, Sendable {
     case generatorLanded(chain: ChainID, at: Coord)
     /// `amount` coins went into the total.
     case coinsCollected(amount: Int, source: CoinSource)
+    /// The piece in `from` went to a villager for their order, which paid `coins` (phase 5 spec section 5.1). `slot` is the
+    /// place the order's card had in the row, 0 or 1, because the card has already gone when a view reads this.
+    case orderDelivered(from: Coord, item: Item, slot: Int, coins: Int)
     /// Building `id` finished.
     case buildingFinished(id: Int)
     /// Energy turned on with the first cottage (phase 4 spec section 4.1).

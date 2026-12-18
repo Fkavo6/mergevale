@@ -32,6 +32,10 @@ struct StorageRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { FrostedPanel(cornerRadius: 16, shadowRadius: 6, shadowY: 3) }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        // No story scene starts in the middle of a drag (phase 5 spec section 5.2).
+        .onChange(of: drag != nil) { _, dragging in
+            model.setDragging(dragging)
+        }
     }
 
     /// The line above the slots, for example "Storage 9 of 16".
@@ -71,6 +75,7 @@ struct StorageRow: View {
             .overlay(alignment: .bottomTrailing) {
                 if group.count >= 2 { countBadge(group.count) }
             }
+            .spot(.storage(group.item))
             .offset(drag?.index == index ? (drag?.offset ?? .zero) : .zero)
             .zIndex(drag?.index == index ? 1 : 0)
             .onTapGesture { model.tapStorage(index) }

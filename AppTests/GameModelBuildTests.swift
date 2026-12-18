@@ -574,7 +574,7 @@ final class GameModelBuildTests: XCTestCase {
         let first = GameModel(saveURL: saveURL, clock: { clock.now })
         first.closeLevelMoment()
         XCTAssertEqual(first.notice?.text, "Town level 2! The Flower basket has arrived. Energy is on: each tap uses 1, and 1 comes back every 2 min.", "the Warehouse is owned already")
-        XCTAssertEqual(try saved().version, 6)
+        XCTAssertEqual(try saved().version, 7)
         XCTAssertEqual(try saved().levelReached, 2)
         let second = GameModel(saveURL: saveURL, clock: { clock.now })
         XCTAssertNil(second.notice, "told once")

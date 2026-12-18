@@ -188,7 +188,7 @@ final class ViewTextTests: XCTestCase {
         XCTAssertEqual(LevelUpCard.title(level: 3), "Town level 3")
     }
 
-    func testTheLevelCardClosesWithAContinueButton() {
+    func testTheLevelCardsButtonSaysContinue() {
         XCTAssertEqual(LevelUpCard.continueLabel, "Continue")
     }
 
@@ -202,10 +202,10 @@ final class ViewTextTests: XCTestCase {
         XCTAssertEqual(SettingsSheet.close, "Close")
     }
 
-    func testStartOverInSettingsAsksTheSameQuestionAsTheOldNewGameButton() {
+    func testStartOverInSettingsAsksFirstAndSaysWhatGoes() {
         XCTAssertEqual(SettingsSheet.startOver, "Start over")
         XCTAssertEqual(SettingsSheet.startOverQuestion, "Start over?")
-        XCTAssertEqual(SettingsSheet.startOverMessage, "This clears the board, the town, storage and coins.")
+        XCTAssertEqual(SettingsSheet.startOverMessage, "This clears the board, the town, storage and coins, and the story starts again.")
         XCTAssertEqual(SettingsSheet.cancel, "Cancel")
     }
 

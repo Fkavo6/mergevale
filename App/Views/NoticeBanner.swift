@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The notice just above the board: a gold gradient for good news, dark for a problem. The board view keeps its space, so
-/// the board does not jump. It clears itself after `GameModel.noticeSeconds(for:)`, longer for a longer text. Both screens
+/// the board does not jump. A villager's line shows their portrait in place of the icon. It clears itself after
+/// `GameModel.noticeSeconds(for:)`, longer for a longer text. Both screens
 /// hold one, so `RootView` posts the VoiceOver announcement once for a new notice instead of each banner doing it.
 struct NoticeBanner: View {
     let notice: Notice?
@@ -32,7 +33,7 @@ struct NoticeBanner: View {
         .allowsHitTesting(false)
         .task(id: notice?.id) {
             guard let id = notice?.id else { return }
-            try? await Task.sleep(for: .seconds(GameModel.noticeSeconds(for: notice?.text ?? "")))
+            try? await Task.sleep(for: .seconds(notice.map(GameModel.noticeSeconds(for:)) ?? 0))
             guard !Task.isCancelled else { return }
             onExpire(id)
         }
@@ -40,7 +41,7 @@ struct NoticeBanner: View {
 
     private func banner(_ notice: Notice) -> some View {
         let good = notice.kind.isGoodNews
-        return Label(notice.text, systemImage: symbol(for: notice.kind))
+        return Label { Text(notice.text) } icon: { icon(for: notice.kind) }
             .font(Typeface.scaled(Typeface.bold, size: 16, relativeTo: .subheadline))
             .lineLimit(3)
             .minimumScaleFactor(0.7)
@@ -51,7 +52,7 @@ struct NoticeBanner: View {
             .background(background(good: good))
             // One element that reads the text, so the icon is not read out by its symbol name.
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(notice.text)
+            .accessibilityLabel(notice.spokenText)
             .accessibilityAddTraits(.isStaticText)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
@@ -81,6 +82,15 @@ struct NoticeBanner: View {
         }
     }
 
+    /// The speaker's head for a villager's line, the kind's symbol for anything else.
+    @ViewBuilder private func icon(for kind: Notice.Kind) -> some View {
+        if case .villager(let villager) = kind {
+            VillagerHead(villager: villager, side: 36)
+        } else {
+            Image(systemName: symbol(for: kind))
+        }
+    }
+
     private func symbol(for kind: Notice.Kind) -> String {
         switch kind {
         case .readyForTown: return "star.fill"
@@ -90,6 +100,7 @@ struct NoticeBanner: View {
         case .townNews: return "house.fill"
         case .notAllowed: return "hand.raised.fill"
         case .energy: return "bolt.fill"
+        case .villager: return "quote.bubble.fill"
         }
     }
 }

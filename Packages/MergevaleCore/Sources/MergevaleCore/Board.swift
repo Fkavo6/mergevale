@@ -177,3 +177,16 @@ extension Board {
         return nil
     }
 }
+
+extension Board {
+    /// The first cell, in reading order, that holds `item`; nil when none does. An order takes the piece from here (phase 5
+    /// spec section 5.1).
+    public func firstCell(of item: Item) -> Coord? {
+        Board.allCoords.first { self[$0] == .item(item) }
+    }
+
+    /// True when the generator of `chain` is on the board. One that still waits for a free cell does not count.
+    public func hasGenerator(_ chain: ChainID) -> Bool {
+        cells.contains(.generator(Generator(chain: chain)))
+    }
+}

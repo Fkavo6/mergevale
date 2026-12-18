@@ -2,8 +2,8 @@ import MergevaleCore
 import SwiftUI
 
 /// The rules of the idle nudge (phase 5 spec section 3 and the table in section 4.1, phase 5A plan D11): after 10 seconds
-/// of wall time with no touch on the board screen, the first two pieces that can merge wiggle once. The next touch starts
-/// a new wait, so it plays once per idle stretch. Kept out of the view so the tests can check when it may play.
+/// of wall time with no touch on the board screen, the first two pieces that can merge wiggle once. Only the next touch
+/// starts a new wait, so it plays once per idle stretch. Kept out of the view so the tests can check when it may play.
 enum IdleNudge {
     /// How long the board waits after the latest touch. Wall time, never the game clock, which holds after a restart.
     static let delay: Duration = .seconds(10)
@@ -35,13 +35,19 @@ enum IdleNudge {
         var allowWiggle: Bool {
             motion == .wiggle && boardOnScreen && appActive && !covered && !picked && !dragging
         }
+
+        /// True when a wait may start: a wiggle may play, and there was a touch since the last one. `nudgedAt` is the touch
+        /// count when the board last wiggled. A tab trip, a story scene or a sheet is not a touch.
+        func startWait(nudgedAt: Int?) -> Bool {
+            allowWiggle && touches != nudgedAt
+        }
     }
 }
 
 /// Runs the idle nudge's wait for the board (phase 5A plan D11). The wait starts again whenever the conditions change: a
 /// touch the model counts, a drag starting or ending, the board coming on screen, the app coming to the front, a cover
 /// opening or closing, a pick, or Reduce Motion. When the wait ends, the pair is found on the board as it is then, since
-/// pieces may have moved meanwhile.
+/// pieces may have moved meanwhile. After a wiggle only a touch starts the next wait.
 struct IdleNudgeTimer: ViewModifier {
     let model: GameModel
     /// True while a piece is being dragged.
@@ -54,6 +60,8 @@ struct IdleNudgeTimer: ViewModifier {
     /// True while the board is on screen. The tab bar keeps the board alive while the Town tab shows, and says so through
     /// onAppear and onDisappear (phase 5A plan D18).
     @State private var visible = false
+    /// The touch count when the board last wiggled.
+    @State private var nudgedAt: Int?
 
     func body(content: Content) -> some View {
         let conditions = IdleNudge.Conditions(
@@ -69,9 +77,10 @@ struct IdleNudgeTimer: ViewModifier {
             .onAppear { visible = true }
             .onDisappear { visible = false }
             .task(id: conditions) {
-                guard conditions.allowWiggle else { return }
+                guard conditions.startWait(nudgedAt: nudgedAt) else { return }
                 try? await Task.sleep(for: IdleNudge.delay)
                 guard !Task.isCancelled, let pair = model.state.board.firstMergeablePair() else { return }
+                nudgedAt = conditions.touches
                 onNudge(pair)
             }
     }

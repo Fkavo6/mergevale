@@ -103,3 +103,12 @@ In Xcode, pick an iPhone simulator and press Run.
 - While game time holds, actions that use the time (generator and oven taps, putting a part in, tapping a town tile, moving a building, collecting from a bubble, buying a piece or a blueprint, the gift) wait with "Checking the time. Try again in a moment.", so none is stamped with the held time. Merges and picking pieces go on.
 - The first time energy runs out or a timed build starts, a card asks "Get a note when energy is full or a build finishes?". Yes shows the system prompt; Not now does not ask again. With notes allowed, going to the background schedules "Energy is full." and "Cottage is finished." (and so on for every build under way or waiting); opening the app removes them. News that comes while the card or the system prompt is up waits until they close.
 - The clock's last readings and the card's answer are kept in the app's settings, not in the save, so New game keeps them. The privacy manifest declares the time since start (reason 35F9.1) and the app's own settings (reason CA92.1).
+
+## Orders and the story (phase 5B)
+
+- Tansy's poster has eight lines about the town. The Goal card above the board shows the next one that is not true yet and what to do for it. Tap it to open the whole poster.
+- Villagers ask for pieces on up to two order cards. When the piece is on the board the card shows Hand over; it takes the piece and pays 1, 2, 4, 8 or 16 coins for tier 1 to 5. Each villager's first order is part of the story. Other orders come once energy is on, only for pieces whose generator is on the board.
+- Chapter 1 is 15 short scenes, from the arrival to the closing scene when all eight lines are true and the town is at level 3. A scene waits for a drag or an open sheet to end. What the villagers say is in `App/Resources/Story/chapter-1.json`.
+- In a new game Tansy shows the first steps with a pointing hand until the first cottage is finished. Start over plays it again.
+- Saves are version 7. An older save with a finished cottage skips the tutorial and the scenes it has passed, and gets one welcome back scene.
+- The villagers' pictures are drafts that are not in this repo. Without them the app shows a colored circle with the first letter.

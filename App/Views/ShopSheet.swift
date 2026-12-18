@@ -39,8 +39,18 @@ struct ShopSheet: View {
         }
     }
 
+    /// Who keeps the shop: Len, from the day he arrives (phase 5 spec section 2.2, item 8). Nil before.
+    static func keeper(in state: GameState) -> Villager? {
+        state.isInTown(.len) ? .len : nil
+    }
+
     private var header: some View {
         HStack {
+            if let keeper = Self.keeper(in: model.state) {
+                VillagerHead(villager: keeper, side: 44)
+                    .accessibilityElement()
+                    .accessibilityLabel("\(keeper.name) keeps the shop")
+            }
             Text("Shop")
                 .font(Typeface.scaled(Typeface.extraBold, size: 28, relativeTo: .title))
                 .foregroundStyle(Palette.ink)
