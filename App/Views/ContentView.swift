@@ -6,12 +6,14 @@ struct ContentView: View {
     let sounds: ViewSounds
     /// True while the Settings sheet is open (phase 5 spec section 4.4).
     @State private var showingSettings = false
+    /// True while the whole poster is open (phase 5 spec section 5.1).
+    @State private var showingPoster = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // The title and the counts stop growing at the largest standard text size and the Settings gear never
-            // grows, so the header never takes the board's room at the accessibility sizes. The hint below grows one
-            // size further (see BoardHintPanel).
+            // grows, so the header never takes the board's room at the accessibility sizes. The card row below stops one
+            // size earlier (see OrderRow).
             // Only the title gives way: the energy count and the coins keep their full width, so they always show whole,
             // and the title shrinks to half size when the row is tight. The gear took New game's 44 point slot, so the
             // row is as wide as before (contract D7); Start over is in the Settings sheet now.
@@ -44,7 +46,7 @@ struct ContentView: View {
                     Label(SettingsSheet.title, systemImage: "gearshape.fill")
                 }
             }
-            BoardHintPanel(model: model)
+            OrderRow(model: model) { showingPoster = true }
             BoardView(model: model)
         }
         .padding()
@@ -52,6 +54,14 @@ struct ContentView: View {
         .sheet(isPresented: $showingSettings) {
             SettingsSheet(model: model, sounds: sounds)
                 .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showingPoster) {
+            PosterSheet(state: model.state)
+                .presentationDetents([.large])
+        }
+        .onChange(of: showingPoster) { _, open in
+            model.setCovered(open)
+            sounds.playCover(open: open, closeWasLoud: model.closeWasLoud)
         }
         // Catch-up news that comes while Settings is open waits for it to close. Opening and closing each play their
         // sound; the gear itself plays none, so one tap is one sound (contract D12).

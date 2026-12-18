@@ -487,6 +487,23 @@ final class GameModel {
         show(.villager(order.villager), StoryText.chapter1.line(for: order))
     }
 
+    /// Who wants the piece in each cell that a Hand over would take: the first matching cell of every open order. The board
+    /// gives those cells a soft glow.
+    var wantedCells: [Coord: Villager] {
+        var cells: [Coord: Villager] = [:]
+        for order in state.orders.open {
+            if let c = state.board.firstCell(of: order.item) { cells[c] = order.villager }
+        }
+        return cells
+    }
+
+    /// Seconds left on the building the Goal card waits for, nil when it waits for none or for a builder. Read from the clock
+    /// without catching up, so drawing the card never changes the game.
+    var goalTimeLeft: TimeInterval? {
+        guard case .wait(_, let endsAt?) = state.goal.step else { return nil }
+        return max(0, endsAt.timeIntervalSince(clock()))
+    }
+
     /// Shows the oldest villager's line that waits, once no other banner shows and nothing covers the screen. A line whose
     /// order has gone meanwhile is dropped.
     private func showWaitingLine() {
@@ -499,13 +516,13 @@ final class GameModel {
 
     // MARK: Board to town
 
-    /// The picked top tier item, which the hint panel above the board offers to send to the town.
+    /// The picked top tier item, which the Goal card offers to send to the town.
     var selectedTopTierItem: Item? {
         guard let c = selected, case .item(let item)? = state.board[c], item.isTopTier else { return nil }
         return item
     }
 
-    /// The picked cell holds a top tier item, so the hint panel shows "Send to town".
+    /// The picked cell holds a top tier item, so the Goal card shows "Send to town".
     var canSendSelected: Bool {
         selectedTopTierItem != nil
     }

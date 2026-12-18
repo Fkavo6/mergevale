@@ -81,8 +81,9 @@ struct BoardView: View {
 
     private func grid(side: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
+            let wanted = model.wantedCells
             ForEach(Board.allCoords, id: \.self) { c in
-                cell(c, side: side)
+                cell(c, side: side, wantedBy: wanted[c])
             }
             // Above every cell, the dragged one included.
             ForEach(ghosts) { ghost in
@@ -104,7 +105,7 @@ struct BoardView: View {
         model.state.nextNeededPart.map { Item(chain: $0.chain, tier: 2) }
     }
 
-    private func cell(_ c: Coord, side: CGFloat) -> some View {
+    private func cell(_ c: Coord, side: CGFloat, wantedBy: Villager?) -> some View {
         let dragged = drag?.from == c
         let motion = motions[c]
         // Read here, not inside the animator, which redraws the cell on every frame of a motion.
@@ -116,6 +117,7 @@ struct BoardView: View {
                 occupant: occupant,
                 isSelected: isSelected,
                 basketGives: gives,
+                wantedBy: wantedBy,
                 pose: motion?.kind.pose(at: progress) ?? .still
             )
         } keyframes: { _ in
