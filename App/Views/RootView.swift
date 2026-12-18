@@ -59,6 +59,14 @@ struct RootView: View {
                 AccessibilityNotification.Announcement(notice.spokenText).post()
             }
         }
+        // Tansy's tutorial line, read out when it changes and nothing covers the screen. Low priority: it waits for a notice
+        // that is being read.
+        .onChange(of: tutorialLine, initial: true) { _, line in
+            guard let line else { return }
+            var said = AttributedString(TutorialSlot.spoken(line))
+            said.accessibilitySpeechAnnouncementPriority = .low
+            AccessibilityNotification.Announcement(said).post()
+        }
         // Sounds and haptics for new moments come from here only (phase 5 decision D2): both tabs stay alive, so a tab
         // would play them twice. `initial` also plays, once, what the model logged before any view existed (builds that
         // ended while the app was closed).
@@ -127,6 +135,11 @@ struct RootView: View {
                 model.catchUp()
             }
         }
+    }
+
+    /// What Tansy says on the tab that shows, nil while something covers it.
+    private var tutorialLine: String? {
+        model.isScreenCovered ? nil : model.tutorialLine(onTownTab: tab == .town)
     }
 
     /// Plays `feedback` through the `sensoryFeedback` modifier, nil plays nothing (phase 5 spec section 4.2).

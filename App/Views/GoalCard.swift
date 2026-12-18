@@ -143,6 +143,7 @@ struct GoalCard: View {
             }
             // Its sound is the send to town sound from the feel log, so the button plays none (phase 5A contract D12).
             .buttonStyle(PressFeel())
+            .spot(.sendToTown)
             .layoutPriority(1)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }

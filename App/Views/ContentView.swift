@@ -53,10 +53,13 @@ struct ContentView: View {
             BoardView(model: model)
         }
         .padding()
-        // A handed over piece flies from its cell to the order's card, and the coins from there to the count.
+        // A handed over piece flies from its cell to the order's card, and the coins from there to the count. Tansy's hand
+        // points over the same places while the tutorial runs.
         .overlayPreferenceValue(SpotKey.self) { anchors in
             GeometryReader { geo in
-                DeliveryFlights(model: model, frames: anchors.mapValues { geo[$0] })
+                let frames = anchors.mapValues { geo[$0] }
+                DeliveryFlights(model: model, frames: frames)
+                BoardTutorialHand(model: model, frames: frames)
             }
         }
         .background { SceneBackground(scene: model.scene) }

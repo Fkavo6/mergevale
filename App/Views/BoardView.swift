@@ -52,6 +52,8 @@ struct BoardView: View {
                     model.dismissNotice(id: id)
                 }
                 .frame(height: NoticeBanner.height)
+                // Tansy's line while the tutorial runs, whenever no notice needs the place.
+                .background { TutorialSlot(line: model.notice == nil ? model.tutorialLine(onTownTab: false) : nil) }
                 // Drawn over the grid, so a banner taller than its room (centered on it) shows over the top row instead of
                 // under it. One and two line banners sit as before.
                 .zIndex(1)

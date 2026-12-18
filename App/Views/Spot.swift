@@ -1,3 +1,4 @@
+import MergevaleCore
 import SwiftUI
 
 /// A place on a screen that something flies to or the tutorial's hand points at. The view that owns the place marks itself
@@ -9,6 +10,14 @@ enum Spot: Hashable {
     case orderRow
     /// The coin count.
     case coins
+    /// The Send to town button on the Goal card.
+    case sendToTown
+    /// The Build button on the Town tab.
+    case build
+    /// A piece's slot in the town's storage.
+    case storage(Item)
+    /// The view the town grid is centered in.
+    case townGrid
 }
 
 /// The marked places, as anchors the screen turns into frames in its own space.

@@ -514,6 +514,23 @@ final class GameModel {
         show(.villager(order.villager), StoryText.chapter1.line(for: order))
     }
 
+    // MARK: Tutorial (phase 5 spec section 5.4)
+
+    /// What Tansy says now on the board screen or the Town tab, nil once the tutorial is over and before the story is on.
+    func tutorialLine(onTownTab: Bool) -> String? {
+        storyIsOn ? TutorialGuide.line(in: state, onTownTab: onTownTab) : nil
+    }
+
+    /// Where her hand points on the board screen.
+    var tutorialBoardTarget: TutorialGuide.Target? {
+        storyIsOn ? TutorialGuide.boardTarget(in: state, picked: selected) : nil
+    }
+
+    /// Where her hand points on the Town tab.
+    var tutorialTownTarget: TutorialGuide.Target? {
+        storyIsOn ? TutorialGuide.townTarget(in: state, mode: townMode) : nil
+    }
+
     // MARK: Board to town
 
     /// The picked top tier item, which the Goal card offers to send to the town.

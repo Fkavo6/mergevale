@@ -75,6 +75,7 @@ struct StorageRow: View {
             .overlay(alignment: .bottomTrailing) {
                 if group.count >= 2 { countBadge(group.count) }
             }
+            .spot(.storage(group.item))
             .offset(drag?.index == index ? (drag?.offset ?? .zero) : .zero)
             .zIndex(drag?.index == index ? 1 : 0)
             .onTapGesture { model.tapStorage(index) }

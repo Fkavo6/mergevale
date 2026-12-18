@@ -38,6 +38,7 @@ struct TownView: View {
             header
             TownGridView(model: model, tileSide: $tileSide, settles: settles, puffing: puffing)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("town")) } action: { gridFrame = $0 }
+                .spot(.townGrid)
                 .overlay(alignment: .top) {
                     NoticeBanner(notice: model.notice) { id in model.dismissNotice(id: id) }
                         .frame(height: NoticeBanner.height)
@@ -50,6 +51,12 @@ struct TownView: View {
         .padding()
         // Inside the "town" space, so the flights' points (bubble and coin count, both measured there) line up.
         .overlay { coinFlights }
+        // Tansy's hand points at the place the tutorial talks about.
+        .overlayPreferenceValue(SpotKey.self) { anchors in
+            GeometryReader { geo in
+                TownTutorialHand(model: model, frames: anchors.mapValues { geo[$0] }, tileSide: tileSide)
+            }
+        }
         .coordinateSpace(name: "town")
         .background { SceneBackground(scene: model.scene) }
         .sheet(isPresented: $showingShop) {
@@ -195,6 +202,16 @@ struct TownView: View {
         return CGPoint(
             x: left + (CGFloat(b.origin.x) + CGFloat(b.spec.width) / 2) * tileSide,
             y: top + CGFloat(b.origin.y) * tileSide - tileSide * 0.55 + 22
+        )
+    }
+
+    /// The middle of building `b`'s tiles, in the space `gridFrame` is in.
+    static func center(of b: Building, gridFrame: CGRect, tileSide: CGFloat) -> CGPoint {
+        let left = gridFrame.minX + (gridFrame.width - tileSide * CGFloat(Town.width)) / 2
+        let top = gridFrame.minY + (gridFrame.height - tileSide * CGFloat(Town.height)) / 2
+        return CGPoint(
+            x: left + (CGFloat(b.origin.x) + CGFloat(b.spec.width) / 2) * tileSide,
+            y: top + (CGFloat(b.origin.y) + CGFloat(b.spec.height) / 2) * tileSide
         )
     }
 

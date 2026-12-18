@@ -2,7 +2,7 @@ import MergevaleCore
 import SwiftUI
 
 /// Under the grid: what the next tap does, and the buttons for the mode (Build and Road when idle; Cancel, Remove or
-/// Done otherwise).
+/// Done otherwise). While the tutorial runs and nothing is picked, Tansy says what to do instead (phase 5 spec section 5.4).
 struct TownToolRow: View {
     let model: GameModel
     /// The menu sounds (phase 5 spec section 4.3).
@@ -11,12 +11,17 @@ struct TownToolRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(instruction)
+            if tutorialLine != nil {
+                VillagerHead(villager: .tansy, face: .happy, side: 36)
+                    .padding(.vertical, 6)
+            }
+            Text(tutorialLine ?? instruction)
                 .font(Typeface.scaled(Typeface.text, size: 14, relativeTo: .footnote))
                 .foregroundStyle(Palette.hint)
                 .lineLimit(3)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel(tutorialLine.map(TutorialSlot.spoken) ?? instruction)
             buttons
         }
         .padding(.horizontal, 12)
@@ -80,6 +85,10 @@ struct TownToolRow: View {
         }.joined(separator: "\n")
     }
 
+    private var tutorialLine: String? {
+        model.townMode == .idle ? model.tutorialLine(onTownTab: true) : nil
+    }
+
     private var instruction: String {
         Self.instruction(for: model.townMode, in: model.state)
     }
@@ -115,6 +124,7 @@ struct TownToolRow: View {
         switch model.townMode {
         case .idle:
             toolButton("Build", enabled: model.state.town.blueprint == nil) { choosingBuilding = true }
+                .spot(.build)
             toolButton("Road \(model.state.town.roadStock)") { model.toggleRoadMode() }
         case .road:
             toolButton("Done") { model.toggleRoadMode() }
