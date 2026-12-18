@@ -52,7 +52,7 @@ Phases further out have only their planning steps listed. Their build steps (`<p
 - [x] ART-01 art, sonnet: Character sheet drafts for the six villagers (needs ST-02) (2026-12-18)
 - [x] ART-01b art, sonnet: Finish the character art Flynn picked (needs ART-01, Flynn) (2026-12-18; Flynn has not yet looked at the page, see STATE)
 - [x] ART-01c art, sonnet: Two scene backgrounds (crossroads meadow, Town Hall steps), the poster's paper and the folded second poster, to match the picked characters (needs ART-01b, SPEC-5B) (2026-12-18; Flynn has not yet looked at the page, see STATE)
-- [ ] 5B-P1 plan, opus: Write the 5B plan (needs SPEC-5B, 5A-17)
+- [x] 5B-P1 plan, opus: Write the 5B plan (needs SPEC-5B, 5A-17) (2026-12-18)
 - [ ] 5B-P2 plan, opus: Review the 5B plan, split it, make its steps (needs 5B-P1)
 - [ ] MUS-01 general, sonnet: Music loop with ElevenLabs: balance check, cost, Flynn's yes for the batch (needs SPEC-5B, Flynn)
 - [ ] 5B-RL general, sonnet: Release 5B: push, PR, merge into main once CI passes (needs the 5B finish step)
