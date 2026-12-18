@@ -35,8 +35,9 @@ struct RootView: View {
                 model.townSeen()
             }
         }
-        // While the notes card asks or the level card shows, VoiceOver cannot reach the screens or the tab bar behind it.
-        .accessibilityHidden(model.isAskingAboutNotes || model.levelMoment != nil)
+        // While the notes card asks, the level card shows or a scene plays, VoiceOver cannot reach the screens or the tab bar
+        // behind it.
+        .accessibilityHidden(model.isAskingAboutNotes || model.levelMoment != nil || model.playingScene != nil)
         .tint(Palette.newGame)
         // The notes card covers both screens and the tab bar while it asks (phase 4 spec section 5.2).
         .overlay {
@@ -49,6 +50,8 @@ struct RootView: View {
         // The new town level card covers both screens and the tab bar until it is closed (phase 5 spec section 4.1). The
         // model never shows it and the notes card at the same time: each one counts as a cover for the other.
         .overlay { LevelMomentLayer(model: model) }
+        // A story scene covers both screens and the tab bar (phase 5 spec section 5.2). The model shows one cover at a time.
+        .overlay { SceneLayer(model: model, sounds: sounds) }
         // One announcement per notice, whichever screen is showing it. `initial` also reads out a banner set while the model
         // was made, before any view existed (builds that ended while the app was closed).
         .onChange(of: model.notice?.id, initial: true) {
@@ -102,6 +105,8 @@ struct RootView: View {
         .task {
             sounds.updateMusic(inFront: scenePhase != .background)
             model.appBecameActive()
+            // The screens are up, so the orders, the scenes and the tutorial may start (phase 5 spec section 5).
+            model.beginStory()
             await readWebTime()
         }
         // The next order slides in one second after a delivery; another delivery meanwhile starts the second again.
