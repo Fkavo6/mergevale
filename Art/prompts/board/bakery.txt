@@ -1,0 +1,9 @@
+Game item sheet for a mobile merge game, hand painted gouache picture book illustration, in the same painterly look as a set of gouache character portraits and backgrounds: soft flat color shapes, visible brush strokes and brush edges, gentle shading, no outlines. Muted warm palette with a little marigold and rust. Each item is a single object drawn from a gentle three quarter view from slightly above, with no ground, no platform and no base under it, and with clean crisp edges. The background is one plain, perfectly flat, uniform color (#2A8C82, a saturated teal): no paper texture, no gradient, no vignette, no frame, no ground shadow, nothing behind the items, and no part of any item uses that color. The layout is a grid of 3 columns by 2 rows, six items in reading order from top left (1) to bottom right (6), each one centered in its own cell with generous empty space around it, so no item touches another item or the edge of the sheet. All six items are the same size on the sheet, and the six form one chain that grows from small to large. No text, no letters, no numbers, no labels, no logos, no watermark anywhere in the picture.
+
+The six items are a chain of bakery goods, in golden wheat yellow, cream, warm brown and brick red, and no blue green or turquoise anywhere:
+1. a small sheaf of golden wheat stalks tied with a red ribbon;
+2. a cloth flour sack, cream colored with two thin blue stripes, its top folded over, with a little flour spilled at its foot;
+3. a round ball of pale cream dough resting on a small wooden board;
+4. a single golden brown loaf of bread with a few scored slashes on top;
+5. a flat grey metal baking tray holding a golden croissant and a brown pretzel;
+6. a small domed red brick bread oven with a little grey stone chimney, a stone base, and a glowing orange fire visible in its arched opening.

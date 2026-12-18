@@ -1,0 +1,9 @@
+Game item sheet for a mobile merge game, hand painted gouache picture book illustration, in the same painterly look as a set of gouache character portraits and backgrounds: soft flat color shapes, visible brush strokes and brush edges, gentle shading, no outlines. Muted warm palette with a little marigold and rust. Each item is a single object drawn from a gentle three quarter view from slightly above, with no ground, no platform and no base under it, and with clean crisp edges. The background is one plain, perfectly flat, uniform color (#6E7FE0, a saturated periwinkle blue): no paper texture, no gradient, no vignette, no frame, no ground shadow, nothing behind the items, and no part of any item uses that color. The layout is a grid of 3 columns by 2 rows, six items in reading order from top left (1) to bottom right (6), each one centered in its own cell with generous empty space around it, so no item touches another item or the edge of the sheet. All six items are the same size on the sheet, and the six form one chain that grows from small to large. No text, no letters, no numbers, no labels, no logos, no watermark anywhere in the picture.
+
+The six items are a chain of wooden building material, in warm wood tones (pale tan, honey and brown) with a little green on the first one:
+1. a single twig with two small green leaves;
+2. a single smooth plank, a little over three times as long as it is wide;
+3. a small stack of three boards tied with a red cloth strap;
+4. a heavy square beam, with the ring pattern visible on its cut end;
+5. an open timber frame, a plain rectangle of beams with one diagonal brace, hollow inside so the background shows through it;
+6. a short section of log cabin wall made of stacked round logs with their round ends showing, with one small window with a flower box.

@@ -1,0 +1,9 @@
+Game item sheet for a mobile merge game, hand painted gouache picture book illustration, in the same painterly look as a set of gouache character portraits and backgrounds: soft flat color shapes, visible brush strokes and brush edges, gentle shading, no outlines. Muted warm palette with a little marigold and rust. Each item is a single object drawn from a gentle three quarter view from slightly above, with no ground, no platform and no base under it, and with clean crisp edges. The background is one plain, perfectly flat, uniform color (#2A8C82, a saturated teal): no paper texture, no gradient, no vignette, no frame, no ground shadow, nothing behind the items, and no part of any item uses that color. The layout is a grid of 3 columns by 2 rows, six items in reading order from top left (1) to bottom right (6), each one centered in its own cell with generous empty space around it, so no item touches another item or the edge of the sheet. All six items are the same size on the sheet, and the six form one chain that grows from small to large. No text, no letters, no numbers, no labels, no logos, no watermark anywhere in the picture.
+
+The six items are a chain of roofing material, in warm terracotta and clay red with pale tan wood and a little copper, and no blue green or turquoise anywhere:
+1. a lump of raw reddish brown clay, a soft rounded mound with a thumb print in it;
+2. a single curved clay roof tile, a half round channel shape, terracotta red;
+3. a small stack of curved clay roof tiles, three layers, terracotta red;
+4. a short copper roof gutter, an open half round channel with a small drop of water falling from one end;
+5. a bare timber roof frame, a small triangle of pale wooden rafters with a cross beam, with a short row of red clay tiles along its bottom edge;
+6. a small red clay tiled roof section with rows of round edged tiles and a little grey stone chimney.
